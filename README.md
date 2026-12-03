@@ -10,3 +10,5 @@ This snapshot contains the current local production scripts, reusable Codex skil
 - [Python dependency lock](tools/requirements-lock.txt)
 
 The scripts expect local footage, transcripts, editable timelines, Python, models, and FFmpeg. Prepare these inputs in the local project before running the scripts. Production and review take place locally.
+
+- [Updated production workflow and reviewer handoff](docs/production-workflow.md)
