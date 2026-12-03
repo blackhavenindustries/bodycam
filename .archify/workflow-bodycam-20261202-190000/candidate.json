@@ -1,0 +1,219 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Bodycam Studio workflow",
+    "output": ".archify/workflow-bodycam-20261202-190000/bodycam.html",
+    "quality_profile": "showcase",
+    "locale": "en",
+    "legend": {
+      "entries": {
+        "backend": {
+          "label": "Reusable production skill"
+        },
+        "external": {
+          "label": "Reusable coordination skill"
+        },
+        "security": {
+          "label": "Human review"
+        },
+        "database": {
+          "label": "Output files"
+        },
+        "messagebus": {
+          "label": "Proposed independent review"
+        }
+      }
+    }
+  },
+  "lanes": [
+    {
+      "id": "coordination",
+      "label": "Coordination"
+    },
+    {
+      "id": "production",
+      "label": "Documentary"
+    },
+    {
+      "id": "outputs",
+      "label": "Shorts and review"
+    },
+    {
+      "id": "release",
+      "label": "Factual sign-off and delivery"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "ingest",
+      "lane": "production",
+      "col": 0,
+      "type": "backend",
+      "label": "Ingest footage",
+      "sublabel": "FFmpeg audio scan + Whisper",
+      "tag": "bodycam-ingest"
+    },
+    {
+      "id": "analyze",
+      "lane": "production",
+      "col": 1,
+      "type": "backend",
+      "label": "Analyze the case",
+      "sublabel": "Scene inventory + case brief",
+      "tag": "bodycam-analysis"
+    },
+    {
+      "id": "story",
+      "lane": "production",
+      "col": 2,
+      "type": "backend",
+      "label": "Plan story + narration",
+      "sublabel": "Hooks, script + Kokoro WAVs",
+      "tag": "bodycam-story + narration"
+    },
+    {
+      "id": "edit",
+      "lane": "production",
+      "col": 3,
+      "type": "backend",
+      "label": "Edit footage",
+      "sublabel": "Timeline, captions + redactions",
+      "tag": "bodycam-edit"
+    },
+    {
+      "id": "qa",
+      "lane": "production",
+      "col": 4,
+      "type": "backend",
+      "label": "Render and check",
+      "sublabel": "FFmpeg export + privacy review",
+      "tag": "bodycam-render-qa"
+    },
+    {
+      "id": "deliver",
+      "lane": "release",
+      "col": 5,
+      "type": "database",
+      "label": "Local deliverables",
+      "sublabel": "MP4, captions + editable timeline",
+      "tag": "Project files"
+    },
+    {
+      "id": "manage",
+      "lane": "coordination",
+      "col": 0,
+      "type": "external",
+      "label": "Coordinate work",
+      "sublabel": "Scope, checklist + handoffs",
+      "tag": "bodycam-management"
+    },
+    {
+      "id": "shorts",
+      "lane": "outputs",
+      "col": 3,
+      "type": "backend",
+      "label": "Package shorter cuts",
+      "sublabel": "Vertical clips + thumbnails",
+      "tag": "bodycam-shorts"
+    },
+    {
+      "id": "review",
+      "lane": "outputs",
+      "col": 4,
+      "type": "security",
+      "label": "Review redactions",
+      "sublabel": "Private time ranges and reasons",
+      "tag": "Editorial decision"
+    },
+    {
+      "col": 5,
+      "label": "Independent fact-check",
+      "id": "factcheck",
+      "tag": "Proposed review agent",
+      "lane": "production",
+      "type": "messagebus",
+      "sublabel": "Final video vs. case brief"
+    }
+  ],
+  "edges": [
+    {
+      "from": "manage",
+      "to": "ingest"
+    },
+    {
+      "from": "ingest",
+      "to": "analyze"
+    },
+    {
+      "from": "analyze",
+      "to": "story"
+    },
+    {
+      "from": "story",
+      "to": "edit"
+    },
+    {
+      "from": "edit",
+      "to": "qa"
+    },
+    {
+      "from": "qa",
+      "to": "factcheck"
+    },
+    {
+      "from": "edit",
+      "to": "shorts"
+    },
+    {
+      "from": "shorts",
+      "to": "review"
+    },
+    {
+      "from": "review",
+      "to": "qa"
+    },
+    {
+      "variant": "emphasis",
+      "from": "factcheck",
+      "label": "Claims supported",
+      "to": "deliver"
+    }
+  ],
+  "mainPath": [
+    "ingest",
+    "analyze",
+    "story",
+    "edit",
+    "qa",
+    "factcheck",
+    "deliver"
+  ],
+  "cards": [
+    {
+      "title": "Eight reusable project skills",
+      "dot": "cyan",
+      "items": [
+        "Ingest, Analysis, Story, Narration, Edit, Shorts, Render QA, and Management are workflow instructions for Codex.",
+        "The model router is a separate reusable coordination skill for choosing how to staff a task."
+      ]
+    },
+    {
+      "title": "Tools and thumbnail experiments",
+      "dot": "rose",
+      "items": [
+        "FFmpeg processes media. Whisper transcribes. Kokoro generates narration. Python drives timeline and export scripts.",
+        "Thumbnail trials used a TubeLab-inspired method, Codex Images and CoDesign. FFmpeg is the current local enhancement tool. YouTube A/B testing is a later platform feature."
+      ]
+    },
+    {
+      "items": [
+        "A separate agent uninvolved in research, writing, editing or rendering receives the case brief, final video and final transcript.",
+        "It checks spoken claims, captions and on-screen statements against the brief, including names, dates, allegations, charges and outcomes.",
+        "Report each finding in a table with four columns: final-video timestamp or range, claim as shown or spoken, what is off, and why it is off. In the reason column, cite the relevant case-brief evidence or identify what support is missing. Flag findings for correction and re-review before sign-off."
+      ],
+      "dot": "cyan",
+      "title": "Independent factual review after render QA"
+    }
+  ]
+}
