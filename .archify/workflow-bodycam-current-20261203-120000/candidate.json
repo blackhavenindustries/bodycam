@@ -54,7 +54,7 @@
       "lane": "intake",
       "col": 0,
       "type": "security",
-      "label": "Source triage",
+      "label": "Check the source",
       "sublabel": "Rights, audio, privacy"
     },
     {
@@ -63,7 +63,7 @@
       "col": 0,
       "type": "security",
       "label": "Hold unresolved",
-      "sublabel": "Resolve before proceeding"
+      "sublabel": "Say why and who can fix it"
     },
     {
       "id": "brief",
@@ -78,7 +78,7 @@
       "lane": "documentary",
       "col": 2,
       "type": "backend",
-      "label": "Documentary edit",
+      "label": "20–25 min documentary",
       "sublabel": "Saved viewer notice + footage"
     },
     {
@@ -86,8 +86,8 @@
       "lane": "documentary",
       "col": 3,
       "type": "backend",
-      "label": "Title + thumbnails",
-      "sublabel": "Truthful title; 3 concepts"
+      "label": "Documentary packaging",
+      "sublabel": "Titles + thumbnails + hashtags"
     },
     {
       "id": "shorts",
@@ -103,7 +103,7 @@
       "col": 3,
       "type": "backend",
       "label": "Vertical edit",
-      "sublabel": "Saved notice + readable captions"
+      "sublabel": "Captions + Short packaging"
     },
     {
       "id": "qa",
@@ -119,7 +119,7 @@
       "col": 5,
       "type": "messagebus",
       "label": "Independent fact-check",
-      "sublabel": "Every export + packaging"
+      "sublabel": "Videos, titles, covers and copy"
     },
     {
       "id": "decision",
@@ -127,7 +127,7 @@
       "col": 5,
       "type": "security",
       "label": "Human sign-off",
-      "sublabel": "Sensitive or unresolved: counsel"
+      "sublabel": "One clear report + next steps"
     },
     {
       "id": "local",
@@ -242,7 +242,7 @@
       "dot": "cyan",
       "title": "Two editorial paths",
       "items": [
-        "Documentary: put real footage and narration early; prepare one truthful title and three thumbnail concepts.",
+        "Documentary: produce a 20–25 minute footage-led long video with original narration and the saved viewer notice. Prepare its own YouTube package.",
         "Create 5–7 standalone Shorts with a 1–3 second hook, sufficient context and readable vertical captions."
       ]
     },
@@ -302,6 +302,28 @@
       "items": [
         "Select each candidate using its source range, surrounding context and a case-brief reference. Check that it stands alone before rendering or reframing.",
         "Keep the existing editable JSON, FFmpeg renderer and versioned export manifest. Existing independent fact-check already compares each export and its packaging against the evidence."
+      ]
+    },
+    {
+      "title": "YouTube packaging for both formats",
+      "dot": "cyan",
+      "items": [
+        "Start with public YouTube search suggestions and Google Trends Explore set to YouTube Search. Compare case-supported phrases and note region and time range. When authorized channel access and data are available, check YouTube Studio Analytics Trends. Continue with public signals if Studio is unavailable. Draft the promise before editing and verify the final opening delivers it.",
+        "Documentary: draft five titles across search and curiosity angles, shortlist three distinct title and real-frame thumbnail pairs, and prepare a sourced description and chapters.",
+        "Shorts: draft a short standalone title and description for each clip. Align the title with the first incident beat and the clip payoff. Put about three directly relevant hashtags in each description as a starting convention.",
+        "Review every title, thumbnail, description and hashtag with the case brief and final cut. Hold claims that overstate what is shown or imply an unverified outcome.",
+        "If publishing is later authorized, use YouTube title and thumbnail A/B tests for eligible long videos and Shorts retention metrics for different hooks."
+      ]
+    },
+    {
+      "title": "One plain-language review report",
+      "dot": "cyan",
+      "items": [
+        "Start with whether the exact cut can be posted, what is holding it and who owns the next step. Record source holds at intake even if the project stops there.",
+        "Include the separate legal and fact-check findings, caption and playback checks, and every applied visual mask, audio mute or privacy cut. Label the original-footage and edited-video times clearly. Readers can see the findings and times in this report.",
+        "State who owns the material or why it can be used commercially. Give separate answers for posting rules, channel monetization and ad suitability. Support the decision with sources and the exact file list.",
+        "Sort both redaction tables by edited-video start time. Name the video and give a separate Why and What we did for each row. List stills after timestamped entries.",
+        "Keep each redaction ID in its own column. Order entries by edited time. Explain each audio or visual redaction and flag undocumented reasons."
       ]
     }
   ]

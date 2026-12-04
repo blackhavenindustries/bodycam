@@ -24,8 +24,9 @@ def graphic(path, width, height, label, title="", body="", footer="", overlay=Fa
     draw = ImageDraw.Draw(image)
     margin = width // 17
     if overlay:
-        draw.rectangle((0, 0, width, 82), fill=(16, 20, 25, 220))
-        draw.text((margin, 29), label, font=font(28, True), fill="#ffd083")
+        if label:
+            draw.rectangle((0, 0, width, 82), fill=(16, 20, 25, 220))
+            draw.text((margin, 29), label, font=font(28, True), fill="#ffd083")
         if title:
             draw.rounded_rectangle((margin-12, height-440, width-margin+12, height-224),
                                    radius=18, fill=(16, 20, 25, 230))
@@ -109,7 +110,7 @@ def main():
                 continue
         if "start" in shot:
             start = float(shot["start"])
-            label = shot.get("label", f"EUSTIS PD   /   SOURCE {int(start)//60:02}:{int(start)%60:02}")
+            label = shot.get("label", spec.get("footage_label", ""))
             graphic(frame, width, height, label, shot.get("title", ""), shot.get("body", ""), overlay=True)
             vf = "scale=1920:1080"
             if spec.get("vertical"):

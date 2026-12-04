@@ -21,21 +21,13 @@ def main():
     parser.add_argument("timeline", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--landscape-ass", action="store_true", help="Also produce landscape ASS for burning")
+    parser.add_argument("--corrections", type=Path, help="JSON map of source segment starts to reviewed caption text")
+    parser.add_argument("--narration-alignment", type=Path, help="JSON map of narration file paths to timed lines")
     args = parser.parse_args()
     transcript = [json.loads(line) for line in args.transcript.read_text(encoding="utf-8").splitlines()]
     cues = []
-    alignment_path = Path("analysis/narration-alignment.json")
-    alignment = load(alignment_path) if alignment_path.exists() else {}
-    corrections = {
-        32.24: "[Unclear speech]",
-        33.72: "[Unclear speech]",
-        888.20: "[Unclear speech]",
-        892.78: "[Unclear speech]",
-        896.16: "[Unclear speech]",
-        1423.94: "Are you willing to perform field sobriety exercises?",
-        1536.70: "Hey, can you stand up for me? [Unclear]",
-        1578.56: "[Unclear] field sobriety exercises.",
-    }
+    alignment = load(args.narration_alignment) if args.narration_alignment else {}
+    corrections = load(args.corrections) if args.corrections else {}
     offset = 0
     timeline = load(args.timeline)
     for shot in timeline["shots"]:
@@ -52,8 +44,13 @@ def main():
                     first = max(0, words[0]["start"] - start)
                     last = min(duration, words[-1]["end"] - start)
                     if last > first:
+                        # A reviewed whole line cannot be applied to a trimmed or muted fragment.
+                        text = "".join(word["word"] for word in words).strip()
+                        correction = corrections.get(f"{segment['start']:.2f}")
+                        if correction and (len(words) == len(segment["words"]) or correction == "[Unclear speech]"):
+                            text = correction
                         cues.append((offset + first, offset + last,
-                                     corrections.get(round(segment["start"], 2), "".join(word["word"] for word in words).strip())))
+                                     text))
         elif shot.get("audio"):
             rate = float(shot.get("audio_rate", 1))
             if rate <= 0:
@@ -77,8 +74,7 @@ def main():
                     last = seconds * position / weighted
                     if first < duration:
                         cues.append((offset + first, offset + min(duration, last), line))
-        else:
-            cues.extend((offset + cue[0], offset + cue[1], cue[2]) for cue in shot.get("captions", []))
+        cues.extend((offset + cue[0], offset + cue[1], cue[2]) for cue in shot.get("captions", []))
         offset += duration
     cues.sort(key=lambda cue: cue[0])
     cues = [

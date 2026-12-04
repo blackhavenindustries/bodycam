@@ -9,6 +9,8 @@ Read AGENTS.md and the case brief. Watch and listen to the source; make a scene 
 
 Research incident details using primary records where available and credible contemporary reporting otherwise. Cite exact sources, dates and links; record unresolved conflicts and whether documents were obtained. Check identity, agency, status and legal terminology. Keep reported breath measurements distinct from blood tests and allegations distinct from convictions. Recheck claims against footage and evidence before downstream use.
 
+For packaging research, use public YouTube search and Google Trends with YouTube Search selected. Record queries, date, region, comparisons and observations in a local copy of `templates/review/packaging-research.csv`. Treat results as signals rather than evidence of a case claim or a performance guarantee. YouTube Studio Trends is optional and requires authorized account access; never upload.
+
 ## Claim ledger
 
 Copy `templates/review/claims.csv` into the case review area and maintain it as the single claim ledger. Give each claim a stable ID, type, attribution, source link or local record path, precise footage time or document page, access date, verification status, conflicts and downstream uses. Keep observed events, attributed allegations, formal charges and verified dispositions separate; a charge is not a conviction or disposition. Mark unknown outcomes and conflicting reports explicitly; omit unsupported claims. Link narration, graphics, captions and packaging claims to ledger IDs and recheck their final wording against sources. Keep sensitive case data in local case files, not the reusable template.
