@@ -12,3 +12,5 @@ For `scripts/render.py`, vertical timelines use `vertical: true`; footage crops 
 Plan five to seven distinct standalone short stories when the evidence supports them. Each should have a quick hook, essential context and a clear payoff, with source ranges, duration, caption text, claim-ledger IDs and privacy notes. Do not fill a quota with unsupported or misleading material.
 
 Develop three distinct truthful thumbnail options. Record the source still or labeled graphic origin, proposed text, supporting claim IDs, crop and privacy concerns; inspect at display size. Never imply an unsupported event or outcome. Future performance analytics are a separate activity requiring authorization and access; this workflow does not upload or collect them. See `docs/production-workflow.md`.
+
+Reuse the existing vertical opening notice at the start of every Short. Set the first timeline shot to `{"card_image":"templates/disclaimer-vertical.png","duration":12}`, include that time in the export runtime, and regenerate captions against the complete timeline.

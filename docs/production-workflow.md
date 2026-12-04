@@ -41,3 +41,7 @@ The manifest lists relative paths and SHA-256 fingerprints for the original, fac
 1. Open a separate reviewer context with `templates/review/legal-risk-reviewer.md` and the manifest. Resolve issues or hold them for counsel.
 2. Open a fresh context with `templates/review/fact-checker.md` and the latest manifest. Keep the reviewer independent of the edit and the previous reviewer.
 3. For any correction, generate a new manifest, recheck the changed files and affected variants, and record the human decision. Deliver locally.
+
+## Standard viewer notice
+
+Open each future documentary and Short with the full-screen viewer notice in [graphics presets](../templates/graphics.json). Reuse the saved PNG as the first timeline shot with `card_image` and a 12-second duration. Use `templates/disclaimer.png` for landscape or `templates/disclaimer-vertical.png` for portrait. Generate captions and chapter times against the full timeline. The wording stays the same across cases. Use an in-scene warning or qualification when the material requires specific context, and verify it in the finished edit. [YouTube documentary context guidance](https://support.google.com/youtube/answer/6345162) · [Pre-publication review guide](https://www.rcfp.org/resources/pre-publication-review-guide/)

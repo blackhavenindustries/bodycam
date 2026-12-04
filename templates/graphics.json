@@ -1,6 +1,7 @@
 {
   "opening-hook": {"label":"CASE FILE","title":"A marked cruiser","body":"An investigation involving two Florida police departments.","footer":"BODYCAM STUDIO"},
-  "disclaimer": {"label":"VIEWER NOTE","title":"An investigation on camera","body":"An arrest or citation does not establish guilt.","footer":"BODYCAM STUDIO"},
+  "disclaimer": {"label":"VIEWER NOTICE","title":"About this footage","body":"This independent documentary contains edited footage. It may include strong language or disturbing material. An allegation, arrest, or charge does not establish guilt. See the description for sources.","footer":"BODYCAM STUDIO"},
+  "disclaimer-vertical": {"label":"VIEWER NOTICE","title":"About this footage","body":"This independent documentary contains edited footage. It may include strong language or disturbing material. An allegation, arrest, or charge does not establish guilt. See the description for sources.","footer":"BODYCAM STUDIO","vertical":true},
   "case-introduction": {"label":"CASE FILE","title":"Eustis, Florida","body":"July 4, 2022","footer":"BODYCAM STUDIO"},
   "date-location-camera": {"label":"EUSTIS PD  /  JULY 4, 2022  /  SOURCE 00:00","overlay":true},
   "lower-third": {"label":"EUSTIS PD  /  SOURCE FOOTAGE","title":"Eustis Police Department","body":"Investigating agency","overlay":true},

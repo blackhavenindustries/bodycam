@@ -128,8 +128,15 @@ def main():
             enable = ":enable='lt(t,4)'" if spec.get("vertical") and shot.get("title") else ""
             video = f"[0:v]{vf},setsar=1[v];[v][1:v]overlay=0:0{enable}[out]"
         else:
-            graphic(frame, width, height, shot["label"], shot["title"], shot.get("body", ""),
-                    shot.get("footer", "BODYCAM STUDIO  /  CASE FILE"), layout=shot.get("layout", ""))
+            if "card_image" in shot:
+                frame = Path(shot["card_image"]).resolve()
+                with Image.open(frame) as card:
+                    if card.size != (width, height):
+                        raise ValueError(f"Card {frame} must be {width}x{height}")
+                    card.verify()
+            else:
+                graphic(frame, width, height, shot["label"], shot["title"], shot.get("body", ""),
+                        shot.get("footer", "BODYCAM STUDIO  /  CASE FILE"), layout=shot.get("layout", ""))
             bed = ["-i", shot["audio"]] if shot.get("audio") else [
                 "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo"
             ]
