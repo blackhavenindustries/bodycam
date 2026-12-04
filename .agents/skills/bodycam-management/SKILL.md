@@ -9,6 +9,12 @@ Read AGENTS.md, MASTER_CHECKLIST.md and current project artifacts before plannin
 
 Update MASTER_CHECKLIST.md only when the result has actually been verified; describe remaining gaps in the handoff. Preserve source media and colleagues’ work, use local project folders for artifacts, and never upload. State what was delivered, how it was checked and any unresolved factual or production limitations.
 
+## Candidate and request tracking
+
+Follow the candidate triage and records-request steps in `docs/production-workflow.md`. Prioritize Florida; use public comparables uploaded at least seven days ago and within the past 90 days as the working default, keeping incident dates separate. Group duplicate coverage by Case ID and record views and views per day with their observation dates. Record exact public monetization status only with evidence, otherwise **Unknown**; assess our proposed edit's channel eligibility, advertiser suitability and rights separately.
+
+Verify leads and prefer existing released agency copies; fees are **Unknown** until quoted. If needed, draft a narrow Chapter 119 request and ask for an itemized estimate. Never send a request without explicit authorization. Track each request beside its candidate by Case ID, including status, dates, next action and outcome. Put only public and operational information in the sheets; keep private records and sensitive case details local.
+
 ## Review and release gates
 
 Track private candidate and verified audio and visual redactions in project-local copies of `templates/review/mutes.csv` and `templates/review/redactions.csv`. A detector proposes candidates, never clearance. Before full exports, render and inspect a representative redaction benchmark, including motion and difficult edges, and record the settings and results; revise and recheck failures. Perform editorial evidence and context approval of Shorts candidates before rendering using `templates/review/short-preflight.csv`. Track technical render QA, legal-risk AI review, and a separate clean-context independent fact check in that order for every export, including captions, metadata and thumbnail. Use the reviewer templates in `templates/review/`; hold delivery for material unresolved legal risk pending qualified counsel. After changes, reopen affected approvals and repeat affected reviews against revised deliverables. Keep review materials private and local, and update the checklist only for verified gates.
@@ -24,3 +30,5 @@ Record **Why** separately from **What we did** for every visual and audio redact
 Sort each redaction table by start time in the edited video, from earliest to latest. Name the video in each row because each cut has its own clock. Put entries without an edit time, such as thumbnail stills, at the end. Keep internal record IDs in the private working logs.
 
 Keep stable redaction IDs and order each report table by edited timestamp. Put stills and pending rows without edit times last. Say what prompted each redaction or mark the reason unknown.
+
+Use the [agency request workflow](../../../docs/production-workflow.md#review-and-approve-agency-requests) for the current records identity, approval, portal signup, duplicate checks and submission receipts.
