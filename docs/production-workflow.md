@@ -27,6 +27,18 @@ Build the opening from a compelling original-footage moment, with enough immedia
 
 Research packaging with public YouTube search and Google Trends set to YouTube Search. Record query, date, region, comparison and observations in a local copy of `templates/review/packaging-research.csv`; treat relative interest and search results as signals, not proof of future performance. YouTube Studio Trends may supplement this only with authorized account access. Do not upload or change account data. Develop five distinct evidence-aligned long-form titles and three distinct title/thumbnail pairs using source stills or clearly labeled graphics. Record each source frame or graphic origin, proposed text, claim IDs, crop and privacy concerns. Inspect all three at actual display size; do not depict events or imply outcomes the evidence does not establish.
 
+### Cinematic thumbnail production
+
+Use a gritty, photorealistic film-poster treatment for the documentary thumbnail variants. The local Clermont film poster (`14-film-poster.png` in the local case deliverables) is the visual reference.
+
+1. Scout several camera angles and nearby frames at native size. Favor a genuinely detailed close-up with clear eyes, a readable expression or gesture, and usable highlights. Compare the face at its intended crop before enlarging it.
+2. Place one dominant, tightly cropped subject on the left or right. Use the remaining space for one verified person, object or setting that explains the hook. Simplify the background and match light direction, shadows and color between elements. Preserve actual expressions and actions. Record each source and offset, including separate moments used in a composite.
+3. Grade for deep shadows, crisp highlights with a gentle roll-off, and a cool, slightly desaturated background. Reserve one vivid accent for emphasis. For a soft portrait, try local AI detail enhancement blended with the original. Compare at equal size, check eyes, glasses, skin texture and cutout edges, and record any model-inferred detail. Choose the blend for the frame.
+4. Add a subtle black bottom gradient. Set a factual two-to-four-word uppercase headline in Impact, Anton or similar condensed type. Use white for most words and red for the emphasis word. Keep the headline on its own editable text layer and the lower-right timestamp area clear.
+5. Export a local 16:9 PNG or JPEG at 1280 × 720, an editable layered source, and a 320 × 180 phone preview. Inspect each variant at full and phone size. The subject and headline should read at a glance, with the secondary element recognizable. Compare variants at the same width and retain the existing evidence and privacy review.
+
+### Standalone shorts
+
 Plan five to seven standalone short stories, subject to having enough suitable evidence. Each needs its own quick hook, essential context and payoff supported by its footage and claims, plus source ranges, duration, captions, privacy notes and relationship to the long edit. Draft an evidence-aligned title, description and relevant hashtags for each. Do not manufacture a quota from weak or misleading material. Before rendering Shorts, perform an editorial evidence and context approval using a local copy of `templates/review/short-preflight.csv`; record the decision and resolve deficiencies. Inspect portrait crops, captions and safe areas, then render passing versions locally.
 
 ## Review and follow-up
@@ -39,7 +51,7 @@ After technical render QA and continuous privacy playback, prepare one manifest 
 
 ```powershell
 $shorts = @(Get-ChildItem deliverables/shorts -File -Filter '*.mp4' | ForEach-Object FullName)
-$thumbnails = @(Get-ChildItem deliverables/thumbnails -File -Filter '*.jpg' | ForEach-Object FullName)
+$thumbnails = @(Get-ChildItem deliverables/thumbnails -File | Where-Object { $_.Extension -in '.jpg', '.jpeg', '.png' -and $_.BaseName -notmatch '(-phone|-preview|-160|-320)$' } | ForEach-Object FullName)
 python scripts/prepare-review.py --documentary deliverables/documentary.mp4 --shorts $shorts `
   --brief research/case-brief.md --claims analysis/claims.csv --rights analysis/rights.md `
   --mutes analysis/mutes.csv --redactions analysis/redactions.csv `
