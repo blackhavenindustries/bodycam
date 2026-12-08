@@ -99,10 +99,16 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
             header = header.replace("PlayResX: 1080", "PlayResX: 1920").replace(
                 "PlayResY: 1920", "PlayResY: 1080").replace(
                 "105,105,560,1", "160,160,75,1")
+        if timeline.get("vertical"):
+            # 39 at 1080x1920 scales to 26 pixels at 720x1280.
+            header = header.replace("Style: Focus,Arial,56,", "Style: Focus,Arial,39,")
         events = []
         for start, end, text in cues:
             escaped = text.replace("{", "(").replace("}", ")").replace("\\", "/")
-            lines = r"\N".join(textwrap.wrap(escaped, width=29 if timeline.get("vertical") else 60))
+            wrapped = textwrap.wrap(escaped, width=38 if timeline.get("vertical") else 60)
+            if timeline.get("vertical") and len(wrapped) > 2:
+                raise ValueError(f"Vertical caption at {start:.2f}s exceeds two lines; split and retime the reviewed cue")
+            lines = r"\N".join(wrapped)
             start_code, end_code = (timestamp(value, ".")[:-1] for value in (start, end))
             events.append(f"Dialogue: 0,{start_code},{end_code},Focus,,0,0,0,,{{\\fad(75,55)}}{lines}")
         output.write_text(header + "\n".join(events) + "\n", encoding="utf-8")

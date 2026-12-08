@@ -54,8 +54,10 @@
       "lane": "intake",
       "col": 0,
       "type": "security",
-      "label": "Check the source",
-      "sublabel": "Rights, audio, privacy"
+      "label": "Competitor reach review",
+      "sublabel": "Triage cases and agency sources",
+      "explanation": "Find public bodycam comparables. Run Scout, direct YouTube checks and optional free-tier vidIQ research in parallel. Compare similar uploads from each channel at the same age, check the agency source and rights, and decide whether to pursue the case.",
+      "tag": "Scout · YouTube · optional vidIQ"
     },
     {
       "id": "hold",
@@ -63,15 +65,19 @@
       "col": 0,
       "type": "security",
       "label": "Hold unresolved",
-      "sublabel": "Say why and who can fix it"
+      "sublabel": "Say why and who can fix it",
+      "explanation": "Record what is unresolved, who can resolve it and the next action. Resume when the required evidence or permission is available.",
+      "tag": "Log the blocker and owner"
     },
     {
       "id": "brief",
       "lane": "intake",
       "col": 1,
       "type": "backend",
-      "label": "Sourced case brief",
-      "sublabel": "Claims and source ledger"
+      "label": "Competitor reach recheck",
+      "sublabel": "Footage intake and case brief",
+      "explanation": "Verify the original footage and create a sourced case brief and claim ledger. Rerun the competitor review for this incident. Inspect competitor thumbnails, titles and opening beats, then compare them with what the agency footage can support.",
+      "tag": "Compare edits with raw footage"
     },
     {
       "id": "doc",
@@ -79,7 +85,9 @@
       "col": 2,
       "type": "backend",
       "label": "20–25 min documentary",
-      "sublabel": "Saved viewer notice + footage"
+      "sublabel": "Bodycam hook + narration",
+      "explanation": "Open on an understandable bodycam exchange before narration. Compare camera angles for faces and hands. Return to chronology, carry narration over moving footage and keep context cards brief. Place the reusable Like & subscribe overlay with its embedded double beep at natural pauses.",
+      "tag": "Mix the reusable subscribe cue"
     },
     {
       "id": "package",
@@ -87,15 +95,19 @@
       "col": 3,
       "type": "backend",
       "label": "Documentary packaging",
-      "sublabel": "Titles + thumbnails + hashtags"
+      "sublabel": "Titles + thumbnails + hashtags",
+      "explanation": "Compare the strongest same-footage upload. Pair evidence-backed titles with three genuine-frame thumbnails. Check the expression, gesture and editable headline at phone size. Prepare hashtags, chapters, pinned comment and a release-time recommendation.",
+      "tag": "Check the promise against the cut"
     },
     {
       "id": "shorts",
       "lane": "shorts",
       "col": 2,
       "type": "backend",
-      "label": "5–7 standalone Shorts",
-      "sublabel": "1–3s hook + context"
+      "label": "Standalone Shorts",
+      "sublabel": "Moving hook + context",
+      "explanation": "Create a flexible number of Shorts of 20–35 seconds each. Combine related beats when supported rather than padding. Select independent beats that together tell a complete chronological story. Open on a suitable moving moment, retain context and warn in advance when needed.",
+      "tag": "Approve standalone story beats"
     },
     {
       "id": "vertical",
@@ -103,7 +115,9 @@
       "col": 3,
       "type": "backend",
       "label": "Vertical edit",
-      "sublabel": "Captions + Short packaging"
+      "sublabel": "Captions + Short packaging",
+      "explanation": "Use synchronized camera audio without narration by default. Add one- or two-line captions at 26 px for 720 × 1280 and check on a phone. Fill the frame with moving footage; use a verified privacy mask, safe crop or cut as needed.",
+      "tag": "Reframe and caption each clip"
     },
     {
       "id": "qa",
@@ -111,7 +125,9 @@
       "col": 4,
       "type": "security",
       "label": "Render QA",
-      "sublabel": "Technical QA + privacy playback"
+      "sublabel": "Technical QA + privacy playback",
+      "explanation": "Track only the readable private detail. Mute only identifiable protected words, caption intentional silence as [Muted] and uncertain speech as [Unclear]. Move captions when they cover the action. Play through joins and compare unchanged ranges with the approved cut.",
+      "tag": "Play back renders and redactions"
     },
     {
       "id": "facts",
@@ -119,7 +135,9 @@
       "col": 5,
       "type": "messagebus",
       "label": "Independent fact-check",
-      "sublabel": "Videos, titles, covers and copy"
+      "sublabel": "Videos, titles, covers and copy",
+      "explanation": "Have an independent reviewer check the exact cuts, titles, covers and copy against the source footage and claim ledger. Recheck any corrected material.",
+      "tag": "Verify claims against evidence"
     },
     {
       "id": "decision",
@@ -127,7 +145,9 @@
       "col": 5,
       "type": "security",
       "label": "Human sign-off",
-      "sublabel": "One clear report + next steps"
+      "sublabel": "One clear report + next steps",
+      "explanation": "Use the consolidated review report to decide whether the exact revision is ready or needs fixes. Record blockers and next actions.",
+      "tag": "Approve or return for fixes"
     },
     {
       "id": "local",
@@ -135,7 +155,9 @@
       "col": 5,
       "type": "database",
       "label": "Local package",
-      "sublabel": "Render only; never upload"
+      "sublabel": "Render only; never upload",
+      "explanation": "Bundle the approved master, matching captions, chaptered description, hashtags, pinned comment and three labeled title/thumbnail pairs with phone previews. Include the proposed release time and audience time zone.",
+      "tag": "Deliver reviewed files locally"
     },
     {
       "id": "legalreview",
@@ -144,7 +166,8 @@
       "type": "messagebus",
       "label": "Legal-risk review",
       "sublabel": "Privacy, rights and local rules",
-      "tag": "Separate AI reviewer"
+      "tag": "Check rights, privacy and risk",
+      "explanation": "Check privacy, defamation, footage rights and applicable rules. Escalate material unresolved issues and recheck any affected revisions."
     },
     {
       "id": "manifest",
@@ -153,7 +176,8 @@
       "type": "database",
       "label": "Freeze review files",
       "sublabel": "Manifest + SHA-256 hashes",
-      "tag": "Local script"
+      "tag": "Hash the exact review revision",
+      "explanation": "Freeze the exact review revision and record SHA-256 hashes for source, evidence, private logs, packaging and exports."
     }
   ],
   "edges": [
@@ -231,6 +255,15 @@
   ],
   "cards": [
     {
+      "title": "Competitor reach review at triage and intake",
+      "dot": "cyan",
+      "items": [
+        "Run Scout, direct YouTube checks and optional vidIQ concurrently where available. Stay within the included free allowances. Record public metrics, vendor estimates and missing data with their sources. Count repeated public numbers once.",
+        "At triage, compare similar uploads at a similar age on the same channel. Look for promising cases with an angle existing coverage leaves unexplored.",
+        "At intake, compare actual titles, thumbnails and story beats with the raw agency footage. Choose an editorial angle the source can support. Competitor impressions, CTR and retention require the channel owner."
+      ]
+    },
+    {
       "dot": "amber",
       "title": "Evidence before scripting",
       "items": [
@@ -243,7 +276,7 @@
       "title": "Two editorial paths",
       "items": [
         "Documentary: produce a 20–25 minute footage-led long video with original narration and the saved viewer notice. Prepare its own YouTube package.",
-        "Create 5–7 standalone Shorts with a 1–3 second hook, sufficient context and readable vertical captions."
+        "Create Standalone Shorts, each opening with its strongest suitable moving bodycam moment, essential context and readable vertical captions."
       ]
     },
     {
@@ -281,10 +314,10 @@
       ]
     },
     {
-      "title": "Use the same opening card",
+      "title": "Opening hook and viewer notices",
       "dot": "cyan",
       "items": [
-        "Documentaries and Shorts insert the saved viewer-notice image for their aspect ratio. The render reuses the image directly."
+        "Lead with an understandable original exchange before narration. Review the surrounding dialogue and place any required notice according to the release brief. Shorts open with a suitable moving bodycam moment and retain advance warnings when needed."
       ]
     },
     {
@@ -309,7 +342,7 @@
       "dot": "cyan",
       "items": [
         "Start with public YouTube search suggestions and Google Trends Explore set to YouTube Search. Compare case-supported phrases and note region and time range. When authorized channel access and data are available, check YouTube Studio Analytics Trends. Continue with public signals if Studio is unavailable. Draft the promise before editing and verify the final opening delivers it.",
-        "Documentary: draft five titles across search and curiosity angles, shortlist three distinct title and real-frame film-poster thumbnail pairs (1280 × 720, editable headline, 320 × 180 phone preview), and prepare a sourced description and chapters.",
+        "Documentary: draft five titles across search and curiosity angles, shortlist three distinct title and real-frame film-poster thumbnail pairs (1280 × 720, editable headline, phone preview), and prepare a sourced description and chapters.",
         "Shorts: draft a short standalone title and description for each clip. Align the title with the first incident beat and the clip payoff. Put about three directly relevant hashtags in each description as a starting convention.",
         "Review every title, thumbnail, description and hashtag with the case brief and final cut. Hold claims that overstate what is shown or imply an unverified outcome.",
         "If publishing is later authorized, use YouTube title and thumbnail A/B tests for eligible long videos and Shorts retention metrics for different hooks."
@@ -325,6 +358,43 @@
         "Sort both redaction tables by edited-video start time. Name the video and give a separate Why and What we did for each row. List stills after timestamped entries.",
         "Keep each redaction ID in its own column. Order entries by edited time. Explain each audio or visual redaction and flag undocumented reasons."
       ]
+    },
+    {
+      "title": "Find the next bodycam case",
+      "dot": "cyan",
+      "items": [
+        "Search YouTube for independent Florida bodycam documentaries with footage at the center. Default to uploads 7–90 days old. Use news coverage to verify case details.",
+        "Log the upload and incident dates, views and measured view pace. Compare similar uploads and group repeat coverage under one Case ID.",
+        "Assess whether our edit could earn ads. Record the reference upload status separately and use Unknown without credible evidence.",
+        "Verify the incident, county and agency. Seek an existing agency release first and confirm commercial-use terms and the quoted fee.",
+        "Draft a narrow records request and ask for an itemized estimate. Send only after explicit authorization.",
+        "Track candidates and requests by Case ID in the Google Sheet. Log draft, sent date, response, cost, decision and next follow-up. Keep private records local."
+      ]
+    },
+    {
+      "items": [
+        "Use the transparent Like & subscribe animation with its synchronized electronic double beep. Mix it over the existing soundtrack at unity gain. Choose the placement for each scene and check the approved watermark and captions together.",
+        "Use a 2–4 second card when the text needs it. Continue the narration over relevant moving footage. Default captions to the bottom and move them to the top when the action is low."
+      ],
+      "dot": "cyan",
+      "title": "Long-form overlays and picture"
+    },
+    {
+      "items": [
+        "Track a readable phone screen, plate or document only while visible. Compare other angles when a mask hides the reaction. Preserve agency redactions.",
+        "Listen to the source before narrowing a mute. Verify the audio, burned captions, sidecar and every replay. Compare picture, waveform and captions outside the approved changes and play across both ends of each join."
+      ],
+      "dot": "amber",
+      "title": "Long-form revision and privacy checks"
+    },
+    {
+      "items": [
+        "Record the strongest verified same-footage competitor title, thumbnail, description, hashtags and any visibly pinned comment. Treat public views as a research lead.",
+        "Select genuine expressions and gestures. Match light and color, use one accent, and keep editable headline text clear of the action and timestamp. Check each pair at 320 × 180.",
+        "List the preferred pair first for eligible Studio paired testing. Use the audience activity chart and time zone for release timing. With sparse data, Sunday 10 a.m. audience-local is a test slot. Package the local files and record the recommendation."
+      ],
+      "dot": "cyan",
+      "title": "Long-form release decisions"
     }
   ]
 }

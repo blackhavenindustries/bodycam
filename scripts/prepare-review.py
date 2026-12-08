@@ -19,8 +19,8 @@ def main():
     args = parser.parse_args()
 
     videos = [args.documentary, *args.shorts]
-    if not 5 <= len(args.shorts) <= 7 or len({p.resolve() for p in videos}) != len(videos):
-        parser.error("Supply one documentary and five to seven distinct Shorts.")
+    if not args.shorts or len({p.resolve() for p in videos}) != len(videos):
+        parser.error("Supply one documentary and at least one distinct Short.")
     if any(video.suffix.lower() != ".mp4" for video in videos):
         parser.error("Each final export must be an MP4.")
 

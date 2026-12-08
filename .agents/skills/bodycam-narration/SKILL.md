@@ -11,4 +11,4 @@ For local voice generation, run `tools/venv/Scripts/python.exe scripts/narrate.p
 
 ## Viewer notices
 
-Reuse the standard opening PNG via the Bodycam Edit skill for every documentary and Short. Keep custom wording for short, scene-specific warnings, privacy labels or factual qualifications. Place a warning before the relevant material and put factual attribution or an unverified outcome next to the claim it qualifies. Include credits and case references in the description. Verify notices against the actual edit during the legal-risk and fact checks.
+Reuse the standard opening PNG via the Bodycam Edit skill for documentaries. Shorts open on a suitable moving bodycam moment without the standard 12-second notice. Use scene-specific warnings, privacy labels or factual qualifications as needed. Place a warning before the relevant material and put factual attribution or an unverified outcome next to the claim it qualifies. Include credits and case references in the description. Verify notices against the actual edit during the legal-risk and fact checks.

@@ -1,5 +1,7 @@
 # Reusable production workflow
 
+For long-form edits and release packaging, use the [long-form production playbook](long-form-production-playbook.md).
+
 Work locally and render only; never upload. Incident footage comes only from `source/original.webm`. Project-specific evidence and sensitive information belong in the local case files, not this reusable guide or its blank templates.
 
 ## Candidate triage and records requests
@@ -11,11 +13,15 @@ Work locally and render only; never upload. Incident footage comes only from `so
 5. If records are needed, draft a narrow Florida Chapter 119 request identifying the verified incident and specific records sought, and ask for an itemized estimate before fulfillment. Never send a request without explicit authorization.
 6. Track requests alongside candidates by Case ID. Record the Florida county and state, agency, exact draft, official request destination, status, dates, response, fees and next action in the project's Video Request Tracker. Keep private records and sensitive case details in local case files.
 
+Run the [competitor reach review](../.agents/skills/bodycam-competitor-reach/SKILL.md) during triage. Run YouTube Scout, direct YouTube checks and optional vidIQ research in parallel where available. Use only the included free allowance. Compare the actual uploads with similar videos from their own channels. Inspect titles, thumbnails, runtimes, story beats and earlier coverage. Record **Pursue**, **Hold** or **Pass** with the evidence and next action.
+
 ## Intake and preflight
 
 Record provenance, source URL or local origin, hash, duration, streams, dimensions, and the basis and scope of rights to use the footage. Record any restrictions, attribution requirements and unresolved rights questions; do not assume public availability grants reuse rights. Preserve the original. Run the audio preflight described in `.agents/skills/bodycam-ingest/SKILL.md` and listen to proposed anchor scenes for intelligibility. Log inaudible passages, damaged media and missing streams before committing to a story. Identify privacy concerns in picture and sound, including bystanders, private information and medical details; log review and redaction needs locally. An unresolved concern is not clearance.
 
 Start a private local copy of `templates/review/consolidated-report.md` during source triage, including when the case is held. Record provenance, rights, source status, audio, quality, privacy and context, with evidence, unresolved issues, decision owners and next actions. Keep this interim record current as processing proceeds.
+
+Rerun the [competitor reach review](../.agents/skills/bodycam-competitor-reach/SKILL.md) at initial footage intake and check the proposed angle against the original footage. Before committing to the edit, record **Proceed with a rough cut**, **Hold** or **Pass** in the case review. If proceeding, specify what our edit adds, its title and thumbnail promise, the opening beat and source timestamp, and what the rough cut needs to prove.
 
 ## Evidence and story
 
@@ -25,11 +31,17 @@ Build the opening from a compelling original-footage moment, with enough immedia
 
 ## Packaging and shorts
 
+For a long-form **Like & subscribe** prompt, place the [transparent cue with its synced alert](../templates/cues/like-and-subscribe.mov) on an overlay track at a chosen editorial time. At 1280 × 720, position its 244 × 53 graphic 30 pixels from the top and left. It fades in over 0.3 seconds and fades out from 2.5 to 2.9 seconds. Its audio already carries the V6 mix level. Keep the original soundtrack at unity gain. This example applies the cue at three times in a local copy.
+
+```powershell
+python scripts/add-subscribe-cue.py documentary.mp4 documentary-with-cues.mp4 --at 03:10 07:36.967 14:12
+```
+
 Research packaging with public YouTube search and Google Trends set to YouTube Search. Record query, date, region, comparison and observations in a local copy of `templates/review/packaging-research.csv`; treat relative interest and search results as signals, not proof of future performance. YouTube Studio Trends may supplement this only with authorized account access. Do not upload or change account data. Develop five distinct evidence-aligned long-form titles and three distinct title/thumbnail pairs using source stills or clearly labeled graphics. Record each source frame or graphic origin, proposed text, claim IDs, crop and privacy concerns. Inspect all three at actual display size; do not depict events or imply outcomes the evidence does not establish.
 
 ### Cinematic thumbnail production
 
-Use a gritty, photorealistic film-poster treatment for the documentary thumbnail variants. The local Clermont film poster (`14-film-poster.png` in the local case deliverables) is the visual reference.
+Use a gritty, photorealistic film-poster treatment for the documentary thumbnail variants. The local [Clermont film poster](../deliverables/clermont-2026-1563/thumbnails/14-film-poster.png) is the visual reference.
 
 1. Scout several camera angles and nearby frames at native size. Favor a genuinely detailed close-up with clear eyes, a readable expression or gesture, and usable highlights. Compare the face at its intended crop before enlarging it.
 2. Place one dominant, tightly cropped subject on the left or right. Use the remaining space for one verified person, object or setting that explains the hook. Simplify the background and match light direction, shadows and color between elements. Preserve actual expressions and actions. Record each source and offset, including separate moments used in a composite.
@@ -39,7 +51,7 @@ Use a gritty, photorealistic film-poster treatment for the documentary thumbnail
 
 ### Standalone shorts
 
-Plan five to seven standalone short stories, subject to having enough suitable evidence. Each needs its own quick hook, essential context and payoff supported by its footage and claims, plus source ranges, duration, captions, privacy notes and relationship to the long edit. Draft an evidence-aligned title, description and relevant hashtags for each. Do not manufacture a quota from weak or misleading material. Before rendering Shorts, perform an editorial evidence and context approval using a local copy of `templates/review/short-preflight.csv`; record the decision and resolve deficiencies. Inspect portrait crops, captions and safe areas, then render passing versions locally.
+Plan a flexible number of standalone Shorts, each 20–35 seconds, with independently selected story beats that together tell a complete chronological story. Combine short related beats where supported rather than padding footage. Open each with its strongest suitable moving bodycam moment that fits the chronology, preserving essential context and payoff. Use synchronized camera audio without narration by default. Use compact one- or two-line captions at 26 px on 720 × 1280 output (39 px at 1080 × 1920); split and retime long cues and check readability on a phone. Record source ranges, duration, captions, privacy notes and relationship to the long edit. Draft an evidence-aligned title, description and relevant hashtags for each. Before rendering Shorts, perform an editorial evidence and context approval using a local copy of `templates/review/short-preflight.csv`; record the decision and resolve deficiencies. Fill the portrait frame with moving footage by default; avoid accidental letterboxing and freeze padding. Use a verified privacy mask, safe crop or editorial cut where needed. Inspect crops, mask coverage in motion, captions and safe areas, then render passing versions locally.
 
 ## Review and follow-up
 
@@ -68,7 +80,7 @@ The manifest lists relative paths and SHA-256 fingerprints for the original, fac
 
 ## Standard viewer notice
 
-Open each future documentary and Short with the full-screen viewer notice in [graphics presets](../templates/graphics.json). Reuse the saved PNG as the first timeline shot with `card_image` and a 12-second duration. Use `templates/disclaimer.png` for landscape or `templates/disclaimer-vertical.png` for portrait. Generate captions and chapter times against the full timeline. The wording stays the same across cases. Use an in-scene warning or qualification when the material requires specific context, and verify it in the finished edit. [YouTube documentary context guidance](https://support.google.com/youtube/answer/6345162) · [Pre-publication review guide](https://www.rcfp.org/resources/pre-publication-review-guide/)
+Open each future documentary with the full-screen viewer notice in [graphics presets](../templates/graphics.json). Reuse `templates/disclaimer.png` as the first timeline shot with `card_image` and a 12-second duration. Shorts instead start with a suitable moving bodycam moment and do not prepend the standard notice. Generate captions and chapter times against the full timeline. Use a specific advance warning or qualification when the material requires it, including before the opening hook, and verify it in the finished edit. [YouTube documentary context guidance](https://support.google.com/youtube/answer/6345162) · [Pre-publication review guide](https://www.rcfp.org/resources/pre-publication-review-guide/)
 
 Keep the consolidated report self-contained: put material findings, next decisions, and every audio and visual treatment directly in its tables with readable source and edit timestamps. Keep raw evidence in local files and use citations for verification.
 
@@ -84,5 +96,5 @@ Keep a separate, stable redaction ID. Sort by edit start time or cut point. Put 
 
 1. Put the direct official request form or records contact in **Where to Request Footage** (Candidates column X) and the complete agency-facing text in **Full Request Draft** (column Y). Use the matching CSV template in `templates/review/records-request.csv` for local handoff. Research the incident date, location, agency and case or report number. Include the verified identifiers needed to locate the records and flag gaps in **Next action** (column W). Keep YouTube links, channel names and upload references in the research fields.
 2. Wait for explicit user approval before sending. Return material changes to the draft or recipient for review. Check the submission tracker, agency receipts and available account history for duplicates. Prefer the official agency portal and use the agency's listed records email as a fallback. Request an itemized estimate before any billable work.
-3. Use the dedicated media records email configured in the tracker's **Details** tab for new requests and accounts. Reuse an account registered to that address when available. Use older accounts registered to the former info address only to track requests already filed under them. Use the designated records-portal password through the agency's verified signup or sign-in flow. Email verification codes may be retrieved only for records accounts. Keep passwords, verification codes and private request keys out of the repository and submission notes.
-4. Track portal signup in **Triage decision** (column V). Use **Portal signup required** when creating an account blocks an approved request. After verifying a submission, select **Already requested** and log the method, date and agency reference in column W. When email bounces or a portal fails to confirm submission, record the blocker and keep the request open. Track approval and agency responses separately from submission.
+3. Use the dedicated media records email configured in the tracker's **Details** tab for new requests and accounts. Reuse an account registered to that address when available. When the agency offers account creation, set up an account even if guest submission is available. If a request was already submitted as a guest, use the portal's account setup or linking process without filing a duplicate. Use older accounts registered to the former info address only to track requests already filed under them. Follow the portal and browser tool's requirements for credential entry and verification. Keep passwords, verification codes and private request keys out of the repository and submission notes.
+4. Track portal signup in **Triage decision**. Use **Portal signup required** when creating an account blocks an approved request. After verifying a submission, select **Already requested** and log the method, date and agency reference in **Next action**. When email bounces or a portal fails to confirm submission, record the blocker and keep the request open. Track approval and agency responses separately from submission.
