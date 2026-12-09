@@ -7,7 +7,7 @@ description: Analyze footage and research a Bodycam Studio incident with traceab
 
 Read AGENTS.md and the case brief. Watch and listen to the source; make a scene inventory with source start/end times, observable action, dialogue confidence, possible edit use and privacy concerns. Distinguish observation, reported allegation, inference and unknown. Never infer missing words or a legal outcome.
 
-Research incident details using primary records where available and credible contemporary reporting otherwise. Cite exact sources, dates and links; record unresolved conflicts and whether documents were obtained. Check identity, agency, status and legal terminology. Keep reported breath measurements distinct from blood tests and allegations distinct from convictions. Recheck claims against footage and evidence before downstream use.
+Research incident details using primary records where available and credible contemporary reporting otherwise. Cite exact sources, dates and links; record unresolved conflicts and whether documents were obtained. Check identity, agency, status and legal terminology. Identify what was measured, how it was measured and who reported it. Distinguish allegations from convictions. Recheck claims against footage and evidence before downstream use.
 
 For packaging research, use public YouTube search and Google Trends with YouTube Search selected. Record queries, date, region, comparisons and observations in a local copy of `templates/review/packaging-research.csv`. Treat results as signals rather than evidence of a case claim or a performance guarantee. YouTube Studio Trends is optional and requires authorized account access; never upload.
 
