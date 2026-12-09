@@ -49,7 +49,7 @@ v, a = (next(stream for stream in info["streams"] if stream["codec_type"] == kin
 seconds = float(info["format"]["duration"])
 dimensions = (1080, 1920) if portrait else (1920, 1080)
 assert (v["width"], v["height"]) == dimensions and v["codec_name"] == "h264" and a["codec_name"] == "aac"
-assert 30 <= seconds <= 90 if portrait else 1200 <= seconds <= 1500
+assert 20 <= seconds <= 40 if portrait else 1200 <= seconds <= 1500
 print(json.dumps(dict(file=args.output.as_posix(), dimensions=dimensions, seconds=seconds,
                       size=int(info["format"]["size"]), input_lufs=stats["input_i"],
                       input_true_peak=stats["input_tp"], elapsed=time.perf_counter()-started)))

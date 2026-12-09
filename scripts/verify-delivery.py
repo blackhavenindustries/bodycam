@@ -60,7 +60,8 @@ for file in (base / "thumbnails").glob("*.jpg"):
     with Image.open(file) as picture:
         assert picture.size == (1280, 720), file
         picture.verify()
-assert len(list((base / "thumbnails").glob("*.jpg"))) == 3
+if not args.documentary:
+    assert list((base / "thumbnails").glob("*.jpg")), "Expected at least one thumbnail"
 report_name = f"{args.documentary.stem}-qa.json" if args.documentary else "export-qa.json"
 (Path("logs") / report_name).write_text(json.dumps(report, indent=2), encoding="utf-8")
 

@@ -12,3 +12,9 @@ This snapshot contains the current local production scripts, reusable Codex skil
 The scripts expect local footage, transcripts, editable timelines, Python, models, and FFmpeg. Prepare these inputs in the local project before running the scripts. Production and review take place locally.
 
 - [Updated production workflow and reviewer handoff](docs/production-workflow.md)
+
+## Starting a new production
+
+Keep names, quotations, source timecodes, redaction targets, legal references, and selected cover frames in the local production plan. Choose the number of Shorts from the verified story beats. Reuse the editing rules and cover palette across productions. Replace graphic placeholders and verify each factual caption against the current source before rendering.
+
+See [production plan formats and commands](docs/generic-script-plans.md) for timeline revisions and thumbnail generation.

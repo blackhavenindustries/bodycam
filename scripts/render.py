@@ -19,7 +19,7 @@ def ffmpeg(*args):
 def font(size, bold=False):
     return ImageFont.truetype(str(FONT / ("arialbd.ttf" if bold else "arial.ttf")), size)
 
-def graphic(path, width, height, label, title="", body="", footer="", overlay=False, layout=""):
+def graphic(path, width, height, label, title="", body="", footer="", overlay=False, layout="", layout_data=None):
     image = Image.new("RGBA", (width, height), (0, 0, 0, 0) if overlay else "#15191f")
     draw = ImageDraw.Draw(image)
     margin = width // 17
@@ -55,7 +55,9 @@ def graphic(path, width, height, label, title="", body="", footer="", overlay=Fa
                 draw.text((margin, y), line, font=face, fill=color)
                 y += int(face.size * 1.35)
         if width > height and layout == "law":
-            items = [("IMPAIRMENT", "Normal faculties impaired"), ("MEASUREMENT", "Breath threshold: 0.08 g / 210 L")]
+            items = (layout_data or {}).get("items")
+            if not items or len(items) != 2:
+                raise ValueError("law layout needs two explicit layout_data.items")
             box_width = (width - 2 * margin - 30) // 2
             for index, (head, detail) in enumerate(items):
                 x = margin + index * (box_width + 30)
@@ -65,10 +67,14 @@ def graphic(path, width, height, label, title="", body="", footer="", overlay=Fa
                 draw.text((x + 28, yy + 65), detail, font=font(34), fill="#fffaf1")
         if width > height and layout == "results":
             left, top, bar = margin + 150, int(height * .54), width - 2 * margin - 150
-            for index, (value, color) in enumerate(((0.08, "#859cb5"), (0.385, "#ffd083"), (0.391, "#ffd083"))):
+            data = layout_data or {}
+            values, maximum = data.get("values"), data.get("maximum")
+            if not values or maximum is None or maximum <= 0 or any(v[0] < 0 or v[0] > maximum for v in values):
+                raise ValueError("results layout needs explicit values and positive maximum")
+            for index, (value, color) in enumerate(values):
                 yy = top + 66 * index
                 draw.text((margin, yy), f"{value:.3f}", font=font(33, True), fill="#fffaf1")
-                draw.rounded_rectangle((left, yy, left + int(bar * value / .42), yy + 36), 8, fill=color)
+                draw.rounded_rectangle((left, yy, left + int(bar * value / maximum), yy + 36), 8, fill=color)
         draw.text((margin, int(height * .86)), footer, font=font(25), fill="#a2aebb")
     image.save(path)
 
@@ -137,7 +143,7 @@ def main():
                     card.verify()
             else:
                 graphic(frame, width, height, shot["label"], shot["title"], shot.get("body", ""),
-                        shot.get("footer", "BODYCAM STUDIO  /  CASE FILE"), layout=shot.get("layout", ""))
+                        shot.get("footer", "BODYCAM STUDIO  /  CASE FILE"), layout=shot.get("layout", ""), layout_data=shot.get("layout_data"))
             bed = ["-i", shot["audio"]] if shot.get("audio") else [
                 "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo"
             ]

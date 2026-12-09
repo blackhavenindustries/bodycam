@@ -1,77 +1,79 @@
-"""Build the footage-led V2 cut from the preserved V1 timeline."""
+"""Create a footage-led revision from a timeline and explicit revision plan."""
+import argparse
 import csv
 import json
 import math
 import wave
 from pathlib import Path
 
-editorial = Path("editorial")
-original = json.loads((editorial / "documentary.json").read_text(encoding="utf-8-sig"))
-chapters = list(csv.DictReader((editorial / "cutlist.csv").open(encoding="utf-8")))
-assert len(chapters) == len(original["shots"])
-
-# Source times are illustrative excerpts from the corresponding event.
-narrated_source = {
-    0: (25, "A marked cruiser"),
-    2: (49, ""),
-    5: (402, ""),
-    9: (940, ""),
-    13: (1390, ""),
-    16: (1598, "Florida DUI law in 2022"),
-    18: (2390, "Reported breath readings: 0.385 and 0.391"),
-    19: (2430, "Court disposition unverified"),
-    20: (2570, "Footage: Eustis Police Department via Wikimedia Commons"),
-}
-
+parser = argparse.ArgumentParser()
+parser.add_argument('timeline', type=Path)
+parser.add_argument('cutlist', type=Path)
+parser.add_argument('plan', type=Path, help='JSON with narrated shot replacements and optional skip indices')
+parser.add_argument('--output-dir', type=Path, default=Path('editorial'))
+args = parser.parse_args()
+original = json.loads(args.timeline.read_text(encoding='utf-8-sig'))
+with args.cutlist.open(encoding='utf-8-sig', newline='') as f:
+    chapters = list(csv.DictReader(f))
+plan = json.loads(args.plan.read_text(encoding='utf-8-sig'))
+if len(chapters) != len(original['shots']):
+    raise ValueError('Cut list and timeline must contain the same number of shots')
+replacements = {int(k): v for k, v in plan.get('narrated', {}).items()}
+skip = set(plan.get('skip', []))
+if any(i < 0 or i >= len(chapters) for i in set(replacements) | skip) or skip & replacements.keys():
+    raise ValueError('Invalid or conflicting shot indices')
+margin = float(plan.get('mute_margin', .35))
+if not math.isfinite(margin) or margin < 0:
+    raise ValueError('Mute margin must be finite and nonnegative')
 shots, rows = [], []
-offset = 0
+offset = 0.0
 
 def append(shot, chapter):
     global offset
-    length = shot["duration"]
-    start = shot.get("start")
+    length = float(shot['duration'])
+    start = shot.get('start')
+    if not math.isfinite(length) or length <= 0 or (start is not None and (not math.isfinite(float(start)) or start < 0)):
+        raise ValueError('Shot needs positive finite duration and nonnegative source time')
     rows.append((chapter, round(offset, 3), round(offset + length, 3), start,
-                 None if start is None else round(start + length, 3),
-                 shot.get("audio"), "narrated context" if shot.get("audio") else "picture and source audio"))
+                 '' if start is None else round(start + length, 3),
+                 shot.get('audio', ''), 'narrated context' if shot.get('audio') else 'picture and source audio'))
     shots.append(shot)
     offset += length
 
-for i, (original_shot, chapter) in enumerate(zip(original["shots"], chapters)):
-    chapter = chapter["chapter"]
-    shot = original_shot.copy()
-    if i == 1:
+for i, (old, chapter) in enumerate(zip(original['shots'], chapters)):
+    if i in skip:
         continue
-    if i in narrated_source:
-        start, title = narrated_source[i]
-        with wave.open(shot["audio"], "rb") as wav:
-            duration = math.ceil(wav.getnframes() / wav.getframerate() / 1.1 + .35)
-        label = f"EUSTIS PD  /  NARRATED CONTEXT  /  SOURCE {start//60:02}:{start%60:02}"
-        if i == 0:
-            label = "EUSTIS, FLORIDA  /  JULY 4, 2022"
-        body = {
-            0: "An Eustis investigation involving an Apopka officer. A citation is an allegation.",
-            16: "Florida Statutes § 316.193",
-            18: "Grams per 210 liters of breath  /  Source: Spectrum News",
-            19: "DUI citation reported by Spectrum News and FOX 35",
-        }.get(i, "")
-        append(dict(start=start, duration=duration, audio=shot["audio"], audio_rate=1.1,
-                    label=label, title=title, body=body), chapter)
-    elif "mute" in shot:
-        # Omit already redacted material entirely, keeping small margins at both ends.
-        cursor = 0
-        for first, last in [*shot["mute"], [shot["duration"] + .35, shot["duration"]]]:
-            stop = min(shot["duration"], math.floor((first - .35) * 10) / 10)
+    shot = dict(old)
+    if i in replacements:
+        shot.update(replacements[i])
+        if 'start' not in shot or 'audio' not in shot:
+            raise ValueError(f'Replacement {i} needs source start and narration audio')
+        rate = float(shot.get('audio_rate', 1.0))
+        if not 0.5 <= rate <= 2:
+            raise ValueError('Narration rate must be between 0.5 and 2')
+        if 'duration' not in replacements[i]:
+            with wave.open(shot['audio'], 'rb') as wav:
+                shot['duration'] = math.ceil(wav.getnframes() / wav.getframerate() / rate + .35)
+        shot.pop('mute', None)
+        append(shot, chapter['chapter'])
+    elif shot.get('mute'):
+        cursor = 0.0
+        intervals = sorted(shot['mute'])
+        if 'start' not in shot or any(a < 0 or b <= a or b > shot['duration'] for a, b in intervals):
+            raise ValueError(f'Invalid mute intervals for shot {i}')
+        for first, last in intervals + [[shot['duration'] + margin, shot['duration']]]:
+            stop = min(shot['duration'], max(0, first - margin))
             if stop > cursor:
-                append(dict(start=shot["start"] + cursor, duration=round(stop - cursor, 3)), chapter)
-            cursor = math.ceil((last + .35) * 10) / 10
+                part = {k: v for k, v in shot.items() if k != 'mute'}
+                part.update(start=shot['start'] + cursor, duration=round(stop - cursor, 3))
+                append(part, chapter['chapter'])
+            cursor = max(cursor, last + margin)
     else:
-        append(shot, chapter)
-
-assert 1200 <= offset <= 1500, offset
-(editorial / "documentary-v2.json").write_text(json.dumps({"shots": shots}, indent=2) + "\n", encoding="utf-8")
-with (editorial / "cutlist-v2.csv").open("w", newline="", encoding="utf-8") as f:
+        append(shot, chapter['chapter'])
+args.output_dir.mkdir(parents=True, exist_ok=True)
+(args.output_dir / 'documentary-v2.json').write_text(json.dumps({'shots': shots}, indent=2) + '\n', encoding='utf-8')
+with (args.output_dir / 'cutlist-v2.csv').open('w', newline='', encoding='utf-8') as f:
     writer = csv.writer(f)
-    writer.writerow(("chapter", "timeline_in", "timeline_out", "source_in", "source_out", "narration", "treatment"))
+    writer.writerow(('chapter', 'timeline_in', 'timeline_out', 'source_in', 'source_out', 'narration', 'treatment'))
     writer.writerows(rows)
-print(f"{len(shots)} shots, {offset:.1f} seconds")
-
+print(f'{len(shots)} shots, {offset:.1f} seconds')

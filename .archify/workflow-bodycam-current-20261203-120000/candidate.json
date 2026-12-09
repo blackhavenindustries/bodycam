@@ -96,7 +96,7 @@
       "type": "backend",
       "label": "Documentary packaging",
       "sublabel": "Titles + thumbnails + hashtags",
-      "explanation": "Compare the strongest same-footage upload. Pair evidence-backed titles with three genuine-frame thumbnails. Check the expression, gesture and editable headline at phone size. Prepare hashtags, chapters, pinned comment and a release-time recommendation.",
+      "explanation": "Compare the strongest same-footage upload. Pair evidence-backed titles with genuine-frame thumbnails. Check the expression, gesture and editable headline at phone size. Prepare hashtags, chapters, pinned comment and a release-time recommendation.",
       "tag": "Check the promise against the cut"
     },
     {
@@ -156,7 +156,7 @@
       "type": "database",
       "label": "Local package",
       "sublabel": "Render only; never upload",
-      "explanation": "Bundle the approved master, matching captions, chaptered description, hashtags, pinned comment and three labeled title/thumbnail pairs with phone previews. Include the proposed release time and audience time zone.",
+      "explanation": "Bundle the approved master, matching captions, chaptered description, hashtags, pinned comment and labeled title/thumbnail pairs with phone previews. Include the proposed release time and audience time zone.",
       "tag": "Deliver reviewed files locally"
     },
     {
@@ -267,7 +267,7 @@
       "dot": "amber",
       "title": "Evidence before scripting",
       "items": [
-        "Check source rights, audio and privacy; hold unresolved issues. Use only source/original.webm for this incident. Future case intake does not replace the current source.",
+        "Check source rights, audio and privacy; hold unresolved issues. Use only source/original.webm for incident footage; preserve source provenance for each case.",
         "Maintain a shared claim-to-source ledger before scripting. Distinguish allegations, charges and actual disposition; explicitly mark unknown outcomes."
       ]
     },
@@ -278,8 +278,8 @@
         "Documentary: produce a 20–25 minute footage-led long video with original narration and the saved viewer notice. Prepare its own YouTube package.",
         "Create Standalone Shorts, each opening with its strongest suitable moving bodycam moment, essential context and readable vertical captions.",
         "Voice A: complete hook at 1.01 and ending at 0.91, outside dialogue. Preserve heated exchanges and responses; label repeated same-scene moving handles as replays.",
-        "Only the final Short uses a silent keyed Follow and Subscribe stock overlay with ending voice. Remap V9 times to source and review privacy at native portrait crop. Attribute reported claims and roles.",
-        "Use docs/shorts-cover-style.md for the six approved cover looks and frame references."
+        "Only the final Short uses a silent keyed Follow and Subscribe stock overlay with ending voice. Remap documentary edit times to source and review privacy at native portrait crop. Attribute reported claims and roles.",
+        "Use docs/shorts-cover-style.md for source-led cover color and composition directions."
       ]
     },
     {
@@ -309,11 +309,11 @@
       ]
     },
     {
-      "title": "Local review handoff and pilot status",
+      "title": "Local review handoff",
       "dot": "cyan",
       "items": [
         "After technical QA and continuous privacy playback, scripts/prepare-review.py fingerprints the source, evidence, private logs, exports, transcripts and packaging for a specific revision.",
-        "The V3 pilot rendered the documentary and six Shorts and exercised the handoff. Sampled face detection and preliminary reviews were run. Full audiovisual sign-off remains open."
+        "Document the review status for each revision; do not treat preliminary checks as full audiovisual sign-off."
       ]
     },
     {
@@ -345,7 +345,7 @@
       "dot": "cyan",
       "items": [
         "Start with public YouTube search suggestions and Google Trends Explore set to YouTube Search. Compare case-supported phrases and note region and time range. When authorized channel access and data are available, check YouTube Studio Analytics Trends. Continue with public signals if Studio is unavailable. Draft the promise before editing and verify the final opening delivers it.",
-        "Documentary: draft five titles across search and curiosity angles, shortlist three distinct title and real-frame film-poster thumbnail pairs (1280 × 720, editable headline, phone preview), and prepare a sourced description and chapters.",
+        "Documentary: draft titles across search and curiosity angles, shortlist distinct title and real-frame film-poster thumbnail pairs (1280 × 720, editable headline, phone preview), and prepare a sourced description and chapters.",
         "Shorts: draft a short standalone title and description for each clip. Align the title with the first incident beat and the clip payoff. Put about three directly relevant hashtags in each description as a starting convention.",
         "Review every title, thumbnail, description and hashtag with the case brief and final cut. Hold claims that overstate what is shown or imply an unverified outcome.",
         "If publishing is later authorized, use YouTube title and thumbnail A/B tests for eligible long videos and Shorts retention metrics for different hooks."
