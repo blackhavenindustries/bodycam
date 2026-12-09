@@ -13,8 +13,8 @@ for plan in plans:
     if any(b["start"] < a["start"] + a["duration"] for a, b in zip(shots, shots[1:])):
         raise ValueError(f"{name}: footage must run in chronological order without overlap")
     seconds = sum(shot["duration"] for shot in shots)
-    if not 20 <= seconds <= 35:
-        raise ValueError(f"{name}: {seconds}s must be 20–35 seconds; combine related beats rather than padding")
+    if not 20 <= seconds <= 40:
+        raise ValueError(f"{name}: {seconds}s must be 20–40 seconds; combine related beats rather than padding")
     (base / f"{name}.json").write_text(
         json.dumps({"vertical": True, "shots": shots}, indent=2), encoding="utf-8")
     tag = plan["tags"]

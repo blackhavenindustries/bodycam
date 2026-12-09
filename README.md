@@ -2,8 +2,8 @@
 
 This snapshot contains the current local production scripts, reusable Codex skills, graphic templates, dependency lock, and existing workflow diagram.
 
-- [Current workflow diagram](.archify/workflow-bodycam-20261202-190000/bodycam.html). Download and open the HTML locally.
-- [Workflow diagram definition](.archify/workflow-bodycam-20261202-190000/candidate.json)
+- [Current workflow diagram](.archify/workflow-bodycam-current-20261203-120000/bodycam-workflow.html). Download and open the HTML locally.
+- [Workflow diagram definition](.archify/workflow-bodycam-current-20261203-120000/candidate.json)
 - [Reusable skills](.agents/skills)
 - [Production scripts](scripts)
 - [Graphics templates](templates)

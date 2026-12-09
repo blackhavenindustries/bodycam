@@ -42,7 +42,7 @@ for file in shorts + [args.documentary or base / "documentary.mp4"]:
     seconds = float(data["format"]["duration"])
     assert (video["width"], video["height"]) == expect and video["codec_name"] == "h264", file
     assert audio["codec_name"] == "aac" and int(audio["sample_rate"]) == 48000, file
-    assert 20 <= seconds <= 35 if file in shorts else 1200 <= seconds <= 1500
+    assert 20 <= seconds <= 40 if file in shorts else 1200 <= seconds <= 1500
     record = dict(file=file.as_posix(), duration_seconds=seconds, width=expect[0], height=expect[1],
                   video_codec=video["codec_name"], audio_codec=audio["codec_name"],
                   captions=check_caps(file, seconds), bytes=file.stat().st_size)

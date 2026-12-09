@@ -106,7 +106,7 @@
       "type": "backend",
       "label": "Standalone Shorts",
       "sublabel": "Moving hook + context",
-      "explanation": "Create a flexible number of Shorts of 20–35 seconds each. Combine related beats when supported rather than padding. Select independent beats that together tell a complete chronological story. Open on a suitable moving moment, retain context and warn in advance when needed.",
+      "explanation": "Create a flexible number of Shorts of 20–40 seconds each. Combine related beats when supported rather than padding. Select independent beats that together tell a complete chronological story. Open on a suitable moving moment, retain context and warn in advance when needed.",
       "tag": "Approve standalone story beats"
     },
     {
@@ -116,7 +116,7 @@
       "type": "backend",
       "label": "Vertical edit",
       "sublabel": "Captions + Short packaging",
-      "explanation": "Use synchronized camera audio without narration by default. Add one- or two-line captions at 26 px for 720 × 1280 and check on a phone. Fill the frame with moving footage; use a verified privacy mask, safe crop or cut as needed.",
+      "explanation": "Use Voice A for whole opening and ending phrases outside dialogue; keep camera audio clear. Label same-scene replays and preserve complete exchanges. Add one- or two-line captions at 26 px for 720 × 1280 and check on a phone. Fill the frame with moving footage; use a verified privacy mask, safe crop or cut as needed.",
       "tag": "Reframe and caption each clip"
     },
     {
@@ -276,7 +276,10 @@
       "title": "Two editorial paths",
       "items": [
         "Documentary: produce a 20–25 minute footage-led long video with original narration and the saved viewer notice. Prepare its own YouTube package.",
-        "Create Standalone Shorts, each opening with its strongest suitable moving bodycam moment, essential context and readable vertical captions."
+        "Create Standalone Shorts, each opening with its strongest suitable moving bodycam moment, essential context and readable vertical captions.",
+        "Voice A: complete hook at 1.01 and ending at 0.91, outside dialogue. Preserve heated exchanges and responses; label repeated same-scene moving handles as replays.",
+        "Only the final Short uses a silent keyed Follow and Subscribe stock overlay with ending voice. Remap V9 times to source and review privacy at native portrait crop. Attribute reported claims and roles.",
+        "Use docs/shorts-cover-style.md for the six approved cover looks and frame references."
       ]
     },
     {
