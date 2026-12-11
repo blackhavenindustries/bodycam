@@ -31,6 +31,8 @@ Build the opening from a compelling original-footage moment, with enough immedia
 
 ## Packaging and shorts
 
+Keep public descriptions concise. Lead with the story, credit the agency, attribute reported claims and retain relevant outcome uncertainty. Keep case, report and request numbers and routine notes about playback speed, narration and thumbnail processing in private production records. Handle any required disclosures separately. For long-form videos, follow the summary with chapters and relevant hashtags. For Shorts, use a brief standalone story beat and relevant hashtags. Keep pinned comments separate.
+
 For a long-form **Like & subscribe** prompt, place the [transparent cue with its synced alert](../templates/cues/like-and-subscribe.mov) on an overlay track at a chosen editorial time. At 1280 × 720, position its 244 × 53 graphic 30 pixels from the top and left. It fades in over 0.3 seconds and fades out from 2.5 to 2.9 seconds. Check the cue audio level in the finished mix. Keep the original soundtrack at unity gain. Choose cue times based on the edit.
 
 ```powershell
