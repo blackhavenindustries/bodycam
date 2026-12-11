@@ -1,0 +1,73 @@
+{
+  "name": "Bodycam - prepare release and rehearse TikTok",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "5cc9b19e-4d1d-4a13-9722-16031bd0cb5a",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "command": "\"D:\\work\\Bodycam\\tools\\uploader-venv\\Scripts\\python.exe\" \"D:\\work\\Bodycam\\n8n\\release-preparation\\prepare.py\" \"D:\\work\\Bodycam\\n8n\\release-preparation\\config.json\""
+      },
+      "id": "25d59098-a7d6-4b20-8dc3-58fb0a20e7f6",
+      "name": "Prepare release and validate YouTube batch",
+      "notes": "Offline. Validate files, schedules, existing Studio IDs and playlist order. The optional Windows verifier checks YouTube after Podman exits.",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "command": "\"D:\\work\\Bodycam\\tools\\uploader-venv\\Scripts\\python.exe\" \"D:\\work\\Bodycam\\n8n\\release-preparation\\tiktok_rehearsal.py\" \"D:\\work\\Bodycam\\n8n\\release-preparation\\tiktok-schedule.json\" \"D:\\work\\Bodycam\\n8n\\release-preparation\\tiktok-verified.json\" --optional"
+      },
+      "id": "15a141e5-9a50-4d75-8e29-4301ae75f399",
+      "name": "Rehearse TikTok offline",
+      "notes": "Reads optional local schedule and receipt only. No network, browser or uploads. Existing receipts always hold possible duplicates. Live inventory is still required before a future upload.",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        520,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Prepare release and validate YouTube batch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare release and validate YouTube batch": {
+      "main": [
+        [
+          {
+            "node": "Rehearse TikTok offline",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "pinData": {}
+}

@@ -1,0 +1,46 @@
+{
+  "name": "Rumble — review live status or screen a release batch",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "c3533b10-c95e-4de9-b365-af8c63540af7",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "command": "python3 /work/rumble_job.py"
+      },
+      "id": "e0ba61a2-0826-441a-8b54-4c0a1b959d23",
+      "name": "Compare fresh observations or hold duplicate uploads",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        300,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Compare fresh observations or hold duplicate uploads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

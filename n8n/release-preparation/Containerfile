@@ -1,0 +1,8 @@
+FROM docker.io/n8nio/n8n:2.50.8 AS runtime
+FROM docker.io/library/alpine:3.24
+RUN apk add --no-cache python3 ffmpeg libstdc++ tini tzdata ca-certificates && addgroup -g 1000 node && adduser -D -u 1000 -G node node
+COPY --from=runtime /usr/local/ /usr/local/
+USER node
+ENV HOME=/home/node
+WORKDIR /home/node
+ENTRYPOINT ["/sbin/tini", "--"]

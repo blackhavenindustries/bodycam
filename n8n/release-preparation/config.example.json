@@ -1,0 +1,37 @@
+{
+  "output_manifest": "D:\\work\\Bodycam\\n8n\\release-preparation\\release-manifest.json",
+  "ffprobe": "D:\\work\\Bodycam\\tools\\ffmpeg\\ffmpeg-9.1-essentials_build\\bin\\ffprobe.exe",
+  "schedules": {
+    "long": "",
+    "short": ""
+  },
+  "destinations": {
+    "youtube_full": {},
+    "youtube_shorts": {},
+    "instagram_reels": {},
+    "tiktok": {},
+    "facebook_reels": {}
+  },
+  "defaults": {
+    "long": {
+      "video": "",
+      "cover": "",
+      "title": "",
+      "description": "",
+      "comment": "",
+      "hashtags": [],
+      "youtube_tags": [],
+      "cover_frame": ""
+    },
+    "short": {
+      "video": "",
+      "cover": "",
+      "title": "",
+      "description": "",
+      "comment": "",
+      "hashtags": [],
+      "youtube_tags": [],
+      "cover_frame": ""
+    }
+  }
+}

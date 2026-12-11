@@ -1,0 +1,12 @@
+# This folder contains source only. Keep job inputs and account data local.
+*
+!.gitignore
+!*.py
+!*.ps1
+!*.js
+!Containerfile
+!requirements.txt
+!README.md
+!config.example.json
+!workflow.json
+!rumble-workflow.json
