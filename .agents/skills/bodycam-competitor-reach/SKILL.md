@@ -27,3 +27,9 @@ Inspect the actual title and thumbnail. Compare runtimes, the opening and the ti
 
 - **Triage:** Record **Pursue**, **Hold** or **Pass**, with the best audience signal, a potentially overlooked angle, and the next action. Check for an existing agency release before drafting a request.
 - **Intake:** Record **Proceed with a rough cut**, **Hold** or **Pass**. For a rough cut, state the title and thumbnail promise, the opening beat and its source timestamp, what our edit adds, and what the rough cut needs to demonstrate. Verify that our footage and audio can deliver the promise and that required context, privacy and rights checks are accounted for. If the source cannot support the angle, revise it or hold the edit.
+
+## Analyze a local reference edit
+
+For an authorized local reference, follow `docs/reference-analysis.md` and run `scripts/reference-analysis.py`. Review the first 30 seconds, narration timing and coverage, candidate shot lengths, camera switches, cards, captions, sound/music, replays, ending, transitions, framing, color and pacing. Record timestamped observations and uncertainty in the generated annotations. Automated scene changes are candidates only; distinguish reference-edit timestamps from original footage and case evidence. Keep the reference local and never upload it.
+
+Use the generated timestamped contact sheets, sampled visual-change and color values, possible static/repeat frames, and audio-level cues to guide review. These are approximate signals, not semantic findings; verify against the reference and annotate what actually appears or sounds.

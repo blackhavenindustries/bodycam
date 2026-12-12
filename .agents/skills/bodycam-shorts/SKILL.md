@@ -5,6 +5,8 @@ description: Develop vertical shorts and thumbnail concepts from a Bodycam Studi
 
 # Bodycam Shorts
 
+Use a separate review archive for each Short per docs/review-room.md. Check portrait storyboard crops and motion graphics against captions and safe areas, then review each finished revision in motion. Keep captions and covers beside the Short in the case Shorts/ folder.
+
 Choose self-contained evidence-backed moments with enough context to avoid misleading viewers. Record source ranges, edited duration, hook, caption text and relationship to the long edit. Do not invent dialogue, charges or outcomes. Review privacy and preserve the context of sensitive moments.
 
 For `scripts/render.py`, vertical timelines use `vertical: true`; footage crops use `crop_x` in the 1920-wide source, with allowed values 0–1416. Fill the portrait frame with moving footage by default; inspect the full crop for subject and relevant action. Avoid accidental letterboxing and freeze-frame padding. When privacy requires it, use a verified mask, a safe crop, or an editorial cut; review coverage throughout motion. Check captions and platform safe areas. Design readable thumbnail alternatives using actual footage or clearly labeled graphics; do not depict events that did not occur. Export locally only.

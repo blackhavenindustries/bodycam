@@ -5,6 +5,8 @@ description: Write and produce factual narration and graphics for a Bodycam Stud
 
 # Bodycam Narration
 
+Use docs/motion.md and templates/documentary-motion.json for consistent map, document, timestamp, lower-third, chapter, timeline and summary graphics. Use verified text, source attribution and cleared imagery. Check readability, highlight position and overlay collisions in motion.
+
 Read the case brief and approved edit structure. Write concise narration that attributes reported claims, identifies unknowns, and leaves space for original audio. Use on-screen cards for context, not unsupported conclusions. Check names, dates and source labels against evidence; avoid implying that a citation or arrest establishes guilt.
 
 For local voice generation, run `tools/venv/Scripts/python.exe scripts/narrate.py <text-file> <output-wav> [--voice <name>]` from the project root. Listen to pronunciation, pacing and duration. `scripts/render.py` generates simple cards and source overlays from timeline JSON; verify text fits the intended aspect ratio and that each card is readable.
