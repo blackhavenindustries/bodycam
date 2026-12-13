@@ -6,6 +6,8 @@ After recording the primary-evidence assessment and before handing off to editor
 
 For each exact long-form and Shorts revision, compare the available coverage with the story as edited, including omissions that affect context, contradictions and claims that may lack support. Keep YouTube playback time, original-footage time and the named export's edited time distinct. Use the authorized original footage for this case and reliable primary records to resolve differences, verify additional context and decide whether to correct, qualify or omit a claim. Use YouTube as a lead and comparison reference. Log any material unresolved issue, including an access limitation that prevents checking it, with the hold, owner and next action. Repeat the comparison against revised deliverables and independently recheck corrections before editorial review. Record the version, comparison log, limitations, disposition and whether there are no findings outside the findings table.
 
+Use the [YouTube verification workflow](../../.agents/skills/bodycam-youtube-verification/SKILL.md) for authorized local analysis and packaging comparisons.
+
 Use exactly four columns for findings, with one issue per row.
 
 | Timestamp | Claim | What | Why |
