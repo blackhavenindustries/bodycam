@@ -45,6 +45,14 @@ def main():
             manifest[role].append({"path": path.relative_to(root).as_posix(), "sha256": digest})
 
     payload = {"schema_version": 1, "status": "ready for review", "files": manifest}
+    # Freeze the assignments, keeping subsequent findings outside the signed inputs.
+    payload["youtube_story_review"] = {
+        "instructions": "templates/review/fact-checker.md",
+        "worksheet": "templates/review/story-comparison.csv",
+        "assignments": [
+            {**export, "status": "pending"} for export in manifest["exports"]
+        ],
+    }
     with args.output.open("x", encoding="utf-8") as file:
         json.dump(payload, file, indent=2)
         file.write("\n")

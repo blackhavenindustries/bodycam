@@ -58,10 +58,14 @@ Assess platform policy eligibility separately from YouTube Partner Program eligi
 
 Reviewer and date; exact revision reviewed; whether there are no findings:
 
-Complete this assessment in a clean context before consulting earlier reviewers' conclusions. Preserve the independent findings below, then reconcile them with other review results. Timestamp identifies the export and edit time and, when available, source time; use metadata or thumbnail location when applicable. Cite precise supporting evidence in Why.
+Complete the primary-evidence assessment in a clean context, then complete the independent YouTube story comparison for each exact long-form and Shorts revision before editorial review. Preserve the independent findings below, then reconcile them with other review results. Timestamp identifies the export and edit time and, when available, source time. Use metadata or thumbnail location when applicable. Cite precise primary evidence in Why, with YouTube URL and playback time when relevant.
 
 | Timestamp | Claim | What | Why |
 | --- | --- | --- | --- |
+
+### YouTube story comparison
+
+Reference the local [story-comparison.csv](story-comparison.csv) log for each exact cut and revision. Summarize confirmed incident matches, the portions actually watched, search outcomes when there was no match, access limitations and their effect on review. Record material omissions, contradictions and unsupported claims in the four-column findings above. Include the primary evidence used to resolve them, any holds with owner and next action, and the result of any recheck. Keep YouTube playback, original footage and edited export timestamps distinct.
 
 ## Visual redactions
 
@@ -83,9 +87,11 @@ Give each redaction a stable ID and keep it in its own column. Sort timed rows b
 | Technical and captions | | | Pending | |
 | Legal-risk review / counsel if needed | | | Pending | |
 | Independent fact check | | | Pending | |
+| YouTube story comparison | | | Pending | |
+| Editorial review | | | Pending | |
 | Privacy and redaction playback | | | Pending | |
 | Delivery decision | | | Pending | |
 
-After a change, prepare a new manifest, reopen affected gates, repeat affected reviews and produce the report for the revised files. Keep unresolved issues and ownership visible until resolved.
+After a change, prepare a new manifest, reopen affected gates, repeat the story comparison for each revised cut and complete affected reviews. Produce the report for the revised files. Keep unresolved issues and ownership visible until resolved.
 
 Sort each redaction table by start time in the edited video, from earliest to latest. Name the video in each row because each cut has its own clock. Put entries without an edit time, such as thumbnail stills, at the end. Keep internal record IDs in the private working logs.
