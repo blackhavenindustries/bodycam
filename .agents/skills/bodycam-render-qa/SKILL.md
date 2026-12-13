@@ -15,7 +15,7 @@ Inspect the complete final export: picture, crop, transitions, sync, audio, capt
 
 ## Release review sequence
 
-Use the [YouTube verification workflow](../bodycam-youtube-verification/SKILL.md) for permitted local references and revision-specific comparisons.
+Use the [YouTube verification workflow](../bodycam-youtube-verification/SKILL.md) to compare written reporting, competitor playback and each edited revision. Record article findings and playback limitations separately, and resolve discrepancies against primary evidence.
 
 After the independent primary-evidence assessment, complete the YouTube story comparison required by [the fact-check template](../../../templates/review/fact-checker.md) for each exact long-form and Shorts revision. Log coverage watched for each verified incident match, access limits and the separate YouTube, source and edit times. Resolve material discrepancies against primary evidence and record unresolved holds. Complete this step and clear material holds before the separate editorial review. Repeat the comparison on each revised cut and record the recheck.
 

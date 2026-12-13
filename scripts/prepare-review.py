@@ -53,6 +53,20 @@ def main():
             {**export, "status": "pending"} for export in manifest["exports"]
         ],
     }
+    payload["written_story_review"] = {
+        "instructions": "templates/review/fact-checker.md",
+        "worksheet": "templates/review/written-story-comparison.csv",
+        "assignments": [
+            {**export, "status": "pending"} for export in manifest["exports"]
+        ],
+    }
+    payload["full_story_review"] = {
+        "instructions": "templates/review/fact-checker.md#full-story-review",
+        "worksheet": "templates/review/full-story-review.csv",
+        "assignments": [
+            {**export, "status": "pending"} for export in manifest["exports"]
+        ],
+    }
     with args.output.open("x", encoding="utf-8") as file:
         json.dump(payload, file, indent=2)
         file.write("\n")
