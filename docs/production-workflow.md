@@ -1,5 +1,7 @@
 # Reusable production workflow
 
+Use [Bodycam adaptive routing](adaptive-routing.md) for long-form and Shorts production, including reviewer independence and revision checks.
+
 For long-form edits and release packaging, use the [long-form production playbook](long-form-production-playbook.md).
 
 Work locally and render only; never upload. Incident footage comes only from `source/original.webm`. Project-specific evidence and sensitive information belong in the local case files, not this reusable guide or its blank templates.

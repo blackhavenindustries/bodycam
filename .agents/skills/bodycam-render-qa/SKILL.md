@@ -5,6 +5,8 @@ description: Render and quality-check Bodycam Studio timelines and deliverables.
 
 # Bodycam Render Qa
 
+Follow [Bodycam adaptive routing](../../../docs/adaptive-routing.md) for stage assignments, reasoning effort and approval gates. Apply only the stages relevant to this task.
+
 Follow docs/review-room.md to archive each cut and record independent scene findings. Compare changed frames at their respective edited times, verify joins and unchanged material, and reopen affected checks on restoration. Resolve notes only against the verified later cut. Keep final release checks separate.
 
 From the project root run `tools/venv/Scripts/python.exe scripts/render.py <timeline.json> <output.mp4>`; add `--software` if NVENC is unavailable. The script expects `shots` with positive `duration`; footage shots have `start`, while graphic shots have `label` and `title`. It reads only `source/original.webm` for footage and creates intermediate segments under `renders/<output-stem>`.

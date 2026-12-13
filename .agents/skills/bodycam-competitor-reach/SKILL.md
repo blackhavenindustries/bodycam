@@ -5,6 +5,8 @@ description: Compare public YouTube bodycam uploads during case triage and foota
 
 # Bodycam competitor reach
 
+Follow [Bodycam adaptive routing](../../../docs/adaptive-routing.md) for stage assignments, reasoning effort and approval gates. Apply only the stages relevant to this task.
+
 Use this at candidate triage and again during initial footage intake. At triage, work from public video URLs, candidate topics and known incident identifiers. At intake, reuse the case ID and triage findings, refresh the comparables, and check the proposed angle against the original agency footage and case evidence.
 
 ## Run free research in parallel

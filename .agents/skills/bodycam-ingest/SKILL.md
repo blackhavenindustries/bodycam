@@ -5,6 +5,8 @@ description: Ingest and transcribe source footage for a Bodycam Studio project.
 
 # Bodycam Ingest
 
+Follow [Bodycam adaptive routing](../../../docs/adaptive-routing.md) for stage assignments, reasoning effort and approval gates. Apply only the stages relevant to this task.
+
 Work from the project root and read AGENTS.md first. Preserve the original; use only `source/original.webm` for incident footage. Record provenance, hash, duration, streams and dimensions with available local tools. Do not overwrite source media.
 
 Run `tools/venv/Scripts/python.exe scripts/transcribe.py source/original.webm analysis/transcript.jsonl` when needed. It uses CPU faster-whisper and writes timestamped segments and word estimates; treat all output as a draft. Listen against the source, mark inaudible or uncertain words rather than guessing, and preserve original source timestamps. Note tool failures and unreviewed spans. Do not call a transcript verified until it has been checked.

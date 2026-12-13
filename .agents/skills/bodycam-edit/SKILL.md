@@ -5,6 +5,8 @@ description: Edit Bodycam Studio footage, audio and captions while preserving so
 
 # Bodycam Edit
 
+Follow [Bodycam adaptive routing](../../../docs/adaptive-routing.md) for stage assignments, reasoning effort and approval gates. Apply only the stages relevant to this task.
+
 Follow docs/review-room.md for storyboard approval, bounded scene rendering, timed notes, before/after comparisons and revision recovery. Use the approved motion profile from docs/motion.md. Minimize interruptions by carrying narration over moving footage. Review audio separately when narration replaces source sound.
 
 Use the scene inventory and reviewed transcript to assemble an editable timeline; retain source start, duration and editorial placement for each shot. Use only `source/original.webm` for incident footage. Review cuts for continuity and context, and assess privacy before export.

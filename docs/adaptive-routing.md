@@ -1,0 +1,27 @@
+# Adaptive routing for Bodycam production
+
+Use this policy for long-form and Shorts alongside the [production workflow](production-workflow.md) and local review room where installed. The coordinator applies the routing per assignment and records the model, reasoning effort, case, cut, revision and findings in the private review records.
+
+## Assignments
+
+Use project profiles in `.codex/agents/` named `bodycam_<family>_<effort>`, for example `bodycam_terra_high`. Avoid global role aliases. Launch isolated workers with `fork_turns="none"` when selecting model and effort explicitly. If the parent uses another model, delegate coordination to Sol and relay its assignments. Profiles do not switch the parent model.
+
+Reuse the verified inventory for both formats. Run deterministic checks with existing scripts, FFmpeg and FFprobe. Keep transcription and voice generation settings unchanged. Batch related tasks within one role while keeping reviewers independent. Return to the standard route after escalation.
+
+| Launch settings | Assignments |
+| --- | --- |
+| `gpt-6.1-terra` / `low` | Routine source and asset inventory, competitor data collection, and formatting already verified captions. |
+| `gpt-6.1-terra` / `high` | Close visual review, multicamera sync where supported by authorized originals, chronology and overlapping footage, dialogue verification, participant reactions, visual and audio privacy, crop and mask review in motion, caption accuracy, render QA, and evidence-aligned thumbnail or cover frame candidates. |
+| `gpt-6.2-sol` / `low` | Coordinate incident research and competitor analysis, reconcile evidence and reviewer findings, implement approved timelines, graphics, audio, narration, redactions and renders, verify exact exports and companions, and manage local delivery. |
+| `gpt-6.3-astra` / `low` | Make evidence-based creative decisions about story, structure, hooks, scriptwriting, pacing, Shorts selection and endings, titles and thumbnail strategy. In fresh independent reviewer contexts, conduct legal-risk review, then fact review, then editorial review. |
+| `gpt-6.3-astra` / `medium` | Review exceptional conflicts, unusual complexity or sensitive incidents when an ordinary assignment cannot safely resolve the decision. Record the reason for escalation and the remaining holds. |
+
+Set the model ID and reasoning effort explicitly when launching each isolated assignment. Give the agent the case and cut, source locations, revision or manifest, constraints, deliverable, and relevant evidence. Launch independent collection or QA assignments in parallel when they do not depend on each other. Keep the final legal-risk, fact and editorial reviews sequential and in separate contexts. Give the fact reviewer the latest manifest and primary evidence in a fresh context independent of the editor and legal reviewer. Sol consolidates the signed findings in the private report. If the required model, effort or independent context cannot be selected, report the affected stage and preserve the handoff. Hold at the applicable gate when the required review remains pending.
+
+## Three approval gates
+
+1. **Evidence approval.** Sol assembles Terra's inventory, source mapping, chronology, verified dialogue and privacy findings into the evidence ledger before creative planning is approved. Record the canonical source and camera-local times where applicable. Keep source times, editorial times, footage overlap and supporting evidence distinct. Mark uncertain dialogue, disputed chronology, reported claims and open privacy concerns. Verify any court disposition against evidence before including it. Use only the project-authorized `source/original.webm` for incident footage. Record the evidence decision and its owner.
+2. **Creative approval.** Astra reviews the proposed long-form story and storyboard or each Short's independently selected excerpt for accuracy, context, privacy and payoff. Record the existing storyboard approval and independent scene assignments before an approved render. For Shorts, complete the editorial evidence and context check in [Short preflight](../templates/review/short-preflight.csv) before rendering. Keep the existing private preview procedure and human approval rules.
+3. **Final approval.** Terra checks the finished revision, including continuous privacy and context playback, sync, captions, crop and masks in motion, visual continuity and affected packaging variants. Sol runs technical QA, validates the results and prepares the revision-specific manifest. Run independent Astra legal-risk review, then fact review, then editorial review using the exact current revision. Record required human decisions, close holds and deliver locally only after required approvals pass. Keep private records outside viewer-facing files, store videos and companions in the case's `Long-form/` and `Shorts/` folders, and update `MASTER_CHECKLIST.md` after verification. Never upload.
+
+For each revision, record what changed and reopen every affected approval or review. Generate a fresh storyboard and approval for changed timeline or media, rerender where needed, recheck affected variants and file identities, and prepare a new manifest and consolidated report for revised files. Preserve the prior revision and its decision history. Restored revisions require fresh review under the existing review-room rules. Model findings and automated checks support the recorded approval process and human sign-off.

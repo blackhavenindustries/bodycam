@@ -5,6 +5,8 @@ description: Develop vertical shorts and thumbnail concepts from a Bodycam Studi
 
 # Bodycam Shorts
 
+Follow [Bodycam adaptive routing](../../../docs/adaptive-routing.md) for stage assignments, reasoning effort and approval gates. Apply only the stages relevant to this task.
+
 Use a separate review archive for each Short per docs/review-room.md. Check portrait storyboard crops and motion graphics against captions and safe areas, then review each finished revision in motion. Keep captions and covers beside the Short in the case Shorts/ folder.
 
 Choose self-contained evidence-backed moments with enough context to avoid misleading viewers. Record source ranges, edited duration, hook, caption text and relationship to the long edit. Do not invent dialogue, charges or outcomes. Review privacy and preserve the context of sensitive moments.

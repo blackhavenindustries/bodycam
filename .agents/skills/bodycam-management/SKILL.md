@@ -5,6 +5,8 @@ description: Coordinate and document a local Bodycam Studio production.
 
 # Bodycam Management
 
+Follow [Bodycam adaptive routing](../../../docs/adaptive-routing.md) for stage assignments, reasoning effort and approval gates. Apply only the stages relevant to this task.
+
 Use docs/review-room.md throughout production. Reuse one case directory and separate archives by cut. Keep live job status current, assign independent scene checks, track holds through corrections and preserve the private archive. Keep the release manifest and sign-offs tied to the exact delivery files.
 
 Read AGENTS.md, MASTER_CHECKLIST.md and current project artifacts before planning. Maintain a dependency-aware list of work and evidence: source and research, reviewed transcript and scene inventory, structure, edit, captions, exports and final QA. Keep source timestamps, edited timestamps, overlap and evidence separate.
