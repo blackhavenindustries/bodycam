@@ -1,0 +1,22 @@
+---
+name: bodycam-discovery
+description: Run on-demand discovery of U.S. police bodycam and investigation cases, rank new leads, and prepare verified records requests for approval. Use when asked to "Run bodycam discovery."
+---
+
+# Bodycam discovery
+
+Run in the Bodycam workspace. Keep artifacts private. This workflow covers discovery and approved records requests. It excludes editing, scheduling, uploads and Git operations.
+
+1. Read the [discovery README](../../../discovery/README.md) and [official agency request workflow](../../../docs/production-workflow.md#review-and-approve-agency-requests). Locate the existing Candidates tracker and Details tab, available agency receipts and sent/account history, prior discovery runs and CSVs, and local source and intake inventories.
+2. Search varied U.S. jurisdictions for YouTube bodycam and investigation coverage published 7–90 days before the run. Prioritize videos with 100,000+ views or strong velocity. Record views, upload date and observation time, and calculate average views per day when possible. Mark missing metrics as unknown. Use official agency releases and credible local reporting to corroborate incident facts and locate the original footage custodian. Keep incident and upload dates distinct.
+3. Dedupe by agency and case or report number, cross-checking incident date, location and other corroborated facts. Combine multiple videos or cameras from the same incident. Check the tracker, receipts, agency releases, local inventories and prior runs. Record existing request, release and local copy evidence. Hold unresolved identities and possible duplicates. A partial agency release may leave a documented gap in original coverage. Track release scope, download status and reuse rights separately.
+4. Rank ten verified new unique cases by audience evidence, original availability and potential for at least 12 substantive documentary minutes. Ground that assessment in known sequences and interactions, accounting for camera overlap and distinguishing observed coverage from estimates. Record privacy or context concerns and unresolved facts without inferring a court outcome. Broaden the search when needed. Report any verified shortfall rather than filling with weak or duplicate leads. YouTube uploads serve as research evidence.
+5. Prepare up to five complete drafts whose incident match and retrieval identifiers are verified and whose portal or email is confirmed on the agency's official site. Use the [local request template](../../../templates/review/records-request.csv) and the tracker fields specified by the official workflow. Keep YouTube references in research fields and identify blockers for candidates awaiting verification.
+6. Present the exact drafts and recipients together for a single explicit batch approval. Upon approval, recheck duplicates and follow the official workflow for the dedicated media records identity, account signup, and portal or official email submission. Request an itemized estimate and require the agency to pause before any billable work. Stop at payment, deposit or terms authorizing fees. Return material draft or recipient changes for approval.
+7. Verify each sent request with a portal confirmation and agency reference or email Sent evidence. Record method, date, evidence and acknowledgment status. Keep approval, sending, agency acknowledgment and footage availability distinct. Check existing portal or mail history before retrying any unclear submission.
+
+## Save the run
+
+Use a private local directory under discovery/runs/<date>-<run>/ with a YYYY-MM-DD date and unique run identifier. Resume it after approval. Save ranked-cases.csv with case identities, source links, metrics, ranking and runtime rationale, availability and next actions. Save research-notes.md for searches, duplicate checks, holds and exclusions, request-drafts.csv for exact texts and recipients, and submission-log.md for approval and verified request outcomes. Keep credentials, verification codes and private request keys out of artifacts.
+
+Read back tracker updates by Case ID and preserve native controls. If tracker access or write verification fails, record pending updates in tracker-handoff.csv with Case ID, field, proposed value and evidence. Record unavailable checks and hold affected submissions when duplicate status remains unverified. Update MASTER_CHECKLIST.md after verification with a summary that omits private request details. Return links to the local results, the ranked count and ready drafts or submission outcomes.
