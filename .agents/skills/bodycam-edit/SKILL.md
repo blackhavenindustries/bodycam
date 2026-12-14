@@ -5,6 +5,8 @@ description: Edit Bodycam Studio footage, audio and captions while preserving so
 
 # Bodycam Edit
 
+Use [Take E](../bodycam-narration/SKILL.md) for new narration and the [thumbnail skill](../bodycam-thumbnail/SKILL.md) for ten real-footage options per viable cut, including text-free variants.
+
 Follow [Bodycam adaptive routing](../../../docs/adaptive-routing.md) for stage assignments, reasoning effort and approval gates. Apply only the stages relevant to this task.
 
 Follow docs/review-room.md for storyboard approval, bounded scene rendering, timed notes, before/after comparisons and revision recovery. Use the approved motion profile from docs/motion.md. Minimize interruptions by carrying narration over moving footage. Review audio separately when narration replaces source sound.

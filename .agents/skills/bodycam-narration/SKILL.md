@@ -11,7 +11,27 @@ Use docs/motion.md and templates/documentary-motion.json for consistent map, doc
 
 Read the case brief and approved edit structure. Write concise narration that attributes reported claims, identifies unknowns, and leaves space for original audio. Use concise factual overlays on moving footage for context and consequential time gaps. Record narration over relevant moving footage, muting original audio only during the voiceover treatment and leaving meaningful exchanges audible. Check names, dates and source labels against evidence; avoid implying that a citation or arrest establishes guilt.
 
-For local voice generation, run `tools/venv/Scripts/python.exe scripts/narrate.py <text-file> <output-wav> [--voice <name>]` from the project root. Listen to pronunciation, pacing and duration. Verify overlay text fits the intended aspect ratio and remains readable over the moving shot.
+## Take E narration preset
+
+Use the approved Take E voice for new English narration unless the case specifies a different voice. Take E uses Supertonic 3, built-in voice M3, English, speed 1.02 and 18 synthesis steps. Write for speech and use short paragraphs at natural transitions. Listen to the generated voice in context and check pronunciation, pacing and duration against the available footage. Verify overlay text fits the intended aspect ratio and remains readable over the moving shot.
+
+Run from the project root with a UTF-8 script and a separate WAV destination.
+
+```powershell
+tools/supertonic-env/Scripts/python.exe scripts/narrate_take_e.py narration.txt narration-take-e.wav
+```
+
+The renderer uses the cached model offline and produces mono 44.1 kHz PCM audio using the audition's loudness filter of −17 LUFS, −2 dBTP and LRA 8. FFmpeg is discovered in the existing tools folder or through PATH. Supply `--ffmpeg` to choose a different executable.
+
+For a new workstation, install the same package version in a dedicated Python 3.12 environment and populate the model cache once.
+
+```powershell
+py -3.12 -m venv tools/supertonic-env
+tools/supertonic-env/Scripts/python.exe -m pip install supertonic==1.3.1
+tools/supertonic-env/Scripts/python.exe -c "from supertonic import TTS; TTS(model='supertonic-3', intra_op_num_threads=4)"
+```
+
+To reuse an existing approved Kokoro voice, run `tools/venv/Scripts/python.exe scripts/narrate.py <text-file> <output-wav> [--voice <name>]`.
 
 ## Viewer notices
 

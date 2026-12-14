@@ -3,13 +3,22 @@ import time
 from pathlib import Path
 
 import wave
-from kokoro_onnx import Kokoro
+import subprocess
 
 parser = argparse.ArgumentParser()
 parser.add_argument("text", type=Path)
 parser.add_argument("output", type=Path)
-parser.add_argument("--voice", default="am_michael")
+parser.add_argument("--voice", default="take-e")
 args = parser.parse_args()
+if args.voice == "take-e":
+    root = Path(__file__).resolve().parents[1]
+    python = root / "tools/supertonic-env/Scripts/python.exe"
+    if not python.is_file():
+        parser.error("Set up Take E using .agents/skills/bodycam-narration/SKILL.md")
+    raise SystemExit(subprocess.call([str(python), str(root / "scripts/narrate_take_e.py"),
+                                      str(args.text), str(args.output)]))
+
+from kokoro_onnx import Kokoro
 started = time.perf_counter()
 engine = Kokoro("tools/kokoro-v1.0.onnx", "tools/voices-v1.0.bin")
 audio, rate = engine.create(args.text.read_text(encoding="utf-8"), voice=args.voice,
