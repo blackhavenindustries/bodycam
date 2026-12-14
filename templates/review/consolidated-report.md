@@ -4,6 +4,8 @@ Keep this report in the local case review area, separate from viewer-facing file
 
 ## Start here
 
+Check the first and last frames of every cut. Confirm that moving footage opens the story and that the documentary ends with the sole slide, the 12-second disclaimer. Shorts have no standard slide. Check each voiceover against the moving picture and listen for muted source audio under narration and intact exchanges on either side. Document any retained blackout and why a narrower mask would be unsafe. Check that the thumbnail reaction and wording represent the event fairly. After changes, recheck captions, chapters, source mappings, feedback times and privacy boundaries against the new render.
+
 - Ready to post? Yes, No, or Pending, with the reason.
 - What still needs action, and who owns it:
 - Case and version reviewed:

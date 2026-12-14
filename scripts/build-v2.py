@@ -4,6 +4,7 @@ import csv
 import json
 import math
 import wave
+from editing_policy import check_documentary
 from pathlib import Path
 
 parser = argparse.ArgumentParser()
@@ -70,6 +71,7 @@ for i, (old, chapter) in enumerate(zip(original['shots'], chapters)):
             cursor = max(cursor, last + margin)
     else:
         append(shot, chapter['chapter'])
+check_documentary(shots)
 args.output_dir.mkdir(parents=True, exist_ok=True)
 (args.output_dir / 'documentary-v2.json').write_text(json.dumps({'shots': shots}, indent=2) + '\n', encoding='utf-8')
 with (args.output_dir / 'cutlist-v2.csv').open('w', newline='', encoding='utf-8') as f:

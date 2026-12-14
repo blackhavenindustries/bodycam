@@ -8,4 +8,6 @@ When the user says “Run bodycam discovery” or asks for a new batch of high-v
 
 ## Bodycam production routing
 
+Apply these editing defaults to every case. Start on real moving incident footage. The only standalone slide is the existing 12-second disclaimer at the end of a documentary. Shorts have no standard disclaimer slide. Use concise overlays for attribution, time jumps, warnings and outcomes. Narrate over relevant moving footage with source audio muted during the voiceover. Preserve meaningful dialogue and its surrounding context. Select truthful, expressive thumbnail moments and verify any quoted wording. Review blackouts in motion and narrow them where privacy can be protected reliably. Keep necessary protections in place.
+
 For long-form and Shorts production, follow [adaptive routing](docs/adaptive-routing.md). These project-specific assignments override general routing for the listed stages only. Use the matching project profile or its explicit model ID and effort in a fresh context. Preserve independent reviews and human sign-offs.

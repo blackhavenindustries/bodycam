@@ -4,6 +4,7 @@ import csv
 import json
 import math
 import wave
+from editing_policy import check_documentary
 from pathlib import Path
 
 parser = argparse.ArgumentParser()
@@ -39,6 +40,7 @@ for chapter in chapters:
                      start + duration if start is not None else '', shot.get('audio', '')])
         shots.append(shot)
         offset = end
+check_documentary(shots)
 args.output_dir.mkdir(parents=True, exist_ok=True)
 (args.output_dir / 'documentary.json').write_text(json.dumps({'shots': shots}, indent=2) + '\n', encoding='utf-8')
 (args.output_dir / 'chapters.txt').write_text('\n'.join(labels) + '\n', encoding='utf-8')
