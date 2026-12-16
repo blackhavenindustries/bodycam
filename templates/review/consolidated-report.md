@@ -1,5 +1,7 @@
 # Private consolidated review report
 
+Record the cut ID, revision, media and artwork hashes, actual reviewers and independence, Stage 4.5 route and evidence, timed Studio findings, untimed holds, corrective owners, repeat checks, exact human decision and playbook disposition.
+
 Keep this report in the local case review area, separate from viewer-facing files. Use one report for the exact revision processed; retain the manifest and independently produced reviewer findings locally. Do not put private findings, source notes or redaction logs in captions, metadata, thumbnails or other viewer files. Lead with the release decision and the few actions still open. Put material findings, decisions and every redaction row directly in this report so readers can act without opening another file. Cite supporting sources where helpful. Keep raw evidence and independent reviewer working copies local. Use brief table entries and write Pending for unchecked items. Lead each row with what happened and why it matters. Use everyday wording and explain any technical term or measurement where it affects a decision. Label times as original footage or as time in the named edited video. Keep diagnostic details in supporting evidence.
 
 ## Start here

@@ -1,0 +1,31 @@
+{
+  "revision": "",
+  "reviews": [
+    {
+      "asset_id": "",
+      "sha256": "",
+      "reviewer": "",
+      "reviewed_at": "",
+      "status": "",
+      "fresh_context": false,
+      "evidence_path": "",
+      "width": 0,
+      "height": 0,
+      "coverage": [
+        {
+          "first_frame": 0,
+          "last_frame": 0
+        }
+      ],
+      "checks": {
+        "faces": "",
+        "plates": "",
+        "reflections": "",
+        "tracking": "",
+        "alternate_replay": "",
+        "source_context": ""
+      },
+      "open_findings": []
+    }
+  ]
+}

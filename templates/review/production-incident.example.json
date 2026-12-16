@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "incident_id": "example",
+  "evidence": [
+    {
+      "id": "ev",
+      "type": "recording",
+      "reference": "source at 30s",
+      "observation": "Participant asks to repeat an instruction."
+    }
+  ],
+  "incident_timeline": [
+    {
+      "id": "first",
+      "description": "First exchange",
+      "chronology": "Opening as recorded",
+      "recordings": {
+        "A": {
+          "source": [
+            30,
+            35
+          ],
+          "camera_source": [
+            12,
+            17
+          ]
+        }
+      },
+      "evidence": [
+        "ev"
+      ]
+    }
+  ],
+  "early_privacy": [
+    {
+      "id": "plate",
+      "moment": "first",
+      "kind": "visual",
+      "candidate": "Plate",
+      "planned_treatment": "Blur",
+      "evidence": [
+        "ev"
+      ]
+    }
+  ]
+}

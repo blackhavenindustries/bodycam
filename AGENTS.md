@@ -1,5 +1,7 @@
 # Bodycam Studio
 
+For editing, follow the [production workflow](docs/production-workflow.md#run-an-edit-with-studio). Assign [personas](docs/production-team.md) and use [Studio](docs/studio.md) for private previews, timestamped findings, exact-cut decisions and final human review.
+
 Work locally and render only. Never upload incident material. Use only `source/original.webm` for incident footage.
 
 ## Received footage ranking

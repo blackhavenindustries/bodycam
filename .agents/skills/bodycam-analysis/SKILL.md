@@ -5,6 +5,8 @@ description: Analyze footage and research a Bodycam Studio incident with traceab
 
 # Bodycam Analysis
 
+The Footage Analyst reconciles overlapping cameras and early privacy risks. Use the [role briefs](../../../docs/production-team.md) and [Studio workflow](../../../docs/production-workflow.md#run-an-edit-with-studio) for assignments and handoffs.
+
 Follow [Bodycam adaptive routing](../../../docs/adaptive-routing.md) for stage assignments, reasoning effort and approval gates. Apply only the stages relevant to this task.
 
 Read AGENTS.md and the case brief. Watch and listen to the source; make a scene inventory with source start/end times, observable action, dialogue confidence, possible edit use and privacy concerns. Distinguish observation, reported allegation, inference and unknown. Never infer missing words or a legal outcome.

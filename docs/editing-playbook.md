@@ -1,5 +1,9 @@
 # Bodycam Studio editing playbook
 
+### How to classify lessons
+
+The curator records the evidence, scope, confidence, conflicts, decision owner and next test in private notes. Use **Established rule** for approved policy, **Validated learning** for reproducible evidence, **Experiment** for an idea with a metric and comparison window, **Rejected approach** for a failed test with its reason, and **Case-specific** for a local exception. Separate preferences from measured outcomes. The coordinator merges reusable lessons once after review. Community advice and [performance observations](performance-review.md) start as hypotheses. Preserve privacy and evidence standards across experiments.
+
 Updated December 16, 2026 · Reusable guidance for documentaries and Shorts
 
 ## Start here

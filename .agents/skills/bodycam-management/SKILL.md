@@ -5,6 +5,8 @@ description: Coordinate and document a local Bodycam Studio production.
 
 # Bodycam Management
 
+The Executive Producer coordinates evidence, parallel cuts, review assignments and final sign-off. Use the [role briefs](../../../docs/production-team.md) and [Studio workflow](../../../docs/production-workflow.md#run-an-edit-with-studio) for assignments and handoffs.
+
 Follow [Bodycam adaptive routing](../../../docs/adaptive-routing.md) for stage assignments, reasoning effort and approval gates. Apply only the stages relevant to this task.
 
 Use docs/review-room.md throughout production. Reuse one case directory and separate archives by cut. Keep live job status current, assign independent scene checks, track holds through corrections and preserve the private archive. Keep the release manifest and sign-offs tied to the exact delivery files.

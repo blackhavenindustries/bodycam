@@ -5,6 +5,8 @@ description: Develop evidence-based documentary structure and hooks from a Bodyc
 
 # Bodycam Story
 
+The Story Producer records the story arc, contrary evidence and retention tradeoffs. Use the [role briefs](../../../docs/production-team.md) and [Studio workflow](../../../docs/production-workflow.md#run-an-edit-with-studio) for assignments and handoffs.
+
 Follow [Bodycam adaptive routing](../../../docs/adaptive-routing.md) for stage assignments, reasoning effort and approval gates. Apply only the stages relevant to this task.
 
 Use docs/reference-analysis.md for supplied references. Record which measured ideas to test, keeping first narration, shot rhythm, cards, replays and ending decisions grounded in the case. Build and inspect the visual storyboard per docs/review-room.md before production.

@@ -1,0 +1,161 @@
+{
+  "schema": 1,
+  "cut_id": "short-1",
+  "revision": "r1",
+  "kind": "short",
+  "editor": "Example editor",
+  "incident": "production-incident.example.json",
+  "timeline": [
+    {
+      "id": "s1",
+      "type": "footage",
+      "asset": "source/original.webm",
+      "moment": "first",
+      "camera": "A",
+      "edit": [
+        0,
+        5
+      ],
+      "source": [
+        30,
+        35
+      ],
+      "camera_source": [
+        12,
+        17
+      ],
+      "use": "primary",
+      "evidence": [
+        "ev"
+      ]
+    }
+  ],
+  "claims": [
+    {
+      "id": "c1",
+      "segment": "s1",
+      "wording": "Participant asks for repetition.",
+      "status": "supported",
+      "evidence": [
+        "ev"
+      ]
+    }
+  ],
+  "privacy": [
+    {
+      "id": "p1",
+      "segment": "s1",
+      "candidate_id": "plate",
+      "candidate": "Plate",
+      "treatment": "Blur checked in motion.",
+      "evidence": [
+        "ev"
+      ],
+      "status": "pending",
+      "sha256": ""
+    },
+    {
+      "id": "p2",
+      "surface": "cover",
+      "candidate": "Plate",
+      "treatment": "Excluded by crop.",
+      "evidence": [
+        "ev"
+      ],
+      "status": "pending",
+      "sha256": "",
+      "artwork_sha256": ""
+    }
+  ],
+  "retention": [
+    {
+      "id": "r1",
+      "segment": "s1",
+      "baseline_reference": "Assembly A",
+      "baseline_edit": [
+        2,
+        8
+      ],
+      "after_edit": [
+        0,
+        5
+      ],
+      "before": "Pause then request.",
+      "after": "Open on dialogue.",
+      "viewer_effect": "Orientation from speech.",
+      "context_tradeoff": "Context retained.",
+      "evidence": [
+        "ev"
+      ],
+      "sha256": ""
+    }
+  ],
+  "independent_review": [
+    {
+      "id": "missing_context",
+      "check": "missing_context",
+      "reviewer": "",
+      "fresh_context": false,
+      "method": "",
+      "finding": "",
+      "disposition": "pending",
+      "sha256": "",
+      "evidence": [
+        "ev"
+      ]
+    },
+    {
+      "id": "excluded_material",
+      "check": "excluded_material",
+      "reviewer": "",
+      "fresh_context": false,
+      "method": "",
+      "finding": "",
+      "disposition": "pending",
+      "sha256": "",
+      "evidence": [
+        "ev"
+      ]
+    },
+    {
+      "id": "unsupported_inference",
+      "check": "unsupported_inference",
+      "reviewer": "",
+      "fresh_context": false,
+      "method": "",
+      "finding": "",
+      "disposition": "pending",
+      "sha256": "",
+      "evidence": [
+        "ev"
+      ]
+    },
+    {
+      "id": "competing_explanation",
+      "check": "competing_explanation",
+      "reviewer": "",
+      "fresh_context": false,
+      "method": "",
+      "finding": "",
+      "disposition": "pending",
+      "sha256": "",
+      "evidence": [
+        "ev"
+      ]
+    },
+    {
+      "id": "privacy_and_harm",
+      "check": "privacy_and_harm",
+      "reviewer": "",
+      "fresh_context": false,
+      "method": "",
+      "finding": "",
+      "disposition": "pending",
+      "sha256": "",
+      "evidence": [
+        "ev"
+      ]
+    }
+  ],
+  "issues": []
+}

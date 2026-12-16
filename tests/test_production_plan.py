@@ -1,0 +1,29 @@
+import unittest
+from scripts.production_plan import plan, roster
+
+class PlanTest(unittest.TestCase):
+    def test_handoffs(self):
+        result = plan("case", ["long-form:R2", "short-01:R1"])
+        tasks = {t["id"]: t for t in result["tasks"]}
+        self.assertEqual(result["status"], "plan only")
+        for prefix in ("case-long-form/R2/", "case-short-01/R1/"):
+            def get(key):
+                return tasks[prefix + key]
+            self.assertEqual(get("storyboard")["requires"], ["story"])
+            self.assertEqual(get("4.5")["requires_any"], [prefix+"privacy-2", prefix+"override"])
+            for key, prior in [("privacy-1","studio-preview"), ("privacy-2","privacy-1"),
+                               ("5-legal","4.5"), ("6-facts","5-legal"), ("7-editorial","6-facts")]:
+                self.assertTrue(get(key)["independent_context"])
+                self.assertIn(prefix+prior, get(key)["requires"])
+            self.assertEqual(get("signoff")["persona"], "Human reviewer")
+            self.assertEqual(get("deliver")["requires"], [prefix+"signoff"])
+        self.assertEqual(get("edit")["persona"], "Shorts Editor")
+
+    def test_scope(self):
+        for cuts in ([], ["short-01:R1","short-01:R2"], ["other:R1"]):
+            with self.assertRaises(ValueError):
+                plan("case", cuts)
+        self.assertTrue(all(role["brief"] and role["model"] for role in roster().values()))
+        tasks = plan("case", [], True)["tasks"]
+        self.assertEqual({t["id"].split("/")[0] for t in tasks}, {"24h","72h","168h","672h"})
+        self.assertFalse(any("deliver" in t["id"] for t in tasks))

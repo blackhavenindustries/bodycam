@@ -1,5 +1,16 @@
 # Reusable production workflow
 
+## Run an edit with Studio
+
+1. The coordinator reads the [editing playbook](editing-playbook.md) and assigns [production roles](production-team.md). Run `python scripts/production_plan.py --case CASE-ID --cut long-form:R1 --cut short-01:R1` with one entry per active cut. The plan describes dependencies. Record actual assignments, evidence and decisions separately.
+2. Initialize the [shared incident record and per-cut review packs](production-review.md). Reconcile synchronized camera ranges, unique coverage, source permissions, claims, contradictions and early privacy risks. Review storyboards for retention and context before rendering. Work on the documentary and viable Shorts in parallel, with separate revision folders. Check sound, subtitles, privacy treatments and artwork for each.
+3. After technical QA and a fresh retention review, register each exact private draft and its artwork in [Studio](studio.md). Assess the pack and [import timed findings](studio-queue.md). Keep untimed holds in the audit. Complete private previews even with outstanding dialogue checks. Use Studio to compare sources, hear playback and record timestamped decisions.
+4. Validate [Stage 4.5](frame-privacy-review.md) for these files. Run independent legal, factual and editorial reviews in order. The investigator reconstructs the primary account before comparing complete competitor videos and written stories. Test omissions, repeated action, selective dialogue and contrary evidence. Record any inaccessible coverage. Compare actual pacing with the storyboard.
+5. Audit again, refresh the Studio queue and reconcile new feedback. Use the review pack's recheck command after changes. Rebind revised files and repeat affected reviews. A resolved finding alone grants no clearance. Obtain human sign-off for the exact package and deliver locally. Record verified lessons once.
+6. Only after actual publication and with authorized exports, start a separate [performance review](performance-review.md). Editing and Studio never publish or schedule.
+
+
+
 Consult the [editing playbook](editing-playbook.md#start-here) before starting each new case and before each documentary or Short revision. After verified feedback or review, update the playbook with reusable lessons as work proceeds. Keep case evidence and untested experiments in the private case notes. Track measured audience performance separately from case review results. Save changes locally and push to GitHub only when explicitly instructed.
 
 When several editors work in parallel, each records proposed lessons in the case notes. The coordinator reconciles them after review, updates the relevant [playbook section](editing-playbook.md#update-the-playbook-as-work-proceeds) once, and records what changed in the handoff. If the evidence supports no change, leave the guidance intact.
@@ -76,9 +87,10 @@ Before adopting a detector, compare candidate boxes against independently marked
 After technical render QA and continuous privacy playback, prepare one manifest per revision. Run from the project root. Substitute the current case paths and pass all final packaging variants intended for review.
 
 ```powershell
-$shorts = @(Get-ChildItem deliverables/shorts -File -Filter '*.mp4' | ForEach-Object FullName)
-$thumbnails = @(Get-ChildItem deliverables/thumbnails -File | Where-Object { $_.Extension -in '.jpg', '.jpeg', '.png' -and $_.BaseName -notmatch '(-phone|-preview|-160|-320)$' } | ForEach-Object FullName)
-python scripts/prepare-review.py --documentary deliverables/documentary.mp4 --shorts $shorts `
+$case = 'deliverables/CASE-ID - Location - Description'
+$shorts = @("$case/Shorts/short-01-r1.mp4", "$case/Shorts/short-02-r1.mp4")
+$thumbnails = @("$case/Long-form/cover-r1.png", "$case/Shorts/cover-01-r1.png", "$case/Shorts/cover-02-r1.png")
+python scripts/prepare-review.py --documentary "$case/Long-form/documentary-r1.mp4" --shorts $shorts `
   --brief research/case-brief.md --claims analysis/claims.csv --rights analysis/rights.md `
   --mutes analysis/mutes.csv --redactions analysis/redactions.csv `
   --packaging editorial/long-platform-copy.md editorial/short-platform-copy.md $thumbnails `
@@ -88,6 +100,8 @@ python scripts/prepare-review.py --documentary deliverables/documentary.mp4 --sh
 The manifest lists relative paths and SHA-256 fingerprints for the original, factual evidence, private logs, MP4 exports, SRT transcripts and packaging. Keep it local. A manifest confirms that files were present and fingerprinted. Review sign-off requires the actual findings and playback checks.
 
 Use the [YouTube verification workflow](../.agents/skills/bodycam-youtube-verification/SKILL.md) to compare each export and its packaging with both written reporting and competitor playback. Check whether editing, omitted context or the order of events changes the meaning. Log article evidence in [written-story-comparison.csv](../templates/review/written-story-comparison.csv). Report full, partial or unavailable playback separately from article coverage. Complete the [full-story review](../templates/review/fact-checker.md#full-story-review) before editorial sign-off. Repeat all three checks on each revision.
+
+The first manifest is a private draft. Follow the [privacy handoff](frame-privacy-review.md) and repeat the command with the same inputs, a fresh output path and `--privacy-draft analysis/review-manifest-r1.json --privacy-records analysis/privacy-r1.json` using the actual draft and records. Verify Stage 5 readiness before formal review. Keep advisory work labeled while held.
 
 1. Open a separate reviewer context with `templates/review/legal-risk-reviewer.md` and the manifest. Resolve issues or hold them for counsel.
 2. Open a fresh context with `templates/review/fact-checker.md` and the latest manifest. Keep the reviewer independent of the edit and the previous reviewer. After assessing primary evidence, have the reviewer compare each exact long-form and Shorts revision with actual YouTube coverage of the verified same incident. Log search and match evidence, playback ranges, access limits, and discrepancies in [story-comparison.csv](../templates/review/story-comparison.csv). Keep YouTube playback, original-footage and edited export timestamps distinct. Use primary evidence to resolve material omissions, contradictions and unsupported claims. Record unresolved material issues as holds with an owner and next action. Once the comparison is documented and material holds are resolved, open a fresh independent editorial review for the exact revision.

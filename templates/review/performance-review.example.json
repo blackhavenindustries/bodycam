@@ -1,0 +1,102 @@
+{
+  "publications": [
+    {
+      "id": "demo-yt",
+      "platform": "YouTube",
+      "format": "long-form",
+      "asset_revision": "documentary-v3",
+      "package_revision": "title-thumbnail-A",
+      "cohort": "main-channel-documentary-organic",
+      "published_at": "2026-12-01T18:30:00-06:00"
+    },
+    {
+      "id": "demo-tt",
+      "platform": "TikTok",
+      "format": "short-form",
+      "asset_revision": "short-v2",
+      "package_revision": "copy-cover-A",
+      "cohort": "main-account-short-organic",
+      "published_at": "2026-12-01T18:30:00-06:00"
+    },
+    {
+      "id": "demo-ig",
+      "platform": "Instagram",
+      "format": "short-form",
+      "asset_revision": "short-v2",
+      "package_revision": "copy-cover-B",
+      "cohort": "main-account-reels-organic",
+      "published_at": "2026-12-01T18:30:00-06:00"
+    },
+    {
+      "id": "demo-ru",
+      "platform": "Rumble",
+      "format": "long-form",
+      "asset_revision": "documentary-v3",
+      "package_revision": "title-thumbnail-B",
+      "cohort": "main-channel-documentary-organic",
+      "published_at": "2026-12-01T18:30:00-06:00"
+    }
+  ],
+  "snapshots": [
+    {
+      "id": "demo-yt-24h",
+      "publication_id": "demo-yt",
+      "checkpoint": "24h",
+      "observed_at": "2026-12-03T01:00:00Z",
+      "coverage_start": "2026-12-02T00:30:00Z",
+      "coverage_end": "2026-12-03T00:30:00Z",
+      "source": "private/analytics/demo-yt-24h.csv",
+      "metrics": [
+        {
+          "name": "impressions",
+          "value": 2000,
+          "unit": "count",
+          "definition": "Registered thumbnail impressions, all traffic sources"
+        },
+        {
+          "name": "ctr",
+          "value": 5.2,
+          "unit": "percent",
+          "definition": "Views from registered thumbnail impressions divided by those impressions"
+        },
+        {
+          "name": "retention",
+          "value": 64,
+          "unit": "percent",
+          "definition": "Audience retention at editorial 00:38, all traffic sources"
+        }
+      ],
+      "observations": [
+        {
+          "kind": "comment_theme",
+          "sample": "10 chronological comments in the first 24 hours",
+          "summary": "Three viewers asked about the time jump near editorial 00:38. One viewer said it was clear."
+        },
+        {
+          "kind": "retention",
+          "sample": "First-day retention chart at editorial 00:30 and 00:38",
+          "summary": "Retention moved from 71% to 64% near the camera and time jump. Two changes coincide."
+        },
+        {
+          "kind": "packaging_test",
+          "sample": "Concurrent trial PT-01, title held fixed, thumbnails A and B, test started at publication",
+          "summary": "Watch-time share is the declared objective. Variant exposures and a decision were unavailable at 24 hours."
+        }
+      ]
+    }
+  ],
+  "recommendations": [
+    {
+      "id": "demo-time-jump",
+      "classification": "Experiment",
+      "finding": "Three sampled comments asked about a time jump that coincided with a drop in retention.",
+      "action": "Test a brief time-jump overlay on comparable future cuts.",
+      "playbook_target": "docs/long-form-production-playbook.md#shape-the-edit",
+      "limitations": "One documentary, 10 sampled comments and concurrent changes in camera and time. The cause of the drop is unknown.",
+      "follow_up": "Predefine retention at 00:38 where the cut timing matches and record comment themes with the same sample method.",
+      "snapshot_ids": [
+        "demo-yt-24h"
+      ]
+    }
+  ]
+}

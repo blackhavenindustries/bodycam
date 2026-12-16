@@ -5,6 +5,8 @@ description: Render and quality-check Bodycam Studio timelines and deliverables.
 
 # Bodycam Render Qa
 
+The Technical reviewer checks exact exports before private playback. Use the [role briefs](../../../docs/production-team.md) and [Studio workflow](../../../docs/production-workflow.md#run-an-edit-with-studio) for assignments and handoffs.
+
 Follow [Bodycam adaptive routing](../../../docs/adaptive-routing.md) for stage assignments, reasoning effort and approval gates. Apply only the stages relevant to this task.
 
 Follow docs/review-room.md to archive each cut and record independent scene findings. Compare changed frames at their respective edited times, verify joins and unchanged material, and reopen affected checks on restoration. Resolve notes only against the verified later cut. Keep final release checks separate.
