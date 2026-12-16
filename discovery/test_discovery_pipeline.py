@@ -30,6 +30,7 @@ def upload(case_id="test-1", video="abcdefghijk", views="0"):
 def review(number="2026-100"):
     return {
         "official_case_number": number, "incident_verified": True,
+        "subject_status": "private",
         "disposition": "eligible", "duplicate_check": "Reviewed four current inventories",
         "destination_evidence": "Public agency records page",
         "behavior_evidence": "Visible at 1:14", "request_scope": "Rear camera during transport.",
@@ -43,6 +44,23 @@ def read_output(path):
 
 
 class DiscoveryTest(unittest.TestCase):
+    def test_subject_screen_blocks_ranking_and_cruiser_drafts(self):
+        with tempfile.TemporaryDirectory() as tmpdir, contextlib.redirect_stdout(io.StringIO()):
+            root = Path(tmpdir)
+            for i, status in enumerate(("celebrity", "public-figure", "uncertain", None)):
+                item = review()
+                if status is None:
+                    del item["subject_status"]
+                else:
+                    item["subject_status"] = status
+                self.assertIsNone(pipeline.request_draft(case(), item)[0])
+                out = root / str(i)
+                pipeline.run_pipeline([case()], [upload(views="9000000")], {"test-1": item},
+                                      out, root / "memory.sqlite", 2)
+                row = read_output(out / "proposed-ranking.csv")[0]
+                self.assertFalse(row["Rank"] or row["Shortlist"] or row["Viral score"])
+                self.assertFalse(read_output(out / "draft-queue.csv"))
+
     def test_single_zero_count_and_unknown_count(self):
         result = pipeline.score(case(), [upload()], {})
         self.assertEqual((result["Viral score"], result["Median views"]), (0, 0))

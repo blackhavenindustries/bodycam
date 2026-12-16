@@ -4,6 +4,12 @@ Open Codex in the Bodycam workspace and say **Run bodycam discovery**. The [body
 
 Search for escalation during arrests and transport. Rank verified incidents with the 100-point score below and report the underlying YouTube counts. Verify availability of agency originals separately. For a reference-only search, stop after saving ranking and matched uploads.
 
+## Subject screening
+
+Before collecting metrics, check the identity and public role of each central subject using the incident source and credible reporting. Exclude celebrities and public figures, including locally prominent figures, even when they are one of several central subjects. Ordinary responding officials and incidental mentions do not disqualify a case. A viral arrest alone does not make someone a public figure for this editorial screen.
+
+Record `subject_status` as `private`, `celebrity`, `public-figure` or `uncertain` in the case review. Cite the basis in research notes. Only explicitly screened `private` cases can rank or enter the draft queue. Missing or unclear status stays on hold, including older runs. Replace excluded leads before building the top ten and reserves. Recheck before filing.
+
 ## Parallel discovery and request drafting
 
 1. Check the tracker, receipts, agency releases, local files and [prior run history](runs/) before investing in a lead. Use an official case number and canonical agency name when available. Record uncertain identities and known duplicates as holds.
@@ -27,6 +33,7 @@ For current runs, supply `--review case-review.json` with a map keyed by Case ID
 {
   "EXAMPLE-ID": {
     "official_case_number": "2026-00123",
+    "subject_status": "private",
     "incident_verified": true,
     "behavior_evidence": "Verified focal footage at 1:14",
     "destination_evidence": "Agency records page checked on 2026-12-16",
@@ -40,7 +47,7 @@ For current runs, supply `--review case-review.json` with a map keyed by Case ID
 }
 ```
 
-Use a disposition such as `existing-request`, `complete-originals`, or `hold` with a `hold_reason` when a case should stay out of the filing queue. Use `duplicate` or `identity-hold` to exclude a case from both ranking and filing. Draft generation requires a documented current check and eligible disposition. An offline historical replay has no review input and produces a partial ranking and a blocker list. Generated drafts need exact draft approval. A rerun preserves the original inputs and creates a new snapshot.
+Use a disposition such as `existing-request`, `complete-originals`, or `hold` with a `hold_reason` when a case should stay out of the filing queue. Use `duplicate` or `identity-hold` to exclude a case from both ranking and filing. Draft generation requires a documented current check and eligible disposition. The historical replay example without a review file holds every case for subject screening. Supply a reviewed file with `--review` to generate rankings. Generated drafts need exact draft approval. A rerun preserves the original inputs and creates a new snapshot.
 
 ### Score out of 100
 

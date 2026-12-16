@@ -155,7 +155,18 @@ def score(case, uploads, review):
     }
 
 
+def subject_blocker(review):
+    status = review.get("subject_status")
+    if status in ("celebrity", "public-figure"):
+        return "Excluded celebrity or public figure"
+    if status != "private":
+        return "Subject screening incomplete"
+    return ""
+
+
 def request_draft(case, review):
+    if reason := subject_blocker(review):
+        return None, reason
     checks = {
         "verified incident and identifiers": case["Case evidence"] and case["Lookup identifiers"]
         and case["Incident date"] and case["Agency"] and review.get("incident_verified") is True,
@@ -240,7 +251,7 @@ def run_pipeline(cases, uploads, reviews, output, memory, workers):
         review = reviews.get(case_id, {})
         key = keys[case_id]
         disposition = review.get("disposition", "")
-        block = ""
+        block = subject_blocker(review)
         if repeats[key] > 1 or known[key] - {case_id.casefold()} or case_id in video_conflicts:
             block = "Potential duplicate case ID. Reconcile against research memory."
         elif disposition in {"duplicate", "identity-hold"}:
