@@ -15,6 +15,26 @@ Run in the Bodycam workspace. Keep artifacts private. This workflow covers disco
 6. Present the exact drafts and recipients together for a single explicit batch approval. Upon approval, recheck duplicates and submit every approved request that clears the account, eligibility and fee checks, in priority order. Follow the official workflow for the dedicated media records identity, account signup, and portal or official email submission. Request an itemized estimate and require the agency to pause before any billable work. Stop at payment, deposit or terms authorizing fees. Return material draft or recipient changes for approval.
 7. Verify each sent request with a portal confirmation and agency reference or email Sent evidence. Record method, date, evidence and acknowledgment status. Keep approval, sending, agency acknowledgment and footage availability distinct. Check existing portal or mail history before retrying any unclear submission. Record the next follow-up date using the agency's stated estimate or deadline when available. Refresh it on a material response. Record whether the request is awaiting acknowledgment, awaiting release, partially released, or blocked, with the reason and next action.
 
+## Model routing by stage
+
+Use the project profiles below for discovery. Sol coordinates and owns the shared queue. Run independent audience, footage and agency checks concurrently within available slots. Reuse freed slots for drafting and review as cases clear. Use isolated contexts for delegated work and a fresh reviewer who had no role in drafting.
+
+| Stage | Profile and effort | Assignment |
+| --- | --- | --- |
+| Planning and duplicate checks | bodycam_sol_low · GPT-6.2 Sol low | Query research memory and current records. Resolve identifiers and hold uncertain matches. |
+| Scouting and audience data | bodycam_terra_low · GPT-6.1 Terra low | Batch searches, alternate uploads, dates, counts, channel and format collection. Flag missing observations. |
+| Footage verification | bodycam_terra_high · GPT-6.1 Terra high | Inspect relevant sequences and context for focal overlap, exact action, dialogue, resistance and timestamps. Record evidence for each assessed factor. |
+| Agency research | bodycam_sol_low · GPT-6.2 Sol low | Verify incident, custodian, current destination, prior releases and missing scope. |
+| Story and opening potential | bodycam_astra_low · GPT-6.3 Astra low | Evaluate supported story turns and truthful hook and thumbnail opportunities for competitive cases. Leave unchecked factors blank. |
+| Ranking | Python discovery_pipeline.py and Sol low | Compute metrics, points, ties and reserves in code. Sol checks evidence coverage and outliers. Review any incomplete contender whose remaining points could change the shortlist before finalizing, or mark the ordering provisional. |
+| Request generation | Python templates and Sol low | Generate drafts concurrently for cleared cases. Check identifiers, scope, recipient and estimate language. |
+| Independent batch review | bodycam_astra_low · GPT-6.3 Astra low | Check exact drafts against source evidence, duplicate checks and fee restrictions. Return specific corrections for recheck before user approval. |
+| Approved filing and follow-up | bodycam_sol_low · GPT-6.2 Sol low | Apply user approval and fee gates, submit centrally, reconcile receipts and update the tracker. |
+| Release intake and reporting | Local tools and Sol low | Verify inventories, hashes, readability and tracker readback. Report exceptions and outstanding gaps. |
+| Exceptional conflicts | bodycam_astra_medium · GPT-6.3 Astra medium | Escalate only the unresolved evidence or sensitivity question. Preserve holds when evidence is insufficient and return to the normal route. |
+
+Pass Case IDs, relevant source links, timestamps, concise findings and open questions between stages. Reuse verified observations and recheck changed evidence. Keep full transcripts, page dumps and unrelated history out of routine handoffs. Record the actual profile, effort and outcome per assignment in research-notes.md. If a profile or independent review is unavailable, identify the gap, preserve the handoff and continue unaffected work. These assignments guide the coordinator. The Python helper runs locally without calling models.
+
 ## Download and verify releases
 
 1. Match a release to its case and request. Build the download queue from the agency's visible file list or archive listing. Record the request reference, stable file identifiers or names, and published byte counts when available. Keep tokenized links and access keys out of the queue and tracker.
