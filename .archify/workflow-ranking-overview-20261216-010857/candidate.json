@@ -1,0 +1,118 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Bodycam incident ranking",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "output": ".archify/workflow-ranking-overview-20261216-010857/ranking-overview.html"
+  },
+  "lanes": [
+    {
+      "id": "research",
+      "label": "Research"
+    },
+    {
+      "id": "decisions",
+      "label": "Decisions"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "scan",
+      "lane": "research",
+      "col": 0,
+      "type": "backend",
+      "label": "1. Scan footage",
+      "sublabel": "Identify what we have",
+      "explanation": "On request, run footage_capacity.py first, then ranking_sheet.py. Confirm case identity by agency, case number, date and place. Keep uncertain matches, partial deliveries and archive-only footage visible. Leave the shared original unassigned."
+    },
+    {
+      "id": "reuse",
+      "lane": "research",
+      "col": 1,
+      "type": "database",
+      "label": "2. Check prior work",
+      "sublabel": "Remove repeats, assess 9+ minutes",
+      "explanation": "Reuse valid assessments by source fingerprint. Count exact duplicates once, check renamed and re-encoded variants, and align overlaps on one incident clock. Nine substantive unique minutes is the full-video feasibility threshold, with 12 minutes the documentary target where supported. Track shorter formats and holds independently of the audience rank."
+    },
+    {
+      "id": "compare",
+      "lane": "research",
+      "col": 2,
+      "type": "backend",
+      "label": "3. Compare coverage",
+      "sublabel": "Verify YouTube matches and reports",
+      "explanation": "Check incident reports and authorized footage or existing timecoded evidence. Verify same-incident competitor uploads, dedupe by video ID, and group by channel ID. Record public views, observation dates, formats and match evidence. Two independent channels are needed for Priority. Keep refresh and access gaps visible."
+    },
+    {
+      "id": "score",
+      "lane": "decisions",
+      "col": 2,
+      "type": "backend",
+      "label": "4. Score cases",
+      "sublabel": "Weigh demand and story proof",
+      "explanation": "A veteran documentary editor-director applies award-jury standards to audience potential and story evidence. Take the geometric mean of the equal-channel average and the average without the strongest channel, plus 10% per documented story beat: premise, progression and observable escalation. Rank active cases first and keep holds and provisional cases visible."
+    },
+    {
+      "id": "plan",
+      "lane": "decisions",
+      "col": 1,
+      "type": "backend",
+      "label": "5. Shape the top five",
+      "sublabel": "Plan opening, turn and payoff",
+      "explanation": "A cinematic documentary editor reviews the first five active Case IDs. Use authorized footage or verified timecoded evidence and the leading or materially distinct competitor videos. Name a truthful visual opening, turning point, payoff, distinctive camera angles, Shorts hooks with context and an evidence-aligned thumbnail. Reuse valid reviews by Case ID and source fingerprint."
+    },
+    {
+      "id": "verify",
+      "lane": "decisions",
+      "col": 0,
+      "type": "cloud",
+      "label": "6. Verify the Sheet",
+      "sublabel": "Read back results and log history",
+      "explanation": "When asked, update the existing verified workbook by Case ID. Check Footage, Format eligibility, ranks, counts, evidence and reasons. Verify wrapped Editorial review in column F for the same five active cases. Preserve analyst fields and archives, clear stale generated cells, then verify and record the dated snapshot in local history and the History tab. Keep code and private records local."
+    }
+  ],
+  "edges": [
+    {
+      "from": "scan",
+      "to": "reuse",
+      "variant": "emphasis"
+    },
+    {
+      "from": "reuse",
+      "to": "compare",
+      "variant": "emphasis"
+    },
+    {
+      "from": "compare",
+      "to": "score",
+      "variant": "emphasis"
+    },
+    {
+      "from": "score",
+      "to": "plan",
+      "variant": "emphasis"
+    },
+    {
+      "from": "plan",
+      "to": "verify",
+      "variant": "emphasis"
+    }
+  ],
+  "semanticChecks": {
+    "allowedRoots": [
+      "scan"
+    ],
+    "allowedTerminals": [
+      "verify"
+    ],
+    "requiredPaths": [
+      {
+        "from": "scan",
+        "to": "verify"
+      }
+    ]
+  }
+}

@@ -2,6 +2,10 @@
 
 Work locally and render only. Never upload incident material. Use only `source/original.webm` for incident footage.
 
+## Received footage ranking
+
+When asked to run incident ranking or choose source cases for likely views, follow [Bodycam incident ranking](.agents/skills/bodycam-incident-ranking/SKILL.md). Refresh public metrics, verify incident matches and compare the typical result with breakout uploads. Keep production holds visible. This on-demand research ends with a ranked report.
+
 ## Standalone discovery
 
 When the user says “Run bodycam discovery” or asks for a new batch of high-view cases and records requests, follow [Bodycam discovery](.agents/skills/bodycam-discovery/SKILL.md). This on-demand workflow ends with records tracking. Keep it separate from production, scheduling and publishing. Reuse the latest batch when the user approves its requests.
