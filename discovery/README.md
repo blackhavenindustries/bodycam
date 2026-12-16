@@ -2,6 +2,77 @@
 
 Open Codex in the Bodycam workspace and say **Run bodycam discovery**. The [bodycam-discovery skill](../.agents/skills/bodycam-discovery/SKILL.md) ranks new U.S. cases, saves a private dated run under discovery/runs/, and presents any verified drafts together for approval before sending.
 
-Search first for visible or audible escalation during arrests and transport, especially kicking a cruiser door, window, divider or seat, sustained yelling, and physical resistance. Rank incidents by average public views across distinct YouTube uploads that show the same focal footage. Keep each upload count and matching rationale with the ranking. Document the prospects for obtaining the agency originals separately. For a reference-only search, stop after saving the ranked cases and matched uploads.
+Search for escalation during arrests and transport. Rank verified incidents with the 100-point score below and report the underlying YouTube counts. Verify availability of agency originals separately. For a reference-only search, stop after saving ranking and matched uploads.
 
-When records filing is requested, aim for ten verified drafts in one approval batch. Put cruiser door, window, divider and seat kicking cases first. Look for additional qualifying incidents when local originals, previous requests or unresolved cases reduce the ready count. Ask each agency for an itemized estimate and a pause before any billable work.
+## Parallel discovery and request drafting
+
+1. Check the tracker, receipts, agency releases, local files and [prior run history](runs/) before investing in a lead. Use an official case number and canonical agency name when available. Record uncertain identities and known duplicates as holds.
+2. Research audience, observable footage and official incident/custodian details in independent assignments while the coordinator scouts and reconciles cases. Save dated sources as they arrive. Reuse public agency destinations from prior evidence and verify that they still handle the requested scope. Refresh view counts for the current run.
+3. Recompute the shortlist whenever new evidence changes a case. Start request drafting as soon as a case clears the verification checks. Keep the top ten and five reserves, along with any verified unranked kicking requests and their justification.
+4. Review the exact drafts and destinations independently before batch approval. Put door and window kicking first, followed by divider and seat kicking. Recheck duplicate requests and coverage before approved submission. Ask for an itemized estimate and a pause before any billable work.
+
+The offline helper uses Python's standard library. Run it on snapshots at any point, using a new output directory for each pass. It processes independent cases concurrently and writes the ranking, ranked draft queue and draft blockers. Track external checks and submit approved requests through the existing workflow.
+
+```powershell
+$batch = 'discovery/runs/2026-12-16-us-bodycam-batch-4'
+py discovery/discovery_pipeline.py --cases "$batch/ranked-cases.csv" --uploads "$batch/matched-uploads.csv" --output discovery/runs/2026-12-16-batch-4-replay
+py discovery/discovery_pipeline.py --lookup 'Troy Police Department'
+```
+
+Each pass stores a research snapshot in private local SQLite memory under `discovery/runs/`. Use `--memory` to select an isolated database for testing. Search by agency or Case ID before starting research. Prior destination, scope, observation date, evidence and hold reasons support reuse. Verify current tracker, sent history and local holdings before clearing a request. Keep real runs, research memory, credentials and private links out of Git.
+
+For current runs, supply `--review case-review.json` with a map keyed by Case ID. For draft generation, supply case date, agency, lookup identifiers, custody evidence, case evidence and official public destination in the cases CSV. Omit review fields that are unavailable. Example with fictional identifiers follows.
+
+```json
+{
+  "EXAMPLE-ID": {
+    "official_case_number": "2026-00123",
+    "incident_verified": true,
+    "behavior_evidence": "Verified focal footage at 1:14",
+    "destination_evidence": "Agency records page checked on 2026-12-16",
+    "duplicate_check": "Tracker, receipts, sent history, releases and local inventory checked on 2026-12-16",
+    "disposition": "eligible",
+    "request_scope": "Rear cruiser camera during transport for the identified incident.",
+    "editorial": {
+      "kicking": {"level": 2, "evidence": "Repeated door kicking at 1:14"}
+    }
+  }
+}
+```
+
+Use a disposition such as `existing-request`, `complete-originals`, or `hold` with a `hold_reason` when a case should stay out of the filing queue. Use `duplicate` or `identity-hold` to exclude a case from both ranking and filing. Draft generation requires a documented current check and eligible disposition. An offline historical replay has no review input and produces a partial ranking and a blocker list. Generated drafts need exact draft approval. A rerun preserves the original inputs and creates a new snapshot.
+
+### Score out of 100
+
+| Factor | Points | Calculation or evidence |
+| --- | ---: | --- |
+| Mean views | 25 | Log scale, capped at one million |
+| Median views | 15 | Log scale, capped at one million |
+| Views per day | 10 | Median of observed views divided by days since upload, log scale capped at ten thousand |
+| Cruiser kicking | 15 | Brief verified kicking earns half. Repeated, sustained or materially consequential kicking earns full points. |
+| Resistance and escalation | 10 | A distinct escalation earns half. Sustained resistance or multiple distinct escalations earns full points. |
+| Yelling and dialogue | 10 | A brief verified exchange earns half. Sustained or especially consequential dialogue earns full points. |
+| Story progression | 5 | One supported turn earns half. A clear sequence of meaningful turns earns full points. |
+| Thumbnail and opening | 5 | One usable, truthful visual or opening earns half. Evidence for both earns full points. |
+| Performance across channels | 5 | Each distinct matched channel after the first earns 1.25 points, up to five channels. |
+
+Log-scale points equal the factor weight times the ratio of `log(1 + value)` to `log(1 + cap)`, limited to the weight. Use at least one day for views per day and show count coverage for that metric. Review editorial factors at levels 0, 1 or 2 with a citation or timestamp for each, where 0 records a reviewed absence. Blank means unreviewed. The score shows known points out of 100 and provisional results show missing factors and evidence coverage. Compare close cases after completing outstanding reviews. Ties favor better coverage, then higher mean views, then stable Case ID. One upload qualifies with a single-upload label. Cases with no verified public view counts stay unranked. Original availability and acquisition difficulty stay outside the score.
+
+# OPRAmachine bodycam discovery
+
+Run from the Bodycam workspace with Python 3.12 or newer. No third-party dependencies are required.
+
+```powershell
+py scripts/discover-bodycam.py --check-links --output discovery/live.csv
+py scripts/discover-bodycam.py --offline --reviewed discovery/bodycam-candidates.csv --output discovery/ranked.csv
+```
+
+OPRAmachine's [API help](https://www.opramachine.com/help/api) documents search Atom feeds and JSON metadata. No numerical quota was published in the indexed help. The script waits two seconds before each sequential call, examines up to 12 unique requests by default, stops discovery on HTTP errors, and reports Retry-After when supplied. It uses public GETs and bounded reads. On December 4, 2026, the live Atom endpoint returned HTTP 403. The separately advertised requests subdomain failed TLS validation. The starter CSV comes from indexed agency replies.
+
+Automated matches are leads for review. The parser checks inbound correspondence for media and release signals. Scores are editorial estimates based on subject and reported sequence. Sort order gives precedence to reachable media, a confirmed zero fee and a known duration of 20 minutes or more, then score. Exact request paths and known agency/case pairs are deduplicated. Enter a reviewed duration as a number of minutes followed by “min.” Use distinct source intervals for editorial coverage when cameras overlap. Eight minutes of documentary material needs a scene review. A successful byte probe establishes only that a server returned media or archive bytes. Axon invitations with recipient restrictions require a fresh, authorized release. Empty download URLs in the starter CSV reflect links unavailable in full or gated in the indexed source.
+
+Agency release, previous fees, and reuse permission are separate facts. Unknown fees do not establish a free release. Mount Laurel's GO-17-01 describes release controls, with third-party commercial reuse unconfirmed. The other listed agencies also lack a verified grant for these releases. NJ OPRA's statutory commercial-purpose certification and exceptions are separate from rights to publish a particular recording. [Mount Laurel policy](https://assets.opspolice.network/resources/agency/115/community/document/agency-115-document-jlQXO4hCCVXZhxM6.pdf#page=19) · [NJ OPRA statute](https://nj.gov/grc/laws/act/) · [NJ request forms](https://www.nj.gov/grc/public/complaints/forms.html)
+
+Manual availability check on December 4, 2026: the South Orange request stalled at Cloudflare browser verification. Direct checks of all seven request pages returned HTTP 403. Indexed copies expose only partial Drive and SharePoint URLs. Zero candidates were verified by an actual footage download. Keep these records as research leads until a download succeeds.
+
+Browser retry: South Orange and Morris County request pages loaded. SharePoint directly confirmed expiry. All three South Orange Drive URLs reached a Google account verification prompt. No footage download succeeded.
