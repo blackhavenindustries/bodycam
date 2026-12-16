@@ -5,6 +5,8 @@ description: On demand, scan local Bodycam source videos and rank received incid
 
 # Rank received bodycam incidents
 
+For production intake, follow [Select received footage](../../../docs/production-workflow.md#select-received-footage). Read the current Priority order by Case ID. Keep preliminary editorial suggestions separate from verified story evidence. Selecting work does not run or write a new ranking.
+
 Work locally in the Bodycam workspace. Follow AGENTS.md. Use this workflow for existing footage. Bodycam discovery handles new leads and records requests.
 
 Use Python 3.11+ with ffprobe on PATH or pass --ffprobe to the inventory command. Keep source/, research/ and work/ local. Start with an empty research/ranking-cases.json array or a complete private case inventory. Run commands from the repository root. The Sheet export emits JSON for the Google Sheets connector. Resolve the intended workbook from the local workspace before writing.

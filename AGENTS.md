@@ -6,6 +6,8 @@ Work locally and render only. Never upload incident material. Use only `source/o
 
 ## Received footage ranking
 
+For production selection, read the [ranked inventory](docs/production-workflow.md#select-received-footage) first. Use the current Priority tab and exact Case ID. Preserve holds and treat editorial suggestions as optional leads. Rerank only on request.
+
 When asked to run incident ranking or choose source cases for likely views, follow [Bodycam incident ranking](.agents/skills/bodycam-incident-ranking/SKILL.md). Refresh public metrics, verify incident matches and compare the typical result with breakout uploads. Keep production holds visible. This on-demand research ends with a ranked report.
 
 ## Standalone discovery

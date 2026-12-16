@@ -26,7 +26,7 @@ def roster():
     return roles
 
 
-def plan(case, cuts, performance=False):
+def plan(case, cuts, performance=False, *, inventory=None, ignore_editorial=False):
     roles = roster()
     tasks = {}
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]*", case):
@@ -43,6 +43,17 @@ def plan(case, cuts, performance=False):
                               independent_context=fresh, instruction=instruction)
         return task_id
 
+    selection = None
+    if inventory is not None:
+        if performance:
+            raise ValueError("Inventory applies only to production intake")
+        if __package__:
+            from .production_inventory import build_inventory
+        else:
+            from production_inventory import build_inventory
+        selection = build_inventory(inventory, case, ignore_editorial)
+        if len(selection["cases"]) != 1:
+            raise ValueError("Expected one exact Priority match. Reconcile the Case ID first.")
     if performance:
         for hours in [24, 72, 168, 672]:
             prefix = f"{hours}h/"
@@ -53,13 +64,25 @@ def plan(case, cuts, performance=False):
             add("lessons", "curator", findings, scope=prefix,
                 instruction="Propose a classification with confidence limits. Never change policy automatically.")
     else:
-        add("intake", "producer", instruction="Read docs/editing-playbook.md. Verify rights and source scope.")
+        add("intake", "producer", instruction="Read docs/editing-playbook.md. For inventory work check live Priority, Footage, holds and Studio revisions. Verify rights and source scope.")
+        if selection:
+            row = selection["cases"][0]
+            reasons = []
+            if len(row["footage"]) != 1 or not row["Priority"] or row["Priority"] < 1:
+                reasons.append("Reconcile rank and exact Footage match")
+            if not row["Status"] or re.search(r"\bhold\b", str(row["Status"]), re.I):
+                reasons.append("Resolve inventory status before production")
+            if any(c.startswith("long-form:") for c in cuts) and "shorts only" in str(row["Format eligibility"]).lower():
+                reasons.append("Documentary conflicts with Shorts-only assessment")
+            if reasons:
+                return dict(case=case, mode="production", status="intake only", reasons=reasons,
+                            inventory=selection, tasks=list(tasks.values()))
         for role in ("footage", "journalist", "competitor"):
             add(role, role, ["intake"])
         add("early-privacy", "privacy", ["footage"])
         add("evidence", "producer", ["footage", "journalist", "competitor", "early-privacy"],
             instruction="Reconcile incident.json and log the evidence decision. Keep coverage separate from source evidence.")
-        add("story", "story", ["evidence"])
+        add("story", "story", ["evidence"], instruction="After independent source review, test optional editorial leads against originals. Keep unsupported ideas out of the cut.")
         done = []
         seen = set()
         for cut in cuts:
@@ -114,7 +137,7 @@ def plan(case, cuts, performance=False):
             done.append(step("lessons", "curator", "deliver",
                              instruction="Return proposed lessons to the single coordinator. Also capture lessons during corrections."))
         add("handoff", "producer", done, instruction="Reconcile submissions once. Preserve case history and update verified guidance locally.")
-    return {"case": case, "mode": "performance" if performance else "production",
+    return {**({"inventory": selection} if selection else {}), "case": case, "mode": "performance" if performance else "production",
             "status": "plan only", "tasks": list(tasks.values())}
 
 
@@ -123,8 +146,12 @@ if __name__ == "__main__":
     parser.add_argument("--case", required=True)
     parser.add_argument("--cut", action="append", default=[])
     parser.add_argument("--performance", action="store_true")
+    parser.add_argument("--inventory", type=Path, help="Private Google Sheets tab snapshot")
+    parser.add_argument("--ignore-editorial", action="store_true")
     args = parser.parse_args()
     try:
-        print(json.dumps(plan(args.case, args.cut, args.performance), indent=2))
+        snapshot = json.loads(args.inventory.read_text(encoding="utf-8-sig")) if args.inventory else None
+        print(json.dumps(plan(args.case, args.cut, args.performance, inventory=snapshot,
+                              ignore_editorial=args.ignore_editorial), indent=2))
     except (ValueError, OSError) as exc:
         parser.error(str(exc))

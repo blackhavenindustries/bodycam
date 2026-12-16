@@ -1,5 +1,15 @@
 # Reusable production workflow
 
+## Select received footage
+
+Start every inventory selection with the [live Priority tab](https://docs.google.com/spreadsheets/d/13mok6hBnD7Iq-ly__OhFBu27DPc3D-dn2qK-MZLZt64/edit?gid=322025985#gid=322025985). The Executive Producer reads it through Google Sheets in read-only mode. This is separate from [reranking](../.agents/skills/bodycam-incident-ranking/SKILL.md), discovery and records requests.
+
+1. Resolve tab names from metadata. Read the full used ranges of Priority and Footage, including headers and leading blanks. Optionally read Top 5 Editorial and Top 10 Deep Review. Save a private JSON object mapping tab names to their values arrays in a new dated file under `work/incident-ranking/`. Check the workbook modification time across reads and retry if it changes. Record the read time and Observed date. If unavailable, label a dated snapshot stale and identify any missing checks. Never silently substitute an archived ranking.
+2. Run `python scripts/production_inventory.py SNAPSHOT`. Follow ascending numeric Priority. Match exact Case ID across tabs, the local source inventory, existing deliverables and Studio. Check Status, Format eligibility, confidence, rationale, source restrictions and current human instructions. Keep holds visible and skip them for automatic selection. Investigate mismatches or missing footage. Never restart an existing cut or published case by default. Resume the appropriate revision when requested. For a named case, honor the selection and show any conflicting holds.
+3. For the first eligible case, record why it was chosen and why earlier rows were deferred. Recheck local originals, overlap, usable duration and sound. The sheet's nine-minute screen is preliminary. Keep the documentary target and source-poor exception below. Treat Shorts-only and borderline cases separately. A score, prior cut or review date cannot grant clearance.
+4. Use preliminary editorial ideas only after independently logging source observations. The Story Director can test hooks, timing and packaging against the originals. Record accepted or rejected ideas with source locators. Keep independent reviewers blind to these suggestions until their initial assessment. Missing briefs never block intake. Use `--ignore-editorial` to omit them. Refresh same-incident comparisons and retain all Studio, privacy and final review gates.
+5. Pass the same snapshot to `python scripts/production_plan.py --inventory SNAPSHOT --case CASE-ID --cut long-form:R1`. Choose actual eligible formats and revisions. Keep the plan private. A direct assignment outside inventory can proceed with documented source authority and its own intake review. Never write to the ranking workbook during editing.
+
 ## Run an edit with Studio
 
 1. The coordinator reads the [editing playbook](editing-playbook.md) and assigns [production roles](production-team.md). Run `python scripts/production_plan.py --case CASE-ID --cut long-form:R1 --cut short-01:R1` with one entry per active cut. The plan describes dependencies. Record actual assignments, evidence and decisions separately.

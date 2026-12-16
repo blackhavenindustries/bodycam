@@ -4,6 +4,8 @@ These are assignments, not claims of professional credentials. The coordinator u
 
 ## Plan a case
 
+For inventory work, [select received footage](production-workflow.md#select-received-footage) first and include `--inventory SNAPSHOT` on the production command. The Executive Producer reconciles holds and existing Studio revisions. The Story Director tests optional suggestions after primary evidence review.
+
 Run from the checkout root with Python 3.12 or newer. Supply the actual viable cuts and their private revisions. Repeat `--cut` for more Shorts. Omit a format when it has no viable cut.
 
 ```powershell

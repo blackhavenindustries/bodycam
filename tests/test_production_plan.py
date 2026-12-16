@@ -27,3 +27,21 @@ class PlanTest(unittest.TestCase):
         tasks = plan("case", [], True)["tasks"]
         self.assertEqual({t["id"].split("/")[0] for t in tasks}, {"24h","72h","168h","672h"})
         self.assertFalse(any("deliver" in t["id"] for t in tasks))
+
+    def test_ranked_intake(self):
+        sheet = {"Priority": [["Case ID", "Priority", "Incident", "Why here", "Status",
+                                "Format eligibility", "Observed", "Confidence"],
+                               ["case", 1, "Example", "Test", "Hold. Check", "Full video", "today", "Low"]],
+                 "Footage": [["Case ID"], ["case"]]}
+        def run():
+            return plan("case", ["long-form:R1"], inventory=sheet, ignore_editorial=True)
+        self.assertEqual(run()["status"], "intake only")
+        self.assertEqual(len(run()["tasks"]), 1)
+        sheet["Priority"][1][4] = "Footage received"
+        self.assertEqual(run()["status"], "plan only")
+        self.assertNotIn("advisory_editorial", run()["inventory"]["cases"][0])
+        sheet["Priority"][1][5] = "Shorts only"
+        self.assertEqual(run()["status"], "intake only")
+        sheet["Priority"][1][5] = "Full video"
+        sheet["Footage"].pop()
+        self.assertEqual(run()["status"], "intake only")
