@@ -1,5 +1,7 @@
 # Long-form production playbook
 
+Start with the [editing playbook](editing-playbook.md#start-here) for current decisions on alternate views, accelerated sound, visible captions, privacy and Studio review. Earlier cut notes are historical.
+
 Use [Bodycam adaptive routing](adaptive-routing.md) for long-form and Shorts production, including reviewer independence and revision checks.
 
 This is a reusable retrospective and working guide for a footage-led documentary. Work locally, render only and never upload. Use only `source/original.webm` for incident footage. Keep case facts, personal information and private review records in the case files. The authoritative workflow and review templates are in [production-workflow.md](production-workflow.md).

@@ -1,0 +1,68 @@
+# Bodycam Studio editing playbook
+
+Updated December 16, 2026 · Reusable guidance for documentaries and Shorts
+
+## Start here
+
+Consult this playbook before starting each new case and before revising any documentary or Short. Use it again when checking a private export. The [production workflow](production-workflow.md) gives the steps and the [long-form production playbook](long-form-production-playbook.md) covers editorial choices. Keep case evidence and approvals in the case folder.
+
+| When | What to do | What to keep |
+| --- | --- | --- |
+| Before editing | Verify authorized originals, agency records and restrictions. Map unique footage and camera overlap. | Camera index, timeline, source references and privacy concerns |
+| First pass | Build a complete documentary and each viable standalone Short. Work in parallel when changing several cuts. | Separate revision folders, captions, covers and source maps |
+| Before Studio | Watch the exported picture with sound. Inspect the changes, joins, masks, captions and artwork. Document any coverage gaps. | Technical checks and timestamped findings per file |
+| During review | Show decisions that need human attention first. Keep the full history accessible. | Feedback mapped to the current cut, with original notes intact |
+| After changes | Repeat affected checks and bind the new files to Studio. | Exact revisions, file hashes, decisions and remaining holds |
+
+## Tell the story accurately
+
+- Start on relevant moving footage. Establish the location, participants and reason for the response as soon as the evidence allows. If opening on a later moment, mark the preview and the return to earlier events.
+- Build the chronology from the authorized recordings and agency records first. Distinguish what viewers can see or hear from allegations, police accounts and later verified developments. Never guess identities, motives, words or court outcomes.
+- Compare the entire story with matching written reporting and competitor videos. Check the lead-up, omitted time, competing accounts, action and aftermath. Resolve discrepancies against primary evidence. Record what was actually watched, what was read and what was inaccessible. Keep competitor timestamps separate from source and edit times.
+- If discussing charges, add the counts on each line and check both the narration and captions against the record. Separate arrest allegations from court findings.
+
+## Choose the format
+
+**Documentary.** Aim for at least 12 substantive minutes where the material supports it. Count simultaneous views only once when assessing story length. Explain shorter runtimes and set aside source-poor cases without padding. Use moving footage with concise overlays. Reserve the sole standalone slide for the existing 12-second closing disclaimer.
+
+**Shorts.** Open on an immediately understandable moment and preserve enough lead-up to interpret it fairly. Frame for vertical viewing. Give each part a clear payoff and enough context to stand alone. Keep the approved logo and series number together where applicable. Use a short attributed close when it adds information. Omit the documentary disclaimer slide. Preserve decisions to skip or withhold individual cuts.
+
+## Choose the camera and pace
+
+| Situation | Editing choice | Check on the export |
+| --- | --- | --- |
+| A long single-camera stretch | Inspect synchronized alternatives for a useful reaction, gesture or clearer view. Stay with the original when it tells the story best. | Review the longest uninterrupted shots and document why alternatives were excluded. |
+| An important moment appears on several cameras | Lead with the clearest view. Cut briefly to useful perspectives and return to the sequence. | Check sync at both ends against shared actions or sounds. Keep one continuous audio source where possible. |
+| An angle repeats an earlier moment | Label it **Replay · Alternate POV** and clearly resume the timeline. | A viewer should understand that the event happened once. |
+| Repetitive footage obscures the story | Speed up low-information portions. Keep consequential actions, requests for help, warnings and meaningful dialogue at normal speed. | Show the actual speed only during acceleration. Inspect first and last frames, badge animation and return to normal sound. |
+| Footage is missing or time is omitted | Signal the gap and preserve relevant context on both sides. | Never imply uninterrupted time across a gap. |
+
+Choose the rate by watching the result. A rate that worked in one scene can hide crucial details in another. Protect sensitive audio before speeding it up, preserve pitch and listen through every join. Keep accelerated sound audible outside narration and necessary redactions. Omit redundant audio-status labels.
+
+## Narration, sound and subtitles
+
+- Use the [Take E preset](../.agents/skills/bodycam-narration/SKILL.md) for original narration. Measure each finished read. Check names, emphasis and cadence. Narrate over relevant moving footage, mute source sound underneath and restore it promptly. Check for silent camera prebuffer at both ends. Preserve meaningful pauses.
+- Compare difficult dialogue across synchronized microphones. Keep intelligible words and mark only unresolved fragments as [unclear]. Complete the private pass even if dialogue verification remains open. Record unresolved cues separately from missing speech. A cue count cannot tell you the percentage of inaudible dialogue.
+- Burn readable white captions with a narrow dark outline and no background box into both formats by default. Check whether captions are already in the picture before adding them. Keep timed sidecars and the Studio transcript. Prevent duplicate player overlays and default duplicate tracks.
+- Check cue transitions and midpoints against the exported picture. Prefer one or two lines. Test phone readability, bright and dark backgrounds, agency clocks, logos, replay labels and vertical platform controls. Make sure protected words stay out of visible text.
+
+## Protect people and package the story
+
+- Review faces, plates, identifiers, reflections, audio and sensitive situations in context. Distinguish original agency masking from editorial masking. Track the smallest reliable region through movement, obstruction, reappearance and frame edges. Keep necessary protection when uncertain.
+- Recheck each occurrence in alternate views, previews, replays, vertical crops, thumbnails and variants. Inspect motion through the whole shot. A clean still cannot establish continuous coverage.
+- Follow the [thumbnail skill](../.agents/skills/bodycam-thumbnail/SKILL.md). Use real incident frames and preserve actual expressions. Scout adjacent frames and alternate views, verify quoted words and compare at phone size. Prepare ten distinct options per viable cut, including three text-free choices when safe. Record camera and source time even when a cover frame is absent from the edit.
+
+## Review and handoff
+
+1. Read comments again after rendering. Map each note to its original revision, edit time, camera, source time, revised location and result. Interpret end markers in context. Group suggestions newest version first and start review jumps two seconds early, clamped to zero.
+2. Keep independent reviews separate under [adaptive routing](adaptive-routing.md). After technical QA, run Stage 4.5 frame-by-frame privacy review. By default, require two consecutive clean passes per exact video and artwork file, with an independent second reviewer. Then run legal-risk, factual and editorial reviews in sequence. Preserve unresolved findings and review limits.
+3. Studio cut approval confirms human playback with sound. An explicit Stage 4.5 override substitutes for the two independent privacy passes only for that exact eligible cut and bound artwork. Preserve prior decisions when files change. Never copy an approval to a new export or treat it as publishing permission.
+4. Keep production local. For a separately authorized release, follow the [publishing runbook](../n8n/release-preparation/README.md). Verify saved schedules, captions, destination accounts and duplicates after reloading. Treat posting times as hypotheses until actual reach and retention data support them.
+
+## Update the playbook as work proceeds
+
+Use the following entry in the private case notes after verified feedback or review. Keep raw media, names, identifiers, feedback IDs, exact timestamps, approvals and platform receipts there. Update this playbook during production when the evidence supports a reusable lesson and its scope is clear. Keep untested ideas in the private notes and label them as experiments. Update the relevant skill or renderer separately when implementation is needed. Save updates locally. Push to GitHub only when explicitly instructed.
+
+| Observation | Change tested | Evidence and limits | Reusable decision |
+| --- | --- | --- | --- |
+| What did a viewer or reviewer notice? | What changed between revisions? | What did we measure or inspect? What remains uncertain? | When should a future editor apply it, and when should they avoid it? |

@@ -1,5 +1,9 @@
 # Reusable production workflow
 
+Consult the [editing playbook](editing-playbook.md#start-here) before starting each new case and before each documentary or Short revision. After verified feedback or review, update the playbook with reusable lessons as work proceeds. Keep case evidence and untested experiments in the private case notes. Track measured audience performance separately from case review results. Save changes locally and push to GitHub only when explicitly instructed.
+
+When several editors work in parallel, each records proposed lessons in the case notes. The coordinator reconciles them after review, updates the relevant [playbook section](editing-playbook.md#update-the-playbook-as-work-proceeds) once, and records what changed in the handoff. If the evidence supports no change, leave the guidance intact.
+
 Use [Take E](../.agents/skills/bodycam-narration/SKILL.md) for new documentary narration and spoken Shorts endings. Render each complete thought locally with Supertonic 3 M3, English, speed 1.02 and 18 steps. Listen for pronunciation and cadence, measure the actual WAV and retime captions and source mutes for that take. Preserve meaningful dialogue.
 
 Use [Bodycam adaptive routing](adaptive-routing.md) for long-form and Shorts production, including reviewer independence and revision checks.

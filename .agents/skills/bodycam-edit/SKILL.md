@@ -5,6 +5,8 @@ description: Edit Bodycam Studio footage, audio and captions while preserving so
 
 # Bodycam Edit
 
+Consult the [editing playbook](../../../docs/editing-playbook.md#start-here) before starting each new case and before each revision. After verified feedback or review, update the playbook with reusable lessons as work proceeds. Keep case-specific findings and untested experiments in the private case notes. Save changes locally and push to GitHub only when explicitly instructed.
+
 Use [Take E](../bodycam-narration/SKILL.md) for new narration and the [thumbnail skill](../bodycam-thumbnail/SKILL.md) for ten real-footage options per viable cut, including text-free variants.
 
 Follow [Bodycam adaptive routing](../../../docs/adaptive-routing.md) for stage assignments, reasoning effort and approval gates. Apply only the stages relevant to this task.
