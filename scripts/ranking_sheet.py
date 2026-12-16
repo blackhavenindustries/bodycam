@@ -5,11 +5,12 @@ import json
 import math
 import re
 import sys
-from datetime import date
 from pathlib import Path
 
 import rank_incidents as ranking
 import editorial_review
+import ranking_feedback
+import ranking_scores
 
 
 def view_count(value):
@@ -114,9 +115,6 @@ def make_tabs(cases, counts, unmatched, uploads, history, baseline):
     for snapshot in history:
         for case_id, position in sorted(snapshot["positions"].items(), key=lambda item: item[1]):
             history_tab.append([snapshot["at"], position, cases.get(case_id, {}).get("name", ""), case_id])
-    if not history and ranked:
-        for position, (case, _, _) in enumerate(ranked, start=1):
-            history_tab.append([date.today().isoformat(), position, case["name"], case["id"]])
 
     return {
         "Priority": priority, "Provisional and unmatched": provisional, "Uploads": upload_tab,
@@ -124,7 +122,7 @@ def make_tabs(cases, counts, unmatched, uploads, history, baseline):
         "Method": [
             ["Field", "Meaning"],
             ["Priority", "Active cases first, then held cases, each sorted by score."],
-            ["Score", "Geometric mean of the equal-channel mean and mean without the leading channel, multiplied by 1 plus 0.10 per supported editorial beat."],
+            ["Audience potential", "Eight evidence-based components, 100 points available."],
             ["Editorial beats", "Distinct premise, clear progression, and documented arrest or custody escalation."],
             ["Peak share", "Share of total matched upload views from the most-viewed upload."],
             ["Sample", "Lifetime views from dated observations. Formats may be mixed. Local file counts may include duplicate recordings."],
@@ -142,6 +140,7 @@ def main():
     ])
     parser.add_argument("--history", type=Path, default=ranking.RESEARCH / "ranking-history.jsonl")
     parser.add_argument("--editorial-plans", type=Path, default=editorial_review.PLAN_PATH)
+    parser.add_argument("--outcomes", type=Path, default=ranking_feedback.DEFAULT)
     parser.add_argument("--baseline", action="store_true", help="Show Baseline in the previous-priority column")
     args = parser.parse_args()
     try:
@@ -156,7 +155,9 @@ def main():
                        if line.strip()]
         from format_eligibility import attach
         tabs = attach(make_tabs(cases, counts, unmatched, uploads, history, args.baseline))
-        tabs = editorial_review.attach(tabs, plans_path=args.editorial_plans)
+        tabs = ranking_scores.apply(tabs, uploads, history, upload_paths=args.uploads)
+        tabs = editorial_review.attach(tabs, plans_path=args.editorial_plans, cases=cases)
+        tabs = ranking_feedback.attach(tabs, args.outcomes)
     except (OSError, ValueError, KeyError, TypeError) as exc:
         parser.exit(1, f"ranking sheet error: {exc}\n")
     sys.stdout.buffer.write((json.dumps(tabs, ensure_ascii=False, allow_nan=False) + "\n").encode("utf-8"))

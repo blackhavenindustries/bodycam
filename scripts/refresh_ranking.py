@@ -2,7 +2,7 @@
 import argparse, csv, json, sys
 from datetime import datetime, timezone
 from pathlib import Path
-from urllib.parse import parse_qs, urlparse
+from rank_incidents import youtube_id, timestamp
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path.home()/".codex/skills/scout/scripts"))
 
@@ -31,10 +31,14 @@ def main():
             reader = csv.DictReader(f)
             fields = reader.fieldnames
             for row in reader:
-                vid = parse_qs(urlparse(row["source_url"]).query)["v"][0]
+                if row["platform"].casefold() != "youtube":
+                    continue
+                vid = youtube_id(row["source_url"])
+                if not vid:
+                    raise ValueError("Invalid YouTube URL in " + path.name)
                 if vid in latest and row["comparison"] != latest[vid]["comparison"]:
                     raise ValueError("Conflicting match for " + vid)
-                if vid not in latest or row["date"] >= latest[vid]["date"]:
+                if vid not in latest or timestamp(row["date"]) >= timestamp(latest[vid]["date"]):
                     latest[vid] = row
     approved = [v for v,r in latest.items() if r["notes"].strip().lower() != "exclude"]
     if not approved:

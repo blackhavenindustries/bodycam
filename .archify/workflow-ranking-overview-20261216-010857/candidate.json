@@ -43,35 +43,35 @@
       "col": 2,
       "type": "backend",
       "label": "3. Compare coverage",
-      "sublabel": "Verify YouTube matches and reports",
-      "explanation": "Check incident reports and authorized footage or existing timecoded evidence. Verify same-incident competitor uploads, dedupe by video ID, and group by channel ID. Record public views, observation dates, formats and match evidence. Two independent channels are needed for Priority. Keep refresh and access gaps visible."
+      "sublabel": "Check demand by channel and format",
+      "explanation": "Verify same-incident videos against reports. Group by channel and separate formats. Check age-matched channel medians, view velocity, momentum and recent competing uploads. Record what other edits missed. A single breakout is weak evidence of repeatable demand."
     },
     {
       "id": "score",
       "lane": "decisions",
       "col": 2,
       "type": "backend",
-      "label": "4. Score cases",
-      "sublabel": "Weigh demand and story proof",
-      "explanation": "A veteran documentary editor-director applies award-jury standards to audience potential and story evidence. Take the geometric mean of the equal-channel average and the average without the strongest channel, plus 10% per documented story beat: premise, progression and observable escalation. Rank active cases first and keep holds and provisional cases visible."
+      "label": "4. Rank cases",
+      "sublabel": "Balance appeal and editing effort",
+      "explanation": "An editor-director evaluates eight audience factors worth 100 points. Weigh demand and excitement at 20 each, hook and retention at 15 each, competition and quality at 10 each, thumbnail and Shorts at 5 each. Production priority separately accounts for effort, format and holds. Missing evidence stays visible."
     },
     {
       "id": "plan",
       "lane": "decisions",
       "col": 1,
       "type": "backend",
-      "label": "5. Shape the top five",
-      "sublabel": "Plan opening, turn and payoff",
-      "explanation": "A cinematic documentary editor reviews the first five active Case IDs. Use authorized footage or verified timecoded evidence and the leading or materially distinct competitor videos. Name a truthful visual opening, turning point, payoff, distinctive camera angles, Shorts hooks with context and an evidence-aligned thumbnail. Reuse valid reviews by Case ID and source fingerprint."
+      "label": "5. Plan the top five",
+      "sublabel": "Review ten, challenge five",
+      "explanation": "Review the top ten with a timecoded interest timeline. Reuse verified scenes and audio. Recalculate after review. For each of the top five, develop three titles, hooks and covers, a timed sequence, camera choices, cuts and up to five supported Shorts. A fresh reviewer challenges the selection before the director resolves it."
     },
     {
       "id": "verify",
       "lane": "decisions",
       "col": 0,
       "type": "cloud",
-      "label": "6. Verify the Sheet",
-      "sublabel": "Read back results and log history",
-      "explanation": "When asked, update the existing verified workbook by Case ID. Check Footage, Format eligibility, ranks, counts, evidence and reasons. Verify wrapped Editorial review in column F for the same five active cases. Preserve analyst fields and archives, clear stale generated cells, then verify and record the dated snapshot in local history and the History tab. Keep code and private records local."
+      "label": "6. Check results",
+      "sublabel": "Verify the Sheet and track views",
+      "explanation": "Verify the Sheet by case ID. Preserve user notes and history. Keep the brief in column F and full plans in Top 5 Editorial. Compare frozen predictions with authorized 24-hour, 7-day and 30-day analytics by format. Check retention and forecast error before testing changes to the weights."
     }
   ],
   "edges": [
