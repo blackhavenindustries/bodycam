@@ -4,6 +4,20 @@ Open Codex in the Bodycam workspace and say **Run bodycam discovery**. The [body
 
 Search for escalation during arrests and transport. Rank verified incidents with the 100-point score below and report the underlying YouTube counts. Verify availability of agency originals separately. For a reference-only search, stop after saving ranking and matched uploads.
 
+## Execution audit
+
+For every discovery run, copy the [audit template](routing-audit-template.csv) to the private run folder as `routing-audit.csv`. Resume the same file after approval. Use the [stage assignments](../.agents/skills/bodycam-discovery/SKILL.md#model-routing-by-stage) and [exact model settings](../.agents/skills/bodycam-discovery/routing.csv) before launch.
+
+Record one row per stage and worker, batching Case IDs with a space or using `batch` for shared work. Use a stable worker or context ID in `assignment` across stages so the reviewer can be distinguished from the drafter. Record the actual profile, model and effort from the launch record. For local tools use `tool,none,none` and identify the command in the evidence. Cite a private run artifact or research-notes.md entry with the outcome. Never include secrets or access links.
+
+Use `completed`, `blocked` or `unverified`. Include a reason for holds and for every escalation. Preserve earlier findings in research-notes.md when correcting a row. Never fill unknown settings from the expected policy. Run the following check before presenting drafts, filing or reporting.
+
+```powershell
+python discovery/routing_audit.py "discovery/runs/<run>/routing-audit.csv"
+```
+
+Resolve findings or hold affected cases and report the gap. Check the stage list against work actually required for the current phase, including an independent review of every proposed draft. The validator checks recorded rows, so a partial audit can pass without covering later stages. It cannot launch models, independently observe the runtime or establish that an omitted check happened. Keep human approval separate.
+
 ## Subject screening
 
 Before collecting metrics, check the identity and public role of each central subject using the incident source and credible reporting. Exclude celebrities and public figures, including locally prominent figures, even when they are one of several central subjects. Ordinary responding officials and incidental mentions do not disqualify a case. A viral arrest alone does not make someone a public figure for this editorial screen.

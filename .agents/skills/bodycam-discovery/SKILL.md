@@ -25,23 +25,42 @@ Keep all filing tabs requiring human action together in one expanded Chrome grou
 
 ## Model routing by stage
 
-Use the project profiles below for discovery. Sol coordinates and owns the shared queue. Run independent audience, footage and agency checks concurrently within available slots. Reuse freed slots for drafting and review as cases clear. Use isolated contexts for delegated work and a fresh reviewer who had no role in drafting.
+Before each assignment, select the exact project profile, model ID and reasoning effort in [routing.csv](routing.csv). Verify the active settings against the project profile. If the coordinator differs, delegate coordination to Sol low. Launch delegated work in isolated contexts. Keep the independent reviewer separate from every drafter. The coordinator owns the shared queue and can batch related cases within a role. Run independent checks concurrently, then reuse available slots for drafting and review.
 
-| Stage | Profile and effort | Assignment |
+| Stage | Required profile | Assignment |
 | --- | --- | --- |
-| Planning and duplicate checks | bodycam_sol_low · GPT-6.2 Sol low | Query research memory and current records. Resolve identifiers and hold uncertain matches. |
-| Scouting and audience data | bodycam_terra_low · GPT-6.1 Terra low | Batch searches, alternate uploads, dates, counts, channel and format collection. Flag missing observations. |
-| Footage verification | bodycam_terra_high · GPT-6.1 Terra high | Inspect relevant sequences and context for focal overlap, exact action, dialogue, resistance and timestamps. Record evidence for each assessed factor. |
-| Agency research | bodycam_sol_low · GPT-6.2 Sol low | Verify incident, custodian, current destination, prior releases and missing scope. |
-| Story and opening potential | bodycam_astra_low · GPT-6.3 Astra low | Evaluate supported story turns and truthful hook and thumbnail opportunities for competitive cases. Leave unchecked factors blank. |
-| Ranking | Python discovery_pipeline.py and Sol low | Compute metrics, points, ties and reserves in code. Sol checks evidence coverage and outliers. Review any incomplete contender whose remaining points could change the shortlist before finalizing, or mark the ordering provisional. |
-| Request generation | Python templates and Sol low | Generate drafts concurrently for cleared cases. Check identifiers, scope, recipient and estimate language. |
-| Independent batch review | bodycam_astra_low · GPT-6.3 Astra low | Check exact drafts against source evidence, duplicate checks and fee restrictions. Return specific corrections for recheck before user approval. |
-| Approved filing and follow-up | bodycam_sol_low · GPT-6.2 Sol low | Apply user approval and fee gates, submit centrally, reconcile receipts and update the tracker. |
-| Release intake and reporting | Local tools and Sol low | Verify inventories, hashes, readability and tracker readback. Report exceptions and outstanding gaps. |
-| Exceptional conflicts | bodycam_astra_medium · GPT-6.3 Astra medium | Escalate only the unresolved evidence or sensitivity question. Preserve holds when evidence is insufficient and return to the normal route. |
+| `planning` | bodycam_sol_low | Coordinate the run, check tracker, history, receipts and local holdings, and resolve duplicates. |
+| `scouting` | bodycam_terra_low | Find leads by behavior. Collect agency, date and location clues for screening. |
+| `subject-screening` | bodycam_terra_low | Check central subjects for celebrity or public roles before deep research and again before filing. |
+| `identity-review` | bodycam_sol_low | Resolve namesakes and uncertain identities with corroborating sources. Hold unresolved cases. |
+| `audience` | bodycam_terra_low | Collect dated counts, channels, formats and alternate uploads in batches. |
+| `footage` | bodycam_terra_high | Verify focal overlap, behavior, dialogue, timestamps and coverage in context. Mark playback gaps. |
+| `agency` | bodycam_sol_low | Verify incident, custodian, current destination, releases, missing scope and eligibility. |
+| `story` | bodycam_astra_low | Assess story turns, opening and thumbnail evidence for competitive cases. |
+| `score-calculation` | Local tools only | Use discovery_pipeline.py for metrics, points, ties and reserve order. |
+| `ranking` | bodycam_sol_low | Check outliers and incomplete contenders. Complete material reviews or mark the order provisional. |
+| `draft-generation` | Local tools only | Generate standardized text from cleared inputs with the local pipeline. |
+| `drafting` | bodycam_sol_low | Verify and refine scope, identifiers, recipient and no-fee wording for each draft. |
+| `independent-review` | bodycam_astra_low | In a fresh context check exact drafts, evidence, destinations, duplicates and fee restrictions. Recheck changes. |
+| `approval` | bodycam_sol_low | Present exact requests together. Record the user's decision and return material changes for approval. |
+| `accounts` | bodycam_sol_low | Verify the designated identity, register or sign in and check prior portal history. |
+| `fee-review` | bodycam_astra_low | Interpret fee notices and terms before acceptance. Identify deposits, pre-estimate charges and payment obligations. Never authorize charges. |
+| `filing` | bodycam_sol_low | Recheck screening, approval and fee gates. Submit centrally and verify receipts before retrying. |
+| `tabs` | bodycam_sol_low | Close confirmed tabs and maintain the single attention group. |
+| `mail` | bodycam_terra_low | Classify incoming receipts, correspondence, costs and releases during authorized checks. Flag ambiguous matches. |
+| `follow-up` | bodycam_sol_low | Reconcile references and dates, identify pending actions and handle approved follow-ups. |
+| `download-queue` | bodycam_sol_low | Match releases to cases and supervise the local queue, retries and access holds. |
+| `transfer` | Local tools only | Use local transfer tools for authorized downloads and resumable transfers. |
+| `integrity` | Local tools only | Check inventories, bytes, SHA-256, archives, documents and media using local tools including FFprobe. |
+| `intake` | bodycam_sol_low | Reconcile verification results, missing files, coverage and reuse restrictions. |
+| `tracker` | bodycam_sol_low | Write and read back by Case ID, preserve controls and document pending handoffs. |
+| `memory` | Local tools only | Use the Python pipeline to maintain local SQLite research history. |
+| `report` | bodycam_sol_low | Reconcile the audit, summarize evidence and gaps, save run artifacts and update the checklist. |
+| `escalation` | bodycam_astra_medium | Review only the unresolved identity, sensitivity, evidence, fee or legal question. Document remaining uncertainty. |
 
-Pass Case IDs, relevant source links, timestamps, concise findings and open questions between stages. Reuse verified observations and recheck changed evidence. Keep full transcripts, page dumps and unrelated history out of routine handoffs. Record the actual profile, effort and outcome per assignment in research-notes.md. If a profile or independent review is unavailable, identify the gap, preserve the handoff and continue unaffected work. These assignments guide the coordinator. The Python helper runs locally without calling models.
+Use the [execution audit](../../../discovery/README.md#execution-audit) from the first assignment through each resumed run. Check routing before presenting drafts, filing and reporting. Keep user approval, CAPTCHA completion and fee decisions with the user. An audit result never grants permission to send or pay.
+
+Send concise handoffs with Case IDs, source links, timestamps, findings and open questions. Reuse verified observations and refresh changed evidence. For an unresolved decision, send only the disputed evidence and question to the escalation profile. Record the reason, finding and remaining holds, then return to the original stage. Never substitute escalation for missing evidence, independent review or user approval. If the required profile or effort cannot be selected or verified, report the gap, preserve the handoff and continue unaffected work.
 
 ## Download and verify releases
 
