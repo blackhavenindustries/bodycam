@@ -8,396 +8,498 @@
     "locale": "en",
     "legend": {
       "mode": "hidden"
+    },
+    "repository": {
+      "url": "https://github.com/blackhavenindustries/bodycam.git",
+      "revision": "264d053ac2592e4bfb7407cc8db40c0980bacd68",
+      "link_mode": "local-only"
     }
   },
   "lanes": [
     {
       "id": "intake",
-      "label": "Future case intake"
+      "label": "Planning"
     },
     {
-      "id": "hold",
-      "label": "Unresolved issues"
-    },
-    {
-      "id": "documentary",
+      "id": "doc",
       "label": "Documentary"
     },
     {
       "id": "shorts",
-      "label": "Standalone Shorts"
+      "label": "Shorts"
     },
     {
-      "id": "legal",
-      "label": "Legal-risk screening"
-    },
-    {
-      "id": "handoff",
-      "label": "Local reviewer handoff"
-    },
-    {
-      "id": "review",
-      "label": "Quality and independent review"
-    },
-    {
-      "id": "release",
-      "label": "Human decision and local delivery"
+      "id": "reviews",
+      "label": "Reviews"
     },
     {
       "id": "delivery",
-      "label": "Local delivery"
+      "label": "Decisions"
     }
   ],
   "nodes": [
     {
-      "id": "triage",
+      "id": "intake",
       "lane": "intake",
       "col": 0,
-      "type": "security",
-      "label": "Competitor reach review",
-      "sublabel": "Triage cases and agency sources",
-      "explanation": "Find public bodycam comparables. Run Scout, direct YouTube checks and optional free-tier vidIQ research in parallel. Compare similar uploads from each channel at the same age, check the agency source and rights, and decide whether to pursue the case.",
-      "tag": "Scout · YouTube · optional vidIQ"
+      "type": "backend",
+      "label": "Case intake",
+      "sublabel": "Rights and reach",
+      "explanation": "Consult the editing playbook. Verify the original, its provenance, rights, streams and audio. Review public competitor reach at triage and again at footage intake. Log Proceed, Hold or Pass, with the evidence, owner and next action. The Executive Producer (Sol low) coordinates assignments and the private cut register.",
+      "sources": [
+        {
+          "path": "docs/production-workflow.md",
+          "line": 26,
+          "end_line": 43
+        },
+        {
+          "end_line": 16,
+          "line": 7,
+          "path": "docs/production-team.md"
+        }
+      ]
     },
     {
-      "id": "hold",
-      "lane": "hold",
-      "col": 0,
-      "type": "security",
-      "label": "Hold unresolved",
-      "sublabel": "Say why and who can fix it",
-      "explanation": "Record what is unresolved, who can resolve it and the next action. Resume when the required evidence or permission is available.",
-      "tag": "Log the blocker and owner"
-    },
-    {
-      "id": "brief",
+      "id": "evidence",
       "lane": "intake",
       "col": 1,
-      "type": "backend",
-      "label": "Competitor reach recheck",
-      "sublabel": "Footage intake and case brief",
-      "explanation": "Verify the original footage and create a sourced case brief and claim ledger. Rerun the competitor review for this incident. Inspect competitor thumbnails, titles and opening beats, then compare them with what the agency footage can support.",
-      "tag": "Compare edits with raw footage"
+      "type": "security",
+      "label": "Evidence",
+      "sublabel": "Claims and early privacy",
+      "explanation": "The Footage Analyst maps chronology, camera overlap and unique moments. The Investigative Journalist builds the claim ledger from primary records. The Privacy Investigator logs visual and audible candidates before creative approval, including negative findings. Use one private incident record for both formats and preserve source, edit and overlap distinctions.",
+      "sources": [
+        {
+          "end_line": 37,
+          "line": 22,
+          "path": "docs/production-team.md"
+        },
+        {
+          "end_line": 22,
+          "line": 3,
+          "path": "docs/production-review.md"
+        },
+        {
+          "end_line": 28,
+          "line": 25,
+          "path": "docs/adaptive-routing.md"
+        }
+      ]
+    },
+    {
+      "id": "creative",
+      "lane": "intake",
+      "col": 2,
+      "type": "security",
+      "label": "Creative review",
+      "sublabel": "Plan both cuts",
+      "explanation": "The Story Director and Creative Director plan the documentary and viable Shorts. Record the storyboard decision and use Short preflight. The Retention Critic checks proposed storyboard times, confusion, repetition and pace, and records alternatives and any context at risk. Complete a private first pass before human playback.",
+      "sources": [
+        {
+          "end_line": 40,
+          "line": 24,
+          "path": "docs/production-team.md"
+        },
+        {
+          "end_line": 54,
+          "line": 48,
+          "path": "docs/production-team.md"
+        },
+        {
+          "end_line": 29,
+          "line": 25,
+          "path": "docs/adaptive-routing.md"
+        }
+      ]
     },
     {
       "id": "doc",
-      "lane": "documentary",
-      "col": 2,
-      "type": "backend",
-      "label": "20–25 min documentary",
-      "sublabel": "Bodycam hook + narration",
-      "explanation": "Open on an understandable bodycam exchange before narration. Compare camera angles for faces and hands. Return to chronology, carry narration over moving footage and keep context cards brief. Place the reusable Like & subscribe overlay with its embedded double beep at natural pauses.",
-      "tag": "Mix the reusable subscribe cue"
-    },
-    {
-      "id": "package",
-      "lane": "documentary",
+      "lane": "doc",
       "col": 3,
       "type": "backend",
-      "label": "Documentary packaging",
-      "sublabel": "Titles + thumbnails + hashtags",
-      "explanation": "Compare the strongest same-footage upload. Pair evidence-backed titles with genuine-frame thumbnails. Check the expression, gesture and editable headline at phone size. Prepare hashtags, chapters, pinned comment and a release-time recommendation.",
-      "tag": "Check the promise against the cut"
+      "label": "Documentary",
+      "sublabel": "Aim for 12+ min",
+      "explanation": "Open on an understandable moving incident exchange. Return to chronology after a preview and count overlapping views once. Explain shorter cuts or set aside source-poor cases. Lay Take E narration over moving footage with source sound muted during voiceover. The only standalone slide is the existing 12-second closing disclaimer. The Documentary Editor implements the approved timeline. The Narration Director, Sound Designer and Subtitle Editor support the cut.",
+      "sources": [
+        {
+          "path": "docs/editing-playbook.md",
+          "line": 21,
+          "end_line": 32
+        },
+        {
+          "path": "docs/editing-playbook.md",
+          "line": 46,
+          "end_line": 51
+        },
+        {
+          "path": "docs/production-workflow.md",
+          "line": 14,
+          "end_line": 24
+        }
+      ]
     },
     {
       "id": "shorts",
       "lane": "shorts",
-      "col": 2,
-      "type": "backend",
-      "label": "Standalone Shorts",
-      "sublabel": "Moving hook + context",
-      "explanation": "Create a flexible number of Shorts of 20–40 seconds each. Combine related beats when supported rather than padding. Select independent beats that together tell a complete chronological story. Open directly on suitable moving bodycam footage with synchronized original audio; no opening narration or repeated opening. Retain context and warn in advance when needed.",
-      "tag": "Approve standalone story beats"
-    },
-    {
-      "id": "vertical",
-      "lane": "shorts",
       "col": 3,
       "type": "backend",
-      "label": "Vertical edit",
-      "sublabel": "Captions + Short packaging",
-      "explanation": "Keep original camera audio clear and preserve complete exchanges. Use Voice A for a whole spoken ending after dialogue, never over it. Add one- or two-line captions at 26 px for 720 × 1280 and check on a phone. Fill the frame with moving footage; use a verified privacy mask, safe crop or cut as needed.",
-      "tag": "Reframe and caption each clip"
+      "label": "Shorts",
+      "sublabel": "20–40 seconds",
+      "explanation": "Open directly on moving footage with synchronized original audio and preserve context and payoff. Build a chronological series of independently selected beats. Use compact vertical captions and optional case-specific warning overlays. Use Take E for the brief ending after dialogue. Queue uncertain words with timestamps and keep usable exchanges in the private pass. The Shorts Specialist selects standalone beats and specifies the portrait framing and truthful close.",
+      "sources": [
+        {
+          "path": "docs/production-workflow.md",
+          "line": 75,
+          "end_line": 79
+        },
+        {
+          "path": "docs/editing-playbook.md",
+          "line": 28,
+          "end_line": 32
+        },
+        {
+          "path": "docs/editing-playbook.md",
+          "line": 46,
+          "end_line": 51
+        }
+      ]
     },
     {
       "id": "qa",
-      "lane": "review",
+      "lane": "doc",
       "col": 4,
       "type": "security",
       "label": "Render QA",
-      "sublabel": "Technical QA + privacy playback",
-      "explanation": "Track only the readable private detail. Mute only identifiable protected words, caption intentional silence as [Muted] and uncertain speech as [Unclear]. Move captions when they cover the action. Play through joins and compare unchanged ranges with the approved cut.",
-      "tag": "Play back renders and redactions"
+      "sublabel": "Picture and sound",
+      "explanation": "The Technical QA Engineer checks the exact export, including sync, joins, sound, caption visibility and crops in motion. The Privacy Investigator checks treatments in motion. The Retention Critic checks actual export times, revisits the longest uninterrupted camera run and documents proposed changes and context at risk. Audit the exact video and artwork before importing timed issues into Studio.",
+      "sources": [
+        {
+          "end_line": 40,
+          "line": 33,
+          "path": "docs/production-team.md"
+        },
+        {
+          "end_line": 54,
+          "line": 48,
+          "path": "docs/production-team.md"
+        },
+        {
+          "end_line": 34,
+          "line": 20,
+          "path": "docs/production-review.md"
+        }
+      ]
     },
     {
-      "id": "facts",
-      "lane": "review",
+      "id": "studio",
+      "lane": "doc",
+      "col": 5,
+      "type": "security",
+      "label": "Studio playback",
+      "sublabel": "Human review with sound",
+      "explanation": "Use local Studio as the main human review step. Play the exact cut with sound and decide on timestamped findings tied to its revision and hash. Studio shows the reviewing persona, evidence and proposed correction with source and edit times labeled separately. Review whole-cut holds without moving the playhead. Keep them in the private report. Preserve revisions and decisions when a finding needs changes.",
+      "sources": [
+        {
+          "end_line": 14,
+          "line": 1,
+          "path": "docs/studio-queue.md"
+        },
+        {
+          "end_line": 46,
+          "line": 27,
+          "path": "docs/production-review.md"
+        },
+        {
+          "path": "docs/studio.md",
+          "line": 5,
+          "end_line": 18
+        }
+      ]
+    },
+    {
+      "id": "privacy",
+      "lane": "shorts",
+      "col": 5,
+      "type": "database",
+      "label": "Privacy 4.5 and manifest",
+      "sublabel": "Exact files and artwork",
+      "explanation": "After Studio playback, complete Stage 4.5 frame-by-frame privacy review. Require two consecutive clean passes per exact video and artwork file, with an independent second inspector. An explicit eligible per-cut override may substitute for those passes for the bound files. Preserve findings and later gates. Freeze the exact review revision with a SHA-256 manifest.",
+      "sources": [
+        {
+          "end_line": 54,
+          "line": 48,
+          "path": "docs/production-team.md"
+        },
+        {
+          "end_line": 64,
+          "line": 59,
+          "path": "docs/editing-playbook.md"
+        },
+        {
+          "path": "docs/frame-privacy-review.md",
+          "line": 25,
+          "end_line": 34
+        }
+      ]
+    },
+    {
+      "id": "legal",
+      "lane": "reviews",
       "col": 5,
       "type": "messagebus",
-      "label": "Independent fact-check",
-      "sublabel": "Videos, titles, covers and copy",
-      "explanation": "Have an independent reviewer check the exact cuts, titles, covers and copy against the source footage and claim ledger. Recheck any corrected material.",
-      "tag": "Verify claims against evidence"
+      "label": "Legal risk",
+      "sublabel": "Rights and policy",
+      "explanation": "A fresh independent Astra reviewer checks the exact files and packaging. Resolve concerns or hold material issues for counsel.",
+      "sources": [
+        {
+          "path": "docs/adaptive-routing.md",
+          "line": 17,
+          "end_line": 21
+        },
+        {
+          "path": "docs/production-workflow.md",
+          "line": 101,
+          "end_line": 106
+        }
+      ]
+    },
+    {
+      "id": "fact",
+      "lane": "reviews",
+      "col": 4,
+      "type": "messagebus",
+      "label": "Fact check",
+      "sublabel": "Check sources",
+      "explanation": "A fresh independent Astra reviewer checks primary evidence first, then compares the exact edits with verified same-incident video and written coverage. Record matches, reviewed ranges, limits, discrepancies and holds. Resolve material differences against primary evidence before editorial review.",
+      "sources": [
+        {
+          "path": "docs/adaptive-routing.md",
+          "line": 21,
+          "end_line": 23
+        },
+        {
+          "path": "docs/production-workflow.md",
+          "line": 101,
+          "end_line": 106
+        }
+      ]
+    },
+    {
+      "id": "editorial",
+      "lane": "reviews",
+      "col": 3,
+      "type": "messagebus",
+      "label": "Editorial",
+      "sublabel": "Story and covers",
+      "explanation": "Use a fresh independent Astra review for the exact revision after fact review and comparison. Sol consolidates signed findings, technical checks, rights, policy and suitability checks, and separate audio and visual redaction tables in the private report.",
+      "sources": [
+        {
+          "path": "docs/adaptive-routing.md",
+          "line": 21,
+          "end_line": 31
+        },
+        {
+          "path": "docs/production-workflow.md",
+          "line": 101,
+          "end_line": 106
+        }
+      ]
     },
     {
       "id": "decision",
-      "lane": "release",
-      "col": 5,
+      "lane": "delivery",
+      "col": 3,
       "type": "security",
-      "label": "Human sign-off",
-      "sublabel": "One clear report + next steps",
-      "explanation": "Use the consolidated review report to decide whether the exact revision is ready or needs fixes. Record blockers and next actions.",
-      "tag": "Approve or return for fixes"
+      "label": "Final human sign-off",
+      "sublabel": "Approve or hold",
+      "explanation": "Review the exact revision and consolidated findings after legal-risk, fact and editorial review. Record required human decisions and close material holds before local delivery. A final decision binds to the exact files.",
+      "sources": [
+        {
+          "path": "docs/adaptive-routing.md",
+          "line": 25,
+          "end_line": 31
+        },
+        {
+          "path": "docs/editing-playbook.md",
+          "line": 59,
+          "end_line": 64
+        },
+        {
+          "path": "docs/production-workflow.md",
+          "line": 3,
+          "end_line": 10
+        }
+      ]
     },
     {
       "id": "local",
       "lane": "delivery",
-      "col": 5,
-      "type": "database",
-      "label": "Local package",
-      "sublabel": "Render only; never upload",
-      "explanation": "Bundle the approved master, matching captions, chaptered description, hashtags, pinned comment and labeled title/thumbnail pairs with phone previews. Include the proposed release time and audience time zone.",
-      "tag": "Deliver reviewed files locally"
-    },
-    {
-      "id": "legalreview",
-      "lane": "legal",
-      "col": 5,
-      "type": "messagebus",
-      "label": "Legal-risk review",
-      "sublabel": "Privacy, rights and local rules",
-      "tag": "Check rights, privacy and risk",
-      "explanation": "Check privacy, defamation, footage rights and applicable rules. Escalate material unresolved issues and recheck any affected revisions."
-    },
-    {
-      "id": "manifest",
-      "lane": "handoff",
       "col": 4,
       "type": "database",
-      "label": "Freeze review files",
-      "sublabel": "Manifest + SHA-256 hashes",
-      "tag": "Hash the exact review revision",
-      "explanation": "Freeze the exact review revision and record SHA-256 hashes for source, evidence, private logs, packaging and exports."
+      "label": "Local delivery",
+      "sublabel": "Files and report",
+      "explanation": "Save the approved videos, captions and packaging under the case's Long-form and Shorts folders. Keep private logs out of viewer-facing files. Update MASTER_CHECKLIST.md after verification. Render only. Never upload.",
+      "sources": [
+        {
+          "path": "docs/adaptive-routing.md",
+          "line": 27,
+          "end_line": 31
+        },
+        {
+          "path": "docs/production-workflow.md",
+          "line": 81,
+          "end_line": 83
+        }
+      ]
+    },
+    {
+      "id": "feedback",
+      "lane": "delivery",
+      "col": 1,
+      "type": "backend",
+      "label": "Revise and learn",
+      "sublabel": "Update playbook",
+      "explanation": "Map original Studio comments to their exact cut, edit timestamp and source range. Preserve old decisions and evidence. Rerun affected checks and bind changed files to a new audit and manifest. The Executive Producer and Playbook Curator consolidate supported lessons for human review and update shared guidance once approved. With authorized exports, compare results at 24 hours, 72 hours, 7 days and 28 days after publication.",
+      "sources": [
+        {
+          "end_line": 46,
+          "line": 36,
+          "path": "docs/production-review.md"
+        },
+        {
+          "end_line": 54,
+          "line": 42,
+          "path": "docs/production-team.md"
+        },
+        {
+          "path": "docs/performance-review.md",
+          "line": 20,
+          "end_line": 43
+        }
+      ]
     }
   ],
   "edges": [
     {
-      "from": "triage",
-      "to": "hold",
-      "label": "unresolved",
-      "role": "branch"
+      "from": "intake",
+      "to": "evidence",
+      "label": "Proceed"
     },
     {
-      "from": "triage",
-      "to": "brief",
-      "label": "cleared"
+      "from": "evidence",
+      "to": "creative"
     },
     {
-      "from": "brief",
+      "from": "creative",
       "to": "doc"
     },
     {
-      "from": "brief",
+      "from": "creative",
       "to": "shorts",
       "role": "branch"
     },
     {
       "from": "doc",
-      "to": "package"
+      "to": "qa"
     },
     {
       "from": "shorts",
-      "to": "vertical"
-    },
-    {
-      "from": "package",
-      "to": "qa"
-    },
-    {
-      "from": "vertical",
-      "to": "qa"
+      "to": "qa",
+      "role": "branch"
     },
     {
       "from": "qa",
-      "to": "manifest"
+      "to": "studio"
     },
     {
-      "from": "manifest",
-      "to": "legalreview"
+      "from": "studio",
+      "to": "privacy"
     },
     {
-      "from": "legalreview",
-      "to": "facts",
-      "label": "After fixes or escalation"
+      "from": "privacy",
+      "to": "legal"
     },
     {
-      "from": "facts",
-      "to": "decision",
-      "label": "passed"
+      "from": "legal",
+      "to": "fact"
+    },
+    {
+      "from": "fact",
+      "to": "editorial"
+    },
+    {
+      "from": "editorial",
+      "to": "decision"
     },
     {
       "from": "decision",
       "to": "local",
-      "label": "local only"
+      "label": "Approved"
+    },
+    {
+      "from": "decision",
+      "to": "feedback",
+      "label": "Needs changes",
+      "role": "return"
+    },
+    {
+      "from": "feedback",
+      "to": "creative",
+      "role": "return",
+      "label": "Affected gates"
     }
   ],
   "mainPath": [
-    "triage",
-    "brief",
+    "intake",
+    "evidence",
+    "creative",
     "doc",
-    "package",
     "qa",
-    "manifest",
-    "legalreview",
-    "facts",
-    "decision",
-    "local"
+    "studio",
+    "privacy",
+    "legal"
   ],
   "cards": [
     {
-      "title": "Competitor reach review at triage and intake",
       "dot": "cyan",
+      "title": "Intake and decisions",
       "items": [
-        "Run Scout, direct YouTube checks and optional vidIQ concurrently where available. Stay within the included free allowances. Record public metrics, vendor estimates and missing data with their sources. Count repeated public numbers once.",
-        "At triage, compare similar uploads at a similar age on the same channel. Look for promising cases with an angle existing coverage leaves unexplored.",
-        "At intake, compare actual titles, thumbnails and story beats with the raw agency footage. Choose an editorial angle the source can support. Competitor impressions, CTR and retention require the channel owner."
+        "Use verified same-incident comparables and similar-age uploads on their respective channels. Record public metrics and evidentiary limits. Keep records requests and received-footage ranking separate from production.",
+        "At each affected gate, record any hold, its owner and next action. Use local case records for sensitive evidence and the timestamped first-pass decision queue."
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Build the cuts in parallel",
+      "items": [
+        "Work separately on the documentary and every viable standalone Short using the shared evidence. Documentary runtime follows the verified dev playbook’s target of at least 12 substantive minutes where supported, superseding the previous diagram’s 20–25 minute label.",
+        "Take E uses Supertonic 3 M3, English, speed 1.02 and 18 steps. Use the complete speech take and verify timing, captions and underlying audio. Mark unresolved fragments [unclear].",
+        "Use real moments for truthful packaging. Prepare ten distinct cover options per viable cut, including three text-free options when safe. Check phone readability, claim support and privacy.",
+        "The Executive Producer coordinates persona assignments. Use fresh reviewers independent of the edit and hand each reviewer the exact files, its evidence and the specific output required."
       ]
     },
     {
       "dot": "amber",
-      "title": "Evidence before scripting",
+      "title": "Exact-file privacy and review",
       "items": [
-        "Check source rights, audio and privacy; hold unresolved issues. Use only source/original.webm for incident footage; preserve source provenance for each case.",
-        "Maintain a shared claim-to-source ledger before scripting. Distinguish allegations, charges and actual disposition; explicitly mark unknown outcomes."
-      ]
-    },
-    {
-      "dot": "cyan",
-      "title": "Two editorial paths",
-      "items": [
-        "Documentary: produce a 20–25 minute footage-led long video with original narration and the saved viewer notice. Prepare its own YouTube package.",
-        "Create Standalone Shorts opening directly on suitable moving bodycam footage with synchronized original audio, essential context and readable vertical captions.",
-        "No opening narration or replay of the opening. Preserve heated exchanges and responses; use Voice A at 0.91 for a complete spoken ending after dialogue.",
-        "Only the final Short uses a silent keyed Follow and Subscribe stock overlay with ending voice. Remap documentary edit times to source and review privacy at native portrait crop. Attribute reported claims and roles.",
-        "Use docs/shorts-cover-style.md for source-led cover color and composition directions."
-      ]
-    },
-    {
-      "dot": "rose",
-      "title": "Quality and fresh independent review",
-      "items": [
-        "Check redactions, audio, captions and renders; retain private mute and redaction logs.",
-        "A fresh reviewer independent of research and production checks every export, title and thumbnail against the brief, transcripts and original evidence. Check misleading implications from cuts, music and reaction shots.",
-        "Record each finding as final time / claim / what is off / why and source. Correct failed checks, re-render and repeat review."
+        "After technical QA, audit the exact cut and artwork, then import timed findings into local Studio for human playback with sound. Record untimed holds in the private report. Stage 4.5 follows Studio playback and requires two consecutive clean passes per exact file, with an independent second inspector.",
+        "Only an explicit per-cut override for the eligible cut and its bound artwork substitutes for those two privacy passes. Studio cut approval confirms full playback with sound. Preserve the inspection record and all subsequent gates.",
+        "Use separate fresh reviewer contexts in order for legal-risk, fact and editorial. Change a cut or its packaging and reopen affected approvals, verify file identity and repeat the required reviews."
       ]
     },
     {
       "dot": "violet",
-      "title": "Decision and possible learning",
+      "title": "Decisions and reusable feedback",
       "items": [
-        "A human decides release readiness; escalate sensitive or unresolved matters to media counsel before any future release. The present deliverable is a local package only.",
-        "Only if later authorized: learn from long-form retention, watch time and title/thumbnail tests; for Shorts use stayed-to-watch and average percentage viewed."
+        "Keep source, edit and external playback times distinct. Preserve original Studio feedback and map its disposition to the current cut. Rerun checks on changed files and propose reusable lessons with evidence and limits."
       ]
     },
     {
-      "title": "Legal-risk review before fact-check",
-      "dot": "cyan",
+      "title": "Separate offline performance review",
+      "dot": "slate",
       "items": [
-        "A separate AI reviewer checks every cut and its packaging for privacy, defamation, usage rights and applicable rules.",
-        "Fix flagged issues and repeat checks. Escalate unresolved material questions to licensed media counsel before any release.",
-        "When the fact-checker finds a problem, correct the affected cut or packaging, re-export as needed and review again before sign-off."
+        "For existing publications with authorized evidence, review local analytics exports or recorded dashboard observations at 24 hours, 72 hours, 7 days and 28 days after actual publication. Compare like metrics, coverage windows, formats and cohorts.",
+        "Growth, audience, packaging and performance reviewers interpret the measured evidence. The Playbook Curator records the proposed lesson, evidence limits and human decision. Storyboard and export retention checks are editorial judgments."
       ]
-    },
-    {
-      "title": "Local review handoff",
-      "dot": "cyan",
-      "items": [
-        "After technical QA and continuous privacy playback, scripts/prepare-review.py fingerprints the source, evidence, private logs, exports, transcripts and packaging for a specific revision.",
-        "Document the review status for each revision; do not treat preliminary checks as full audiovisual sign-off."
-      ]
-    },
-    {
-      "title": "Opening hook and viewer notices",
-      "dot": "cyan",
-      "items": [
-        "Lead with an understandable original exchange before narration. Review the surrounding dialogue and place any required notice according to the release brief. Shorts open with a suitable moving bodycam moment and retain advance warnings when needed."
-      ]
-    },
-    {
-      "title": "Proposed test: assisted redaction",
-      "dot": "amber",
-      "items": [
-        "Hand-mark a difficult local excerpt, then compare OpenScrub candidates against it. Count misses, false alarms, manual correction time and tracking failures. Adopt only if the total review work improves and coverage holds.",
-        "The tool finds faces, plates and readable text. A reviewer decides what to hide and checks the first and last affected frames, reappearances, both crops and the exports. Protect minors and possible minors, and check related voices, names, IDs and captions.",
-        "Keep the private what, when and why tables, with source and edited times. Treat the benchmark as pending."
-      ]
-    },
-    {
-      "title": "Proposed improvement: approve Shorts before rendering",
-      "dot": "rose",
-      "items": [
-        "Select each candidate using its source range, surrounding context and a case-brief reference. Check that it stands alone before rendering or reframing.",
-        "Keep the existing editable JSON, FFmpeg renderer and versioned export manifest. Existing independent fact-check already compares each export and its packaging against the evidence."
-      ]
-    },
-    {
-      "title": "YouTube packaging for both formats",
-      "dot": "cyan",
-      "items": [
-        "Start with public YouTube search suggestions and Google Trends Explore set to YouTube Search. Compare case-supported phrases and note region and time range. When authorized channel access and data are available, check YouTube Studio Analytics Trends. Continue with public signals if Studio is unavailable. Draft the promise before editing and verify the final opening delivers it.",
-        "Documentary: draft titles across search and curiosity angles, shortlist distinct title and real-frame film-poster thumbnail pairs (1280 × 720, editable headline, phone preview), and prepare a sourced description and chapters.",
-        "Shorts: draft a short standalone title and description for each clip. Align the title with the first incident beat and the clip payoff. Put about three directly relevant hashtags in each description as a starting convention.",
-        "Review every title, thumbnail, description and hashtag with the case brief and final cut. Hold claims that overstate what is shown or imply an unverified outcome.",
-        "If publishing is later authorized, use YouTube title and thumbnail A/B tests for eligible long videos and Shorts retention metrics for different hooks."
-      ]
-    },
-    {
-      "title": "One plain-language review report",
-      "dot": "cyan",
-      "items": [
-        "Start with whether the exact cut can be posted, what is holding it and who owns the next step. Record source holds at intake even if the project stops there.",
-        "Include the separate legal and fact-check findings, caption and playback checks, and every applied visual mask, audio mute or privacy cut. Label the original-footage and edited-video times clearly. Readers can see the findings and times in this report.",
-        "State who owns the material or why it can be used commercially. Give separate answers for posting rules, channel monetization and ad suitability. Support the decision with sources and the exact file list.",
-        "Sort both redaction tables by edited-video start time. Name the video and give a separate Why and What we did for each row. List stills after timestamped entries.",
-        "Keep each redaction ID in its own column. Order entries by edited time. Explain each audio or visual redaction and flag undocumented reasons."
-      ]
-    },
-    {
-      "title": "Find the next bodycam case",
-      "dot": "cyan",
-      "items": [
-        "Search YouTube for independent bodycam documentaries across jurisdictions with footage at the center. Default to uploads 7–90 days old. Use news coverage to verify case details.",
-        "Log the upload and incident dates, views and measured view pace. Compare similar uploads and group repeat coverage under one Case ID.",
-        "Assess whether our edit could earn ads. Record the reference upload status separately and use Unknown without credible evidence.",
-        "Verify the incident, county and agency. Seek an existing agency release first and confirm commercial-use terms and the quoted fee.",
-        "Draft a narrow records request and ask for an itemized estimate. Send only after explicit authorization.",
-        "Track candidates and requests by Case ID in the Google Sheet. Log draft, sent date, response, cost, decision and next follow-up. Keep private records local."
-      ]
-    },
-    {
-      "items": [
-        "Use the transparent Like & subscribe animation with its synchronized electronic double beep. Mix it over the existing soundtrack at unity gain. Choose the placement for each scene and check the approved watermark and captions together.",
-        "Use a 2–4 second card when the text needs it. Continue the narration over relevant moving footage. Default captions to the bottom and move them to the top when the action is low."
-      ],
-      "dot": "cyan",
-      "title": "Long-form overlays and picture"
-    },
-    {
-      "items": [
-        "Track a readable phone screen, plate or document only while visible. Compare other angles when a mask hides the reaction. Preserve agency redactions.",
-        "Listen to the source before narrowing a mute. Verify the audio, burned captions, sidecar and every replay. Compare picture, waveform and captions outside the approved changes and play across both ends of each join."
-      ],
-      "dot": "amber",
-      "title": "Long-form revision and privacy checks"
-    },
-    {
-      "items": [
-        "Record the strongest verified same-footage competitor title, thumbnail, description, hashtags and any visibly pinned comment. Treat public views as a research lead.",
-        "Select genuine expressions and gestures. Match light and color, use one accent, and keep editable headline text clear of the action and timestamp. Check each pair at 320 × 180.",
-        "List the preferred pair first for eligible Studio paired testing. Use the audience activity chart and time zone for release timing. With sparse data, Sunday 10 a.m. audience-local is a test slot. Package the local files and record the recommendation."
-      ],
-      "dot": "cyan",
-      "title": "Long-form release decisions"
     }
   ]
 }
