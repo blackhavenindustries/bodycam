@@ -31,7 +31,7 @@ python scripts/production_review.py audit "$review/short-01/r1" --video "$review
 python scripts/studio_queue.py import "$review/short-01/r1/audit.json"
 ~~~
 
-Repeat `--artwork` for the actual cover and every gallery file. Use the catalog playback duration in seconds. `issues` contains the timed Studio cues. Check `untimed_issues` in the private audit for findings that lack an importable range. This includes case-level holds and cues that exceed the supplied duration. The audit records the evidence snapshot, video and artwork identities. The importer verifies the cut and marks the queue for human attention. An empty cue queue only means the audit produced no timed findings.
+Repeat `--artwork` for the actual cover and every gallery file. Use the catalog playback duration in seconds. `issues` contains the timed Studio cues. Check `untimed_issues` in the private audit for findings that lack an importable range. This includes case-level holds and cues that exceed the supplied duration. The audit records the evidence snapshot, video and artwork identities. The importer verifies the cut and marks the queue for human attention. Studio also lists untimed findings as whole-cut cards. Consult the private audit for their original ranges. An empty queue alone never clears the cut.
 
 ## Recheck a change
 

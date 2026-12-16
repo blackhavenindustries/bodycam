@@ -303,7 +303,7 @@ function renderIssues() {
         toggleContext();
         compare.pause();
         compare.currentTime = leadIn(entry.contextTime);
-      } else reviewJump(entry.time ?? 0);
+      } else reviewJump(entry.time);
       $('feedback').value = drafts.get(draftKey()) || '';
       $('save-status').textContent = '';
       renderIssues();

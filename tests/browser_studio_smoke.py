@@ -77,6 +77,21 @@ def smoke(root):
                 expect(page.locator("#agent-history")).to_contain_text("Superseded")
                 expect(page.locator("#agent-history").get_by_text("Dialogue finding", exact=True)).to_be_visible()
                 expect(page.locator("#agent-history button, #agent-history a")).to_have_count(0)
+                payload = json.loads((root / "queue.json").read_text(encoding="utf-8"))
+                payload["issues"] = []
+                payload["untimed_issues"] = [dict(finding, id="hold", topic="Case hold",
+                                                  time=None, end=None, status="Blocked")]
+                (root / "queue.json").write_text(json.dumps(payload), encoding="utf-8")
+                cli("studio_queue.py", "import", "queue.json")
+                page.reload(wait_until="networkidle")
+                card = page.locator("#issues button.issue")
+                expect(card).to_have_count(1)
+                expect(card).to_contain_text("Whole cut")
+                page.locator("#edit").evaluate("(v) => v.currentTime = 3")
+                page.wait_for_function("Math.abs(document.querySelector('#edit').currentTime - 3) < .1")
+                card.click()
+                assert abs(page.locator("#edit").evaluate("(v) => v.currentTime") - 3) < .1
+                expect(page.locator("#manual-focus")).to_contain_text("Synthetic evidence")
                 assert not errors, errors
                 browser.close()
         finally:

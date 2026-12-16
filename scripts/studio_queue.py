@@ -37,11 +37,14 @@ def normalize(payload, cut):
     if not re.fullmatch("[0-9a-f]{64}", cut["sha256"].lower()):
         raise ValueError("Invalid cut SHA-256")
     duration = seconds(cut["duration"])
-    if not isinstance(payload["issues"], list):
-        raise ValueError("Issues must be an array")
+    timed = payload["issues"]
+    untimed = payload.get("untimed_issues", [])
+    if not isinstance(timed, list) or not isinstance(untimed, list):
+        raise ValueError("Issues and untimed issues must be arrays")
     issues = []
     seen = set()
-    for raw in payload["issues"]:
+    rows = [(raw, True) for raw in timed] + [(raw, False) for raw in untimed]
+    for raw, has_timing in rows:
         issue = {key: raw[key] for key in ("id", "topic", "text", "persona", "evidence", "correction")}
         evidence = issue["evidence"]
         if isinstance(evidence, list) and all(isinstance(value, str) for value in evidence):
@@ -56,8 +59,11 @@ def normalize(payload, cut):
         start, end = raw["time"], raw["end"]
         if start is not None or end is not None:
             start, end = seconds(start), seconds(end)
-            if start >= duration or not start <= end <= duration:
+            if has_timing and (start >= duration or not start <= end <= duration):
                 raise ValueError(f"Invalid edit range for {issue['id']}")
+            if not has_timing:
+                issue["text"] += f" (Reported edit range {start}–{end} s.)"
+                start = end = None
         status = STATUSES.get(raw["status"].strip().lower())
         if status is None:
             raise ValueError(f"Unknown queue status for {issue['id']}")

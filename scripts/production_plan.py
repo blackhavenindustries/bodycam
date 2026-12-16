@@ -93,7 +93,7 @@ def plan(case, cuts, performance=False):
             step("retention-after", "retention", "render", fresh=True,
                  instruction="Watch the export first, then compare to the planned beats and record revised times.")
             step("studio-preview", "producer", "qa", "retention-after",
-                 instruction="Register the exact private draft in Studio, import timed findings and keep untimed holds in the audit. Collect playback decisions independently of release.")
+                 instruction="Register the exact private draft in Studio, import timed and whole-cut findings and keep untimed holds in the audit. Collect playback decisions independently of release.")
             step("privacy-1", "privacy", "studio-preview", fresh=True,
                  instruction="Default Stage 4.5 route only. Inspect every frame, audio and bound artwork.")
             step("privacy-2", "privacy", "privacy-1", fresh=True,
@@ -108,7 +108,7 @@ def plan(case, cuts, performance=False):
             step("7-editorial", "editorial", "6-facts", fresh=True,
                  instruction="Require documented comparisons and resolved material holds. Check retention tradeoffs.")
             step("studio", "producer", "7-editorial",
-                 instruction="Audit the pack, import timed findings, retain untimed holds and reread new human feedback.")
+                 instruction="Audit the pack, import all findings, retain untimed holds and reread new human feedback.")
             step("signoff", None, "studio", instruction="Review the exact revision in Studio. Return changes to the affected steps.")
             step("deliver", "producer", "signoff", instruction="Verify required gates. Local delivery only.")
             done.append(step("lessons", "curator", "deliver",

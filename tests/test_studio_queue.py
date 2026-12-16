@@ -5,6 +5,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import studio_queue as queue
+from production_review import SECTIONS, report
 
 
 class StudioQueueTest(unittest.TestCase):
@@ -53,3 +54,25 @@ class StudioQueueTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             queue.import_cues(self.db, self.cut, self.payload)
         self.assertFalse(self.db.exists())
+
+    def test_audit_import_keeps_findings_without_seek_targets(self):
+        finding = dict(id="late", topic="Dialogue", text="Audit range needs repair",
+                       correction="Reconcile the edit map", persona="Evidence reviewer")
+        data = {key: [] for key in (*SECTIONS, "incident_timeline", "early_privacy")}
+        data.update(cut_id="cut", revision="A", incident_id="test", incident_sha256="b" * 64,
+                    kind="short", issues=[dict(finding, edit=[31, 35]),
+                                         dict(finding, id="in-cut", edit=[5, 8])])
+        payload = report(data, self.cut["sha256"], {}, duration=30)
+        self.assertIn("finding/late", {row["id"] for row in payload["untimed_issues"]})
+        self.assertTrue(queue.import_cues(self.db, self.cut, payload))
+        result = queue.studio_queue(self.db, self.cut)
+        current = {row["findingId"]: row for row in result["current"]}
+        self.assertEqual(len(current), len(payload["untimed_issues"]) + len(payload["issues"]))
+        self.assertEqual(current["finding/in-cut"]["time"], 5)
+        for issue_id in ("finding/late", "missing/artwork"):
+            self.assertEqual((current[issue_id]["time"], current[issue_id]["end"]), (None, None))
+            self.assertTrue(current[issue_id]["actionable"])
+        self.assertIn("31–35 s", current["finding/late"]["text"])
+        output = self.root / "report.html"
+        queue.render_report(self.cut, result, output)
+        self.assertEqual(output.read_text(encoding="utf-8").count("data-seek="), 1)
