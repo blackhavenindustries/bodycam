@@ -77,11 +77,10 @@ class GeminiWebTests(unittest.TestCase):
 
     def test_download_selects_new_exact_url_among_requests(self):
         src = "https://lh3.googleusercontent.com/new"
-        listing = (
-            f"reqid=2 GET {src} [200]\n"
-            "reqid=3 GET https://lh3.googleusercontent.com/other [200]\n"
-            f"reqid=4 GET {src} [200]\n"
-        )
+        listing = [
+            {"requestId": request_id, "method": "GET", "url": url, "status": 200}
+            for request_id, url in [(2, src), (3, "https://lh3.googleusercontent.com/other"), (4, src)]
+        ]
 
         def download(*args):
             self.assertEqual(args[:5], ("get_network_request", 4, "--reqid", "4", "--responseFilePath"))
@@ -90,8 +89,12 @@ class GeminiWebTests(unittest.TestCase):
 
         with patch.object(web, "_network_requests", return_value=listing), patch.object(web, "_run", side_effect=download):
             self.assertEqual(web._download_image(4, {**NEW, "src": src}, {"2"}).size, (1024, 768))
+            self.assertEqual(web._download_image(4, {**NEW, "src": "https://lh3.google.com/new"}, {"2"}).size,
+                             (1024, 768))
             with self.assertRaisesRegex(RuntimeError, "uniquely"):
                 web._download_image(4, NEW, {"2"})
+            with self.assertRaisesRegex(RuntimeError, "uniquely"):
+                web._download_image(4, {**NEW, "src": src}, {"2", "4"})
 
     def test_quota_ignores_stale_alert_and_accepts_new_turn_with_ui_reset(self):
         old = {"alerts": ["Generation limit reached"]}
@@ -167,7 +170,7 @@ class GeminiWebTests(unittest.TestCase):
                 patch.object(web, "_ready", return_value={"images": []}),
                 patch.object(web, "_upload"),
                 patch.object(web, "_prefill") as prefill,
-                patch.object(web, "_network_requests", return_value=""),
+                patch.object(web, "_network_requests", return_value=[]),
                 patch.object(web, "_submit") as submit,
                 patch.object(web, "_wait_for_image", return_value=(CHAT, NEW)),
                 patch.object(web, "_download_image", return_value=Image.new("RGB", (1024, 768), "red")),

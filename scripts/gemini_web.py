@@ -9,6 +9,7 @@ import time
 from contextlib import contextmanager
 from datetime import datetime, timedelta
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from PIL import Image
 
@@ -342,25 +343,26 @@ def _prefill(page, prompt, expected):
 
 
 def _network_requests(page):
-    result = subprocess.run(
-        [*_cli(), "list_network_requests", str(page), "--resourceTypes", "image", "--pageSize", "500"],
-        capture_output=True, encoding="utf-8", timeout=95, check=False,
-    )
-    if result.returncode:
-        raise RuntimeError("Chrome DevTools could not list Gemini image requests.")
-    return result.stdout
+    result = _run("list_network_requests", page, "--resourceTypes", "image", "--pageSize", "500")
+    return result["networkRequests"]
+
+
+def _image_url_key(url):
+    parts = urlsplit(url)
+    return parts.path, parts.query
 
 
 def _download_image(page, latest, prior):
-    listing = _network_requests(page)
     matches = [
-        (request, src) for request, src in re.findall(
-            r"reqid=(\d+) GET (https://lh3\.googleusercontent\.com/\S+) .*?\[200\]",
-            listing,
-        ) if request not in prior
+        request for request in _network_requests(page)
+        if str(request["requestId"]) not in prior and request["method"] == "GET"
+        and str(request.get("status")) == "200"
+        and urlsplit(request["url"]).hostname in {"lh3.google.com", "lh3.googleusercontent.com"}
     ]
-    exact = [request for request, src in matches if src == latest["src"]]
-    candidates = exact or [request for request, _ in matches]
+    exact = [str(r["requestId"]) for r in matches if r["url"] == latest["src"]]
+    redirected = [str(r["requestId"]) for r in matches
+                  if _image_url_key(r["url"]) == _image_url_key(latest["src"])]
+    candidates = exact or redirected
     if len(candidates) != 1:
         raise RuntimeError("Could not uniquely match the generated Gemini image request.")
     with tempfile.TemporaryDirectory() as directory:
@@ -383,7 +385,7 @@ def _stage_and_submit(page, prompt, references, expected, *, capture_network=Fal
             attachments.append(unique)
         _upload(page, attachments, expected)
         _prefill(page, prompt, expected)
-        prior = set(re.findall(r"reqid=(\d+)", _network_requests(page))) if capture_network else set()
+        prior = {str(request["requestId"]) for request in _network_requests(page)} if capture_network else set()
         _submit(page, prompt, attachments, expected)
         return prior
 
