@@ -5,6 +5,7 @@ from contextlib import closing
 import hashlib
 import json
 from pathlib import Path
+import shutil
 import sqlite3
 import subprocess
 import math
@@ -32,10 +33,13 @@ def prepare(video):
 
 def extract(video, times):
     """Export edit-time candidates locally for inspection. Never approves a frame."""
-    from render import FFMPEG
-    if not 2 <= len(times) <= 5 or len(set(times)) != len(times) or any(
+    bundled = sorted(Path("tools/ffmpeg").rglob("ffmpeg.exe"))
+    ffmpeg = str(bundled[0].resolve()) if bundled else shutil.which("ffmpeg")
+    if not ffmpeg:
+        raise RuntimeError("Install FFmpeg on PATH or under tools/ffmpeg before extracting stills")
+    if not 2 <= len(times) <= 45 or len(set(times)) != len(times) or any(
             not math.isfinite(x) or x < 0 for x in times):
-        raise ValueError("Supply two to five distinct elapsed edit times in seconds")
+        raise ValueError("Supply two to 45 distinct elapsed edit times in seconds")
     prepare(video)
     plan = video.with_suffix(".thumbnails.json")
     spec = read(plan)
@@ -49,7 +53,7 @@ def extract(video, times):
     for t in times:
         file = folder / f"edit-{t}.png"
         if not file.exists():
-            subprocess.run([FFMPEG, "-nostdin", "-v", "error", "-n", "-ss", str(t), "-i",
+            subprocess.run([ffmpeg, "-nostdin", "-v", "error", "-n", "-ss", str(t), "-i",
                             str(video), "-frames:v", "1", "-map_metadata", "-1", str(file)], check=True)
         if not file.is_file() or file.resolve().parent != folder.resolve():
             raise ValueError("No local frame at that time")
@@ -60,7 +64,7 @@ def extract(video, times):
     return f"Review exported stills and fill in {plan}"
 
 
-def create(video, *, generate=None, draft_only=False, expected=None):
+def create(video, *, generate=None, review=None, draft_only=False, expected=None):
     """Both production and Studio call this hook. Never send an unreviewed draft."""
     video = Path(video).resolve(strict=True)
     plan = video.with_suffix(".thumbnails.json")
@@ -72,10 +76,12 @@ def create(video, *, generate=None, draft_only=False, expected=None):
         return "outside case packaging"
     vertical = video.parent.name == "Shorts"
     count = 2 if vertical else 3
+    minimum, maximum = (3, 4) if vertical else (6, 9)
     if not plan.exists():
         draft = dict(video_sha256=sha(video), approved_for_gemini=False, brief="",
                      references=[dict(file="", sha256="", edit_seconds=None, source="", shows="") for _ in range(3)],
-                     concepts=[""] * count)
+                     concepts=[dict(headline="", scene="", refs=[1, 2, 3], tags=[])
+                               for _ in range(minimum)])
         try:
             with plan.open("x", encoding="utf-8") as f:
                 json.dump(draft, f, indent=2)
@@ -103,15 +109,16 @@ def create(video, *, generate=None, draft_only=False, expected=None):
     if spec["video_sha256"] != digest:
         raise ValueError("Export changed. Review the new cut and its frames.")
     refs, concepts = spec["references"], spec["concepts"]
-    if (not spec["brief"].strip() or not 2 <= len(refs) <= 5 or len(concepts) != count
-            or len(set(x.strip().casefold() for x in concepts if x.strip())) != count):
-        raise ValueError(f"Expected a verified brief, 2–5 reviewed frames and {count} distinct concepts")
+    if isinstance(concepts, list) and any(isinstance(item, str) for item in concepts):
+        return f"Pending reference and concept re-review for legacy plan {plan}"
+    validate_concepts(spec["brief"], refs, concepts, minimum, maximum)
     files = []
     for row in refs:
         path = (plan.parent / row["file"]).resolve(strict=True)
         if (not path.is_relative_to(video.parent) or path.suffix.lower() not in (".png", ".jpg", ".jpeg")
                 or not row["source"].strip() or not row["shows"].strip()
-                or not isinstance(row["edit_seconds"], (int, float)) or not row["edit_seconds"] >= 0
+                or not isinstance(row["edit_seconds"], (int, float)) or isinstance(row["edit_seconds"], bool)
+                or not math.isfinite(row["edit_seconds"]) or row["edit_seconds"] < 0
                 or sha(path) != row["sha256"]):
             raise ValueError("Invalid or changed reference frame")
         with Image.open(path) as im:
@@ -123,16 +130,19 @@ def create(video, *, generate=None, draft_only=False, expected=None):
         raise ValueError("Use distinct reference stills")
     if generate is None:
         from gemini_web import generate
+    if review is None:
+        from gemini_web import review
     from gemini_gallery import register
-    key = hashlib.sha256(json.dumps(spec, sort_keys=True).encode()).hexdigest()[:20]
+    import thumbnail_preferences
+    key = hashlib.sha256(json.dumps({"pipeline": 3, "plan": spec}, sort_keys=True).encode()).hexdigest()[:20]
     folder = video.parent / "Gemini" / video.stem / key
     if not folder.resolve().is_relative_to(video.parent):
         raise ValueError("Unsafe output directory")
     folder.mkdir(parents=True, exist_ok=True)
     size = (1080,1920) if vertical else (1280,720)
-    layout = ("9:16 portrait. Keep text and gestures inside the centered 3:4 crop."
-              if vertical else "16:9 landscape. Keep bottom right clear for the time badge.")
-    context = " ".join(f"Frame {n}: {r['shows']}" for n,r in enumerate(refs,1))
+    layout = ("9:16 portrait. Use a black text shadow. Keep text and gestures inside the centered 3:4 crop."
+              if vertical else "16:9 landscape. Place the headline at lower left with a black shadow. "
+              "Keep bottom right clear for the time badge.")
     with closing(sqlite3.connect(case / ".thumbnail-lock.sqlite", timeout=600)) as lock, lock:
         lock.execute("BEGIN EXCLUSIVE")
         # Only neutral names and stripped pixels leave the case folder.
@@ -147,38 +157,166 @@ def create(video, *, generate=None, draft_only=False, expected=None):
                 pixels.info.clear()
                 pixels.save(dest)
             clean.append(dest)
-        results, seen = [], set()
-        for letter,concept in zip("ABC",concepts):
-            prompt = (f"Generate one full-bleed documentary thumbnail illustration. {layout} "
-                      f"Verified case brief: {spec['brief']} {context} Concept: {concept} "
-                      "Use reference positions, general builds and clothing. Give everyone visibly different fictional faces. "
-                      "Keep separate moments distinct. No invented evidence, outcomes, watermarks or extra text.")
-            image = folder / f"{letter}.jpg"
-            record = folder / f"{letter}.json"
-            if record.exists():
-                old = read(record)
-                if old["prompt"] != prompt or sha(image) != old["sha256"]:
-                    raise ValueError("Saved option changed. Use a new reviewed plan.")
-            else:
-                raw = folder / f"{letter}-original.png"
-                url = generate(case, prompt, clean, raw)
-                with Image.open(raw) as im:
-                    if abs((im.width / im.height) / (size[0]/size[1]) - 1) > .06:
-                        raise ValueError("Gemini returned the wrong aspect ratio")
-                    output = ImageOps.fit(im.convert("RGB"), size, Image.Resampling.LANCZOS)
-                    output.save(image, quality=96)
-                    output.thumbnail((180,320) if vertical else (320,180))
-                    output.save(folder / f"{letter}-phone.png")
-                if sha(image) in seen:
-                    raise ValueError("Gemini repeated an earlier option")
-                write(record, dict(prompt=prompt, chat=url, video_sha256=digest,
-                                   sha256=sha(image), review="pending", provider="Gemini web"))
-            seen.add(sha(image))
-            results.append(image)
-        if len(seen) != count:
-            raise ValueError("Duplicate options")
-        cut = register(video, results, digest)
+        candidates = []
+        for letter, concept in zip("ABCDEFGHI", concepts):
+            concept = {**concept, "headline": concept["headline"].upper()}
+            selected = [clean[index - 1] for index in concept["refs"]]
+            context = " ".join(f"Still {position}: {refs[index - 1]['shows']}."
+                               for position, index in enumerate(concept["refs"], 1))
+            prompt = (
+                f"Generate one full-bleed photorealistic documentary thumbnail. {layout} "
+                f"Verified case context: {spec['brief']} Reviewed stills: {context} "
+                f"Depict this specific moment and composition: {concept['scene']} "
+                f"Render this exact headline: {concept['headline']!r}. "
+                "Use bold, highly legible white and yellow text that reads at phone size. "
+                "Use natural photographic detail, expressive subjects and clean contrast. "
+                "Preserve the referenced interaction, positions, clothing and general builds. "
+                "Give everyone visibly different fictional faces. Keep separate moments distinct. "
+                "No illustration, cartoon styling, invented evidence, identities, outcomes, watermarks or other text."
+            )
+            candidate = evaluate_concept(
+                case, folder, letter, concept, selected, prompt, digest, size, vertical,
+                candidates, generate, review,
+            )
+            if candidate is not None:
+                candidates.append(candidate)
+        if len(candidates) < count:
+            raise ValueError(f"Only {len(candidates)} of {count} required Gemini finalists passed review")
+        selection = folder / "finalists.json"
+        if selection.exists():
+            saved = read(selection)
+            by_name = {item["image"].name: item for item in candidates}
+            if (not isinstance(saved, list) or len(saved) != count
+                    or any(not isinstance(name, str) or name not in by_name for name in saved)
+                    or len(set(saved)) != count):
+                raise ValueError("Saved Gemini finalists do not match the reviewed candidates")
+            finalists = [by_name[name] for name in saved]
+        else:
+            ranked = sorted(candidates, key=lambda item: (
+                -(item["score"] + thumbnail_preferences.bonus(item["tags"])), item["image"].name
+            ))
+            finalists = ranked[:count]
+            write(selection, [item["image"].name for item in finalists])
+        images = [item["image"] for item in finalists]
+        if sha(video) != digest:
+            raise ValueError("Export changed during thumbnail generation")
+        cut = register(video, images, digest)
+        thumbnail_preferences.record(video, digest, images, [item["tags"] for item in finalists])
         return f"{count} Gemini options for {cut or 'pending Studio ingest'}"
+
+
+def validate_concepts(brief, refs, concepts, minimum, maximum):
+    from thumbnail_preferences import TAGS
+
+    if (not isinstance(brief, str) or not brief.strip() or not isinstance(refs, list)
+            or len(refs) < 3 or not isinstance(concepts, list)
+            or not minimum <= len(concepts) <= maximum):
+        raise ValueError(f"Expected a verified brief, reviewed frames and {minimum}–{maximum} concepts")
+    scenes = set()
+    headlines = set()
+    for concept in concepts:
+        if not isinstance(concept, dict):
+            raise ValueError("Expected structured thumbnail concepts")
+        headline, scene = concept.get("headline"), concept.get("scene")
+        indices, tags = concept.get("refs"), concept.get("tags")
+        if (not isinstance(headline, str) or not 2 <= len(headline.split()) <= 5
+                or not isinstance(scene, str) or not scene.strip()
+                or not isinstance(indices, list) or not 3 <= len(indices) <= 5
+                or any(type(i) is not int or not 1 <= i <= len(refs) for i in indices)
+                or len(set(indices)) != len(indices) or not isinstance(tags, list)
+                or not tags or any(not isinstance(tag, str) or tag not in TAGS for tag in tags)):
+            raise ValueError("Each concept needs a 2–5 word headline, scene, 3–5 distinct reference indices and tags")
+        scenes.add(" ".join(scene.casefold().split()))
+        headlines.add(" ".join(headline.casefold().split()))
+    if len(scenes) != len(concepts) or len(headlines) != len(concepts):
+        raise ValueError("Use distinct scenes and headlines for thumbnail concepts")
+
+
+def signature(image):
+    small = image.resize((16, 16), Image.Resampling.LANCZOS)
+    pixels = small.tobytes()
+    grid = tuple(zip(pixels[::3], pixels[1::3], pixels[2::3]))
+    grayscale = small.convert("L").tobytes()
+    edges = tuple(grayscale[i] > grayscale[i + 1] for i in range(255) if i % 16 != 15)
+    return grid, edges
+
+
+def near_duplicate(first, second):
+    colors_a, edges_a = first
+    colors_b, edges_b = second
+    color_difference = sum(abs(a - b) for x, y in zip(colors_a, colors_b) for a, b in zip(x, y))
+    edge_difference = sum(a != b for a, b in zip(edges_a, edges_b))
+    return color_difference <= 9 * 3 * len(colors_a) and edge_difference <= len(edges_a) * .12
+
+
+def evaluate_concept(case, folder, letter, concept, refs, prompt, digest, size, vertical,
+                     candidates, generate, review):
+    fixes = []
+    for attempt in range(1, 4):
+        stem = f"{letter}-{attempt}"
+        raw = folder / f"{stem}-original.png"
+        provenance = folder / f"{stem}-generation.json"
+        image = folder / f"{stem}.jpg"
+        record = folder / f"{stem}.json"
+        attempt_prompt = prompt
+        if fixes:
+            attempt_prompt += " Correct the prior version: " + " ".join(fixes)
+        binding = dict(prompt=attempt_prompt, video_sha256=digest,
+                       references=[dict(file=ref.name, sha256=sha(ref)) for ref in refs])
+        if provenance.exists():
+            original = read(provenance)
+            if any(original.get(k) != v for k, v in binding.items()) or sha(raw) != original["raw_sha256"]:
+                raise ValueError("Saved Gemini original changed. Use a new reviewed plan.")
+        else:
+            url = generate(case, attempt_prompt, refs, raw)
+            original = dict(**binding, chat=url, raw_sha256=sha(raw), provider="Gemini web")
+            write(provenance, original)
+        output = None
+        if record.exists():
+            verdict = read(record)
+            if verdict["generation"] != original or (verdict["sha256"] and sha(image) != verdict["sha256"]):
+                raise ValueError("Saved Gemini review or artwork changed. Use a new reviewed plan.")
+            if verdict["sha256"]:
+                with Image.open(image) as stored:
+                    output = stored.convert("RGB")
+        else:
+            score = 0
+            try:
+                with Image.open(raw) as source:
+                    if abs((source.width / source.height) / (size[0] / size[1]) - 1) > .06:
+                        issues = ["Use the exact requested aspect ratio."]
+                    else:
+                        output = ImageOps.fit(source.convert("RGB"), size, Image.Resampling.LANCZOS)
+            except OSError:
+                issues = ["Return a valid, fully decodable image."]
+            if output is not None:
+                output.info.clear()
+                output.save(image, quality=96)
+                phone = output.copy()
+                phone.thumbnail((180, 320) if vertical else (320, 180))
+                phone.save(folder / f"{stem}-phone.png")
+                if vertical:
+                    ImageOps.fit(output, (180, 240)).save(folder / f"{stem}-crop.png")
+                with Image.open(image) as stored:
+                    output = stored.convert("RGB")
+                if any(near_duplicate(signature(output), item["signature"]) for item in candidates):
+                    issues = ["Use a visually distinct composition and framing."]
+                else:
+                    result = review(case, attempt_prompt, refs, image, concept["headline"], vertical)
+                    score, issues = result["score"], result["issues"]
+                    if (type(score) not in (int, float) or not 0 <= score <= 100
+                            or not isinstance(issues, list)
+                            or any(not isinstance(issue, str) or not issue.strip() for issue in issues)):
+                        raise ValueError("Invalid Gemini review result")
+                    if score < 75 and not issues:
+                        issues = ["Improve photographic realism, scene fidelity and headline legibility."]
+            verdict = dict(generation=original, score=score, issues=issues,
+                           sha256=sha(image) if output is not None else None, tags=concept["tags"])
+            write(record, verdict)
+        if not verdict["issues"] and verdict["score"] >= 75:
+            return dict(image=image, signature=signature(output), score=verdict["score"], tags=concept["tags"])
+        fixes = verdict["issues"]
+    return None
 
 
 if __name__ == "__main__":
@@ -186,4 +324,5 @@ if __name__ == "__main__":
     parser.add_argument("video", type=Path, help="Private edited MP4 with adjacent .thumbnails.json")
     parser.add_argument("--extract", type=float, nargs="+", help="Local reference candidates at edit seconds")
     args = parser.parse_args()
-    print(extract(args.video, args.extract) if args.extract else create(args.video))
+    from thumbnail_recovery import run
+    print(extract(args.video, args.extract) if args.extract else run(args.video))

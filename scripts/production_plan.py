@@ -104,7 +104,7 @@ def plan(case, cuts, performance=False, *, inventory=None, ignore_editorial=Fals
             step("treatment", "privacy", "storyboard", instruction="Map all proposed reuses and masks.")
             step("narration", "narration", "storyboard")
             step("covers", "thumbnails", "storyboard",
-                 instruction="Plan the verified case brief and distinct Gemini concepts for this cut.")
+                 instruction="Plan a verified brief and 6–9 documentary or 3–4 Short photographic scenes, each with a distinct 2–5 word headline, preference tags and 3–5 reviewed interaction frames.")
             step("creative", "creative", "retention-before", "treatment", "narration", "covers",
                  instruction="Record the creative decision before final rendering. Pending dialogue can proceed privately.")
             step("edit", "documentary" if name == "long-form" else "editor", "creative",
@@ -119,7 +119,7 @@ def plan(case, cuts, performance=False, *, inventory=None, ignore_editorial=Fals
             step("artwork-refs", "privacy", "qa", "covers",
                  instruction="Inspect participant and interaction stills from the selected edit, holds and the exact brief. Record permitted references with hashes in the thumbnail sidecar.")
             step("gemini", "thumbnails", "artwork-refs",
-                 instruction="Run scripts/thumbnails.py on the private video. Check three long-form or two Short candidates for distinct fictional faces. Keep the mobile picker separate. Log pending batches.")
+                 instruction="Run scripts/thumbnails.py on the private video. Check three long-form or two Short finalists for distinct fictional faces. Keep the mobile picker separate. Log pending batches.")
             step("studio-preview", "producer", "qa", "retention-after", "gemini",
                  instruction="Register the exact private draft in Studio, verify its Gemini gallery, import timed and whole-cut findings and keep untimed holds in the audit. Collect playback decisions independently of release.")
             step("privacy-1", "privacy", "studio-preview", fresh=True,
