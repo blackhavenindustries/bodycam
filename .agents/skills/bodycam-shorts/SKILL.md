@@ -9,7 +9,7 @@ The Shorts Editor owns a separate vertical revision and a self-contained story. 
 
 Consult the [editing playbook](../../../docs/editing-playbook.md#start-here) before starting each new case and before each revision. After verified feedback or review, update the playbook with reusable lessons as work proceeds. Keep case-specific findings and untested experiments in the private case notes. Save changes locally and push to GitHub only when explicitly instructed.
 
-Use [Take E](../bodycam-narration/SKILL.md) for new narration and the [thumbnail skill](../bodycam-thumbnail/SKILL.md) for ten real-footage options per viable cut, including text-free variants.
+Use [Take E](../bodycam-narration/SKILL.md) for new narration and the [thumbnail skill](../bodycam-thumbnail/SKILL.md) for Gemini web artwork and source-frame options, including text-free variants. Use the saved Gemini conversation for this case only. If the Short is the first artwork request for the case, start a fresh saved chat with the verified case brief and reviewed frames showing the participants and their interaction. Add relevant frames for each distinct story beat when permitted. Record the verified source frame for the mobile picker.
 
 Follow [Bodycam adaptive routing](../../../docs/adaptive-routing.md) for stage assignments, reasoning effort and approval gates. Apply only the stages relevant to this task.
 

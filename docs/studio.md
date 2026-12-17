@@ -2,6 +2,8 @@
 
 Studio opens a private human review room for reviewed local export files. The room shows timestamped agent findings beside the cut, and saves human notes and decisions against the selected revision. Technical QA, private playback, privacy review, legal review and release approval remain in the [production playbook](long-form-production-playbook.md).
 
+[Gemini artwork](gemini-production.md) enters the exact-cut gallery automatically when a reviewed batch completes. Refresh Studio to see new options.
+
 ## Register a cut and start Studio
 
 Use Python 3.11 or later. Run these from the repository with its scripts and UI files. Use a private workspace with the case media under its own `deliverables/`, `source/` and `analysis/` folders. The current directory is the workspace when `--workspace` is omitted.

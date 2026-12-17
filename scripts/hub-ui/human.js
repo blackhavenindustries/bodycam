@@ -674,9 +674,11 @@ function clearThumbnailButton(item) {
 }
 
 function thumbnailActions(item, option, title, includeClear = false) {
-  const download = node('button', 'Save JPG');
+  const extension = /^\.(jpg|jpeg|png|webp)$/.test(option.extension) ? option.extension : '.jpg';
+  const saveLabel = 'Save ' + extension.slice(1).toUpperCase();
+  const download = node('button', saveLabel);
   download.type = 'button';
-  download.setAttribute('aria-label', 'Save JPG for ' + title);
+  download.setAttribute('aria-label', saveLabel + ' for ' + title);
   download.onclick = async () => {
     download.disabled = true;
     try {
@@ -685,7 +687,7 @@ function thumbnailActions(item, option, title, includeClear = false) {
       const url = URL.createObjectURL(await response.blob());
       const link = node('a');
       link.href = url;
-      link.download = [item.id, item.revision, option.id].join('-') + '.jpg';
+      link.download = [item.id, item.revision, option.id].join('-') + extension;
       link.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     } catch (error) {
@@ -741,7 +743,7 @@ function renderThumbnails(item) {
   $('thumbnail-preference-actions').append(clearThumbnailButton(item));
 
   for (const [index, option] of options.entries()) {
-    const number = option.id.match(/\d+$/)?.[0] || String(index + 1);
+    const number = (option.origin !== 'gemini' && option.id.match(/\d+$/)?.[0]) || String(index + 1);
     const title = 'Option ' + number;
     const label = [title, option.headline].filter(Boolean).join(' · ');
     const details = [option.camera && [option.camera, option.sourceTime].filter(Boolean).join(' '),

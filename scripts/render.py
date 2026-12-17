@@ -9,7 +9,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 
-FFMPEG = str(next(Path("tools/ffmpeg").rglob("ffmpeg.exe")).resolve())
+FFMPEG = str(sorted(Path("tools/ffmpeg").rglob("ffmpeg.exe"))[0].resolve())
 FONT = Path("C:/Windows/Fonts")
 SOURCE = "source/original.webm"
 
@@ -169,6 +169,9 @@ def main():
     manifest.write_text("\n".join(cutlist) + "\n", encoding="ascii")
     ffmpeg("-f", "concat", "-safe", "0", "-i", manifest, "-c", "copy",
            "-movflags", "+faststart", args.output)
+    # Prepare the reference-review request without contacting an external service.
+    from thumbnails import prepare
+    prepare(Path(args.output))
     footage = sum(shot["duration"] for shot in spec["shots"] if "start" in shot)
     total = sum(shot["duration"] for shot in spec["shots"])
     print(f"Footage {footage:.2f}s / {total:.2f}s ({footage/total:.1%}). Render {time.perf_counter()-started:.2f}s.")

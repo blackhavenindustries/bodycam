@@ -54,7 +54,7 @@ Choose the rate by watching the result. A rate that worked in one scene can hide
 
 - Review faces, plates, identifiers, reflections, audio and sensitive situations in context. Distinguish original agency masking from editorial masking. Track the smallest reliable region through movement, obstruction, reappearance and frame edges. Keep necessary protection when uncertain.
 - Recheck each occurrence in alternate views, previews, replays, vertical crops, thumbnails and variants. Inspect motion through the whole shot. A clean still cannot establish continuous coverage.
-- Follow the [thumbnail skill](../.agents/skills/bodycam-thumbnail/SKILL.md). Use real incident frames and preserve actual expressions. Scout adjacent frames and alternate views, verify quoted words and compare at phone size. Prepare ten distinct options per viable cut, including three text-free choices when safe. Record camera and source time even when a cover frame is absent from the edit.
+- Follow the [thumbnail skill](../.agents/skills/bodycam-thumbnail/SKILL.md). Use real incident frames and preserve actual expressions. For generated artwork, start a fresh regular saved Gemini web chat per new case and resume it using the privately saved link. Pair verified, non-identifying case details with a few privacy-reviewed frames from the selected edit showing participants and their actual interaction when case restrictions permit. Scout adjacent frames and alternate views, verify quoted words and compare at phone size. Prepare ten distinct options per viable cut, including three text-free choices when safe. Record camera and source time even when a cover frame is absent from the edit.
 
 ## Review and handoff
 

@@ -1,0 +1,26 @@
+[
+  {
+    "file": "01.jpeg",
+    "original": "Gemini_Generated_Image.jpeg",
+    "role": "Setting with a foreground detail",
+    "sha256": "9d3759685d3b6628b4b56e35deb85d78c1216710487b73fb5986b13f13ca4865"
+  },
+  {
+    "file": "02.jpeg",
+    "original": "Gemini_Generated_Image (1).jpeg",
+    "role": "Object and question",
+    "sha256": "227ebac49f025697d19ff5b194d7ecc3ad13ab6272316ae5f166e2ff839f8889"
+  },
+  {
+    "file": "03.jpeg",
+    "original": "Gemini_Generated_Image (2).jpeg",
+    "role": "Full-body action",
+    "sha256": "c20773f2c7b9db2704035758d895ffa11936446e8610446552ea7da83d8d4024"
+  },
+  {
+    "file": "04.jpeg",
+    "original": "Gemini_Generated_Image (3).jpeg",
+    "role": "People beside a vehicle",
+    "sha256": "3a7b7ebadb239fd13fe2ea77562d39d3c02c950f61449e14c815ee0d4d212cb2"
+  }
+]

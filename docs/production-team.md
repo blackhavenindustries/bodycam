@@ -2,6 +2,8 @@
 
 These are assignments, not claims of professional credentials. The coordinator uses the [routing profiles](adaptive-routing.md) to assign work as it becomes relevant. Read the [editing playbook](editing-playbook.md) before each case and revision.
 
+See the [role diagram and Gemini handoff](gemini-production.md).
+
 ## Plan a case
 
 For inventory work, [select received footage](production-workflow.md#select-received-footage) first and include `--inventory SNAPSHOT` on the production command. The Executive Producer reconciles holds and existing Studio revisions. The Story Director tests optional suggestions after primary evidence review.
@@ -35,7 +37,7 @@ The planner reads this table directly. Each assignment has one lead and one conc
 | narration | Narration Director | astra_low | Write only context the viewer needs. Mark attribution, Take E reads, moving picture beds, source mutes and return cues. |
 | sound | Sound Designer | terra_high | Listen through microphone changes, narration edges, accelerated audio and redactions. Return mix notes and measured levels. |
 | subtitles | Subtitle Editor | terra_high | Verify words across microphones. Flag uncertain fragments, cue timing, safe areas, readability and any duplicate caption layer. |
-| thumbnails | Thumbnail Designer | astra_low | Select truthful original frames and distinct mobile concepts. Verify expressions, quote evidence, privacy and alternate test choices. |
+| thumbnails | Thumbnail Designer | astra_low | Plan evidence-led concepts and run the Gemini creator with reviewed references. Verify the automatically bound Studio options, fictional faces and truthful claims. |
 | technical | Technical QA Engineer | terra_high | Independently inspect the rendered file, sync, crops, joins, graphics, caption visibility and sound. Log tested coverage and gaps. |
 | privacy | Privacy Investigator | terra_high | Follow visual and audible identifiers across angles, reflections, replays and covers. Record candidate spans, treatment and exact-file inspection coverage. |
 | legal | Legal Risk Analyst | astra_low | Assess attribution, privacy, dignity, rights and platform risks separately. Escalate legal uncertainty without claiming legal clearance. |

@@ -289,7 +289,12 @@ def main():
         if args.command == "ingest":
             if args.replace_sha256 is not None:
                 require(SHA256.fullmatch(args.replace_sha256), "--replace-sha256 requires a lowercase SHA-256")
-            print(ingest(manifest, args.replace_sha256))
+            result = ingest(manifest, args.replace_sha256)
+            print(result)
+            from thumbnails import create
+            raw = json.loads(manifest.read_text(encoding="utf-8-sig"))
+            if not raw.get("withheld") and not raw.get("deferred"):
+                print(create(Path(raw["video"]), expected=raw["sha256"]))
             return
         home = review_directory()
         require((home / "catalog.json").is_file(), "Register a cut with ingest before serving Studio")

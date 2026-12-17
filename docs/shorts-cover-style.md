@@ -1,6 +1,6 @@
 # Shorts cover style
 
-Scout source-led frames that make each story beat immediately understandable. Carry visual variety across a series where the actual camera footage supports it; preserve real lighting, people, actions and privacy treatments. Keep headline and part-label colors consistent.
+Scout source-led frames that make each story beat immediately understandable. Use the [thumbnail skill](../.agents/skills/bodycam-thumbnail/SKILL.md) to prepare two distinct 9:16 Gemini cover options by default per viable Short. Use the saved Gemini conversation for this case only. If the Short is the first artwork request for the case, start a fresh saved chat with the verified case brief and reviewed frames showing the participants and their interaction. Add relevant frames for each distinct story beat when permitted. Keep the source-frame companion and mobile picker instructions below. Carry visual variety across a series where the actual camera footage supports it. Preserve real lighting, people, actions and privacy treatments in source-frame covers. Keep headline and part-label colors consistent.
 
 | Color direction | Composition cue |
 |---|---|

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Bodycam Cinematic Thumbnail"
+  short_description: "Generate private cinematic concepts from four style images"
+  default_prompt: "Use $bodycam-cinematic-thumbnail to generate four private AI thumbnail concepts for the selected Bodycam case with the saved Gemini references."

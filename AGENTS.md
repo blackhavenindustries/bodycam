@@ -2,7 +2,9 @@
 
 For editing, follow the [production workflow](docs/production-workflow.md#run-an-edit-with-studio). Assign [personas](docs/production-team.md) and use [Studio](docs/studio.md) for private previews, timestamped findings, exact-cut decisions and final human review.
 
-Work locally and render only. Never upload incident material. Use only `source/original.webm` for incident footage.
+Work locally and render only. Keep incident material local except for the reviewed Gemini thumbnail inputs described below. Use only `source/original.webm` for incident footage.
+
+Start a fresh regular saved Gemini web chat for each new case's [thumbnail artwork](docs/production-workflow.md#cinematic-thumbnail-production). Save the chat link privately and resume it for that case. Send minimal verified, non-identifying case details and attach a few privacy-reviewed stills from the selected edit showing the relevant participants and their actual interaction when case restrictions permit. Preserve existing protections and address any remaining sensitive details selectively. Use approved non-case references for style only. Save prompt copies, still provenance and downloaded artwork in the private local case workspace.
 
 ## Received footage ranking
 

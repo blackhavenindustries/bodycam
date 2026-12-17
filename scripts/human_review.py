@@ -14,6 +14,7 @@ from pathlib import Path
 from studio_queue import ISSUE_PREFIX, studio_queue
 
 HOME = Path("analysis/human-review")
+GEMINI_GALLERY = "gemini-gallery.json"
 UI = Path(__file__).parent / "hub-ui"
 FIELDS = ("video", "previous", "cover", "description", "captions")
 TYPES = {".mp4", ".webm", ".mov", ".m4v", ".srt", ".vtt", ".png", ".jpg", ".jpeg", ".webp", ".txt", ".md"}
@@ -85,7 +86,55 @@ def load_catalog(path, stamp):
 
 def catalog():
     path = (HOME / "catalog.json").resolve()
-    return load_catalog(path, path.stat().st_mtime_ns)
+    cuts, assets = load_catalog(path, path.stat().st_mtime_ns)
+    gallery_path = path.parent / GEMINI_GALLERY
+    if not gallery_path.is_file():
+        return cuts, assets
+    if gallery_path.resolve() != gallery_path:
+        raise ValueError("Gemini gallery index redirects outside its expected path")
+    galleries = load_gemini_index(gallery_path, gallery_path.stat().st_mtime_ns)
+    cuts, assets = cuts.copy(), assets.copy()
+    for cut_id, cut in cuts.items():
+        video = assets[cut["video"]]
+        movie = video.relative_to(Path.cwd().resolve()).as_posix()
+        entry = galleries.get(movie, {}).get(cut["sha256"])
+        if not entry:
+            continue
+        options = list(cut["thumbnailOptions"])
+        seen = {assets[option["url"]] for option in options}
+        try:
+            current = (str(video.stat().st_mtime_ns) == entry["videoStamp"]
+                       and cut.get("videoStamp", entry["videoStamp"]) == entry["videoStamp"])
+        except FileNotFoundError:
+            current = False
+        if current:
+            for name, item in entry["images"].items():
+                relative = Path(name)
+                if (relative.is_absolute() or relative.drive or ".." in relative.parts
+                        or not relative.parts or relative.parts[0] not in {"analysis", "deliverables"}
+                        or relative.suffix.lower() not in {".jpg", ".jpeg", ".png", ".webp"}):
+                    continue
+                image = relative.absolute()
+                try:
+                    if (image in seen or image.resolve() != image or not image.is_file() or
+                            str(image.stat().st_mtime_ns) != item["stamp"]):
+                        continue
+                except FileNotFoundError:
+                    continue
+                url = "/human/media/" + hashlib.sha256(
+                    (str(image) + ":" + item["sha256"]).encode()).hexdigest()
+                assets[url] = image
+                seen.add(image)
+                options.append(dict(id="gemini-" + url.rsplit("/", 1)[1],
+                                    url=url, headline="Gemini artwork", origin="gemini",
+                                    extension=image.suffix.lower()))
+        cuts[cut_id] = dict(cut, thumbnailOptions=options)
+    return cuts, assets
+
+
+@lru_cache(maxsize=2)
+def load_gemini_index(path, stamp):
+    return json.loads(path.read_text(encoding="utf-8"))
 
 
 def with_agent_queues(cuts):

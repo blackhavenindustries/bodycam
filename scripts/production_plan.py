@@ -103,7 +103,8 @@ def plan(case, cuts, performance=False, *, inventory=None, ignore_editorial=Fals
                  instruction="Log storyboard ranges, viewer effect, proposed change and context tradeoff.")
             step("treatment", "privacy", "storyboard", instruction="Map all proposed reuses and masks.")
             step("narration", "narration", "storyboard")
-            step("covers", "thumbnails", "storyboard")
+            step("covers", "thumbnails", "storyboard",
+                 instruction="Plan the verified case brief and distinct Gemini concepts for this cut.")
             step("creative", "creative", "retention-before", "treatment", "narration", "covers",
                  instruction="Record the creative decision before final rendering. Pending dialogue can proceed privately.")
             step("edit", "documentary" if name == "long-form" else "editor", "creative",
@@ -115,8 +116,12 @@ def plan(case, cuts, performance=False, *, inventory=None, ignore_editorial=Fals
             step("qa", "technical", "render", fresh=True)
             step("retention-after", "retention", "render", fresh=True,
                  instruction="Watch the export first, then compare to the planned beats and record revised times.")
-            step("studio-preview", "producer", "qa", "retention-after",
-                 instruction="Register the exact private draft in Studio, import timed and whole-cut findings and keep untimed holds in the audit. Collect playback decisions independently of release.")
+            step("artwork-refs", "privacy", "qa", "covers",
+                 instruction="Inspect participant and interaction stills from the selected edit, holds and the exact brief. Record permitted references with hashes in the thumbnail sidecar.")
+            step("gemini", "thumbnails", "artwork-refs",
+                 instruction="Run scripts/thumbnails.py on the private video. Check three long-form or two Short candidates for distinct fictional faces. Keep the mobile picker separate. Log pending batches.")
+            step("studio-preview", "producer", "qa", "retention-after", "gemini",
+                 instruction="Register the exact private draft in Studio, verify its Gemini gallery, import timed and whole-cut findings and keep untimed holds in the audit. Collect playback decisions independently of release.")
             step("privacy-1", "privacy", "studio-preview", fresh=True,
                  instruction="Default Stage 4.5 route only. Inspect every frame, audio and bound artwork.")
             step("privacy-2", "privacy", "privacy-1", fresh=True,

@@ -22,10 +22,4 @@ Build a footage-led revision with `python scripts/build-v2.py editorial/document
 
 `narrated` keys are zero-based original shot indices; each object overrides shot fields and must resolve to a source `start` and narration `audio`. Set the duration to the measured voiceover length at the chosen rate. The builder adds a margin when duration is omitted. Original audio is replaced by narration for those shots. This revision tool cuts other source shots around mute intervals plus the chosen margin. Use it only where those cuts preserve the exchange and context. When the picture or surrounding exchange needs to remain intact, use the timeline’s narrow privacy mute and verify its boundaries. After retiming, inspect edit and source boundaries, verify caption, chapter, overlay and voiceover timing, and run the protected-audio check. Review redactions in the affected exports.
 
-Use `python scripts/thumbnails.py thumbnails.json` or `python scripts/thumbnail-samples.py thumbnails.json --output-dir deliverables/thumbnails/samples` with an explicit JSON array:
-
-```json
-[{"time":42.5,"title":"FIRST LINE\nSECOND LINE","tag":"CAMERA A","filename":"concept.jpg"}]
-```
-
-Times are source elapsed seconds, not camera-clock or edit times. Inspect all stills for privacy and context.
+See [Gemini artwork and Studio registration](gemini-production.md) for the current command and the reviewed export sidecar. The former source-time array creator is preserved under `archive/thumbnail-creator-pre-gemini/`.
