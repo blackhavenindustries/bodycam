@@ -10,6 +10,8 @@ import re
 
 from browser_connections import inspect_context, page_url, unique, run
 
+from visible_hashtags import append_missing_hashtags
+
 
 def validate(row, now=None):
     if row.get('destination') not in ('tiktok', 'rumble') or row.get('status') != 'ready_for_manual_review' or row.get('issues'):
@@ -38,7 +40,7 @@ def target(context, host, path):
 
 
 def tiktok_caption(row):
-    return (row['description'] + '\n\n' + ' '.join(row.get('hashtags', []))).strip()
+    return append_missing_hashtags(row['description'], row.get('hashtags', [])).strip()
 
 
 def _normal_text(value):

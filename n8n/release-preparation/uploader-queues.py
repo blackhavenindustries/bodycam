@@ -9,11 +9,13 @@ from zoneinfo import ZoneInfo
 from tiktok_uploader import upload as tiktok
 import rumble_adapter
 
+from visible_hashtags import append_missing_hashtags
+
 CHICAGO = ZoneInfo("America/Chicago")
 
 
 def tiktok_entry(row, instant):
-    caption = row["description"] + "\n\n" + " ".join(row["hashtags"])
+    caption = append_missing_hashtags(row["description"], row["hashtags"])
     cover = row["cover"]["path"]
     if not tiktok._check_valid_cover_path(cover):
         raise ValueError("Unsupported TikTok cover")

@@ -49,7 +49,8 @@ def run(config_name, distribution, image, tiktok_schedule=None, tiktok_receipt=N
     # A fresh n8n state and workflow ID per batch avoid cross-run execution history.
     with tempfile.TemporaryDirectory(prefix='bodycam-release-') as tmp:
         stage = Path(tmp)
-        for script in ('prepare.py', 'youtube_batch.py', 'youtube_uploader.py', 'youtube_captions.py', 'instagram_reels.py', 'tiktok_rehearsal.py'):
+        for script in ('prepare.py', 'youtube_batch.py', 'youtube_uploader.py', 'youtube_captions.py', 'instagram_reels.py', 'tiktok_rehearsal.py',
+                       'visible_hashtags.py'):
             shutil.copyfile(HERE / script, stage / script)
         if tiktok_receipt and not tiktok_schedule:
             raise ValueError('A TikTok receipt requires a schedule')

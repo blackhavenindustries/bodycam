@@ -9,6 +9,8 @@ import re
 import subprocess
 import tempfile
 
+from visible_hashtags import validate_visible_hashtags
+
 TARGETS = ('youtube_full', 'youtube_shorts', 'instagram_reels', 'tiktok', 'facebook_reels')
 SERIES_TARGETS = ('youtube_shorts', 'tiktok', 'instagram_reels', 'rumble')
 # Baseline caps are checks, not guarantees of platform eligibility.
@@ -121,6 +123,20 @@ def prepare(config_path):
         record['title'] = check(lambda: text(item.get('title'), f'{prefix}.title'))
         record['description'] = check(lambda: text(item.get('description'), f'{prefix}.description'))
         record['hashtags'] = check(lambda: optional_list(item.get('hashtags'), f'{prefix}.hashtags'))
+        if 'hashtag_exception' in item:
+            record['hashtag_exception'] = item['hashtag_exception']
+        if record['description'] is not None and record['hashtags'] is not None:
+            visible_copy = record['description']
+            if target == 'instagram_reels' and series_mode and record['title']:
+                visible_copy = record['title'] + '\n\n' + visible_copy
+
+            def check_hashtags():
+                try:
+                    validate_visible_hashtags(visible_copy, item.get('hashtags'), item.get('hashtag_exception'))
+                except ValueError as exc:
+                    raise ValueError(f'{prefix}: {exc}') from exc
+
+            check(check_hashtags)
         record['youtube_tags'] = check(lambda: optional_list(item.get('youtube_tags'), f'{prefix}.youtube_tags'))
         comment = item.get('comment', '')
         if not isinstance(comment, str):

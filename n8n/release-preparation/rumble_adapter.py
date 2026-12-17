@@ -15,6 +15,8 @@ from pathlib import Path
 import sys
 import tempfile
 
+from visible_hashtags import append_missing_hashtags, validate_visible_hashtags
+
 ROOT = Path(__file__).resolve().parents[2]
 MODEL_PATH = ROOT / 'tools' / 'Rumble-Upload' / 'app' / 'models' / 'video_metadata.py'
 MODEL_NAME = '_bodycam_rumble_upload_video_metadata'
@@ -45,6 +47,19 @@ def require_file(item, key):
     return value
 
 
+def visible_description(description, hashtags, exception=None):
+    if not isinstance(description, str) or not description.strip():
+        raise ValueError('Description must be 1–5000 characters')
+    if not isinstance(hashtags, list) or len(hashtags) > 10 or any(
+            not isinstance(tag, str) for tag in hashtags):
+        raise ValueError('Rumble requires an explicit list of at most 10 visible hashtags')
+    copy = append_missing_hashtags(description, hashtags)
+    validate_visible_hashtags(copy, hashtags, exception)
+    if len(copy) > 5000:
+        raise ValueError('Description including visible hashtags must be 1–5000 characters')
+    return copy
+
+
 def prepare(row):
     if row.get('destination') != 'rumble':
         raise ValueError('Expected a Rumble manifest entry')
@@ -53,11 +68,8 @@ def prepare(row):
     title, description = row.get('title'), row.get('description')
     if not isinstance(title, str) or not title.strip() or len(title) > 100:
         raise ValueError('Title must be 1–100 characters')
-    if not isinstance(description, str) or not description.strip() or len(description) > 5000:
-        raise ValueError('Description must be 1–5000 characters')
-    tags = row.get('hashtags', [])
-    if not isinstance(tags, list) or len(tags) > 10 or any(not isinstance(tag, str) or not tag.strip() for tag in tags):
-        raise ValueError('Expected at most 10 nonempty tags')
+    tags = row.get('hashtags')
+    description = visible_description(description, tags, row.get('hashtag_exception'))
     schedule = datetime.fromisoformat(row['scheduled_at'].replace('Z', '+00:00'))
     if schedule.utcoffset() is None:
         raise ValueError('Schedule must contain an explicit UTC offset')
@@ -121,6 +133,7 @@ def self_test():
         item = prepare(row)
         assert item['scheduled_date'] == row['scheduled_at'] and item['tags'] == ['#Tag']
         assert item['thumbnail_local_path'] == str(root/'cover.jpg')
+        assert item['description'] == 'Description\n\n#Tag'
         assert json.loads(json.dumps(item)) == item
         assert prepare({**row, 'scheduled_at':'2026-12-13T19:00:00-06:00'})['scheduled_date'].startswith('2026-12-13')
         assert verify_roundtrip([item])

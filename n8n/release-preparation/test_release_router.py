@@ -15,7 +15,7 @@ class AdapterTests(unittest.TestCase):
         self.root = Path(tmp.name)
         file = self.root / 'clip.mp4'
         file.write_bytes(b'test video bytes')
-        self.row = dict(destination='youtube_shorts', title='Test', description='Test',
+        self.row = dict(destination='youtube_shorts', title='Test', description='Test', hashtags=['#Test'],
                         video={'path':str(file)}, scheduled_at='2099-01-01T15:00:00Z')
 
     def test_default_no_auth(self):

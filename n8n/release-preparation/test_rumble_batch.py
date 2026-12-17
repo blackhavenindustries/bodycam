@@ -19,6 +19,8 @@ class RumbleBatchTests(unittest.TestCase):
         (self.long / 'upload-pack' / 'upload-copy.md').write_text(
             '1. lead.jpg — Approved title\n', encoding='utf-8')
         (self.long / 'upload-pack' / 'description.txt').write_text('Long description', encoding='utf-8')
+        self.long_hashtags = self.long / 'upload-pack' / 'rumble-hashtags.json'
+        self.long_hashtags.write_text(json.dumps({'hashtags': ['#Approved']}), encoding='utf-8')
         (self.long / 'episode.mp4').write_bytes(b'long')
         (self.long / 'upload-pack' / 'lead.jpg').write_bytes(b'long cover')
         rows = []
@@ -62,6 +64,8 @@ class RumbleBatchTests(unittest.TestCase):
         self.assertEqual(result['uploads'], 0)
         self.assertEqual([r['part'] for r in result['videos']], list(range(7)))
         self.assertEqual(result['videos'][0]['metadata']['title'], 'Approved title')
+        self.assertEqual(result['videos'][0]['metadata']['description'], 'Long description\n\n#Approved')
+        self.assertEqual(result['videos'][1]['metadata']['description'], 'Description 1\n\n#Test')
         self.assertTrue(all(r['metadata']['scheduled_date'] is None for r in result['videos']))
         self.assertTrue(all(len(r['video']['sha256']) == 64 for r in result['videos']))
 
@@ -75,6 +79,36 @@ class RumbleBatchTests(unittest.TestCase):
         self.save()
         with self.assertRaisesRegex(ValueError, 'title'):
             self.build()
+
+    def test_requires_approved_long_form_intent(self):
+        self.long_hashtags.unlink()
+        with self.assertRaisesRegex(ValueError, 'Missing approved long-form hashtag intent'):
+            self.build()
+        self.long_hashtags.write_text(json.dumps({'hashtags': []}), encoding='utf-8')
+        with self.assertRaisesRegex(ValueError, 'approved hashtag_exception'):
+            self.build()
+
+    def test_long_form_checks_description_against_separate_intent(self):
+        copy = 'Long description (#Approved).'
+        (self.long / 'upload-pack' / 'description.txt').write_text(copy, encoding='utf-8')
+        self.long_hashtags.unlink()
+        with self.assertRaisesRegex(ValueError, 'Missing approved long-form hashtag intent'):
+            self.build()
+        self.long_hashtags.write_text(
+            json.dumps({'hashtags': ['#Approved', '#Another']}), encoding='utf-8')
+        metadata = self.build()['videos'][0]['metadata']
+        self.assertEqual(metadata['description'], copy + '\n\n#Another')
+        self.assertEqual(metadata['tags'], ['#Approved', '#Another'])
+
+    def test_preserves_explicit_exception_and_existing_approved_tag(self):
+        self.long_hashtags.write_text(json.dumps({
+            'hashtags': [], 'hashtag_exception': 'Approved no tags',
+        }), encoding='utf-8')
+        self.rows[0]['description'] = 'Description 1 (#test).'
+        self.save()
+        result = self.build()
+        self.assertEqual(result['videos'][0]['metadata']['description'], 'Long description')
+        self.assertEqual(result['videos'][1]['metadata']['description'], 'Description 1 (#test).')
 
     def test_changed_source_asset_is_rejected(self):
         other = self.root / '01.mp4'

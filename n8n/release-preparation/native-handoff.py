@@ -8,6 +8,8 @@ from pathlib import Path
 import tempfile
 from urllib.parse import quote
 
+from visible_hashtags import append_missing_hashtags
+
 MARKER = '<!-- Bodycam local scheduling handoff v1 -->'
 PLATFORMS = {'tiktok': 'TikTok', 'rumble': 'Rumble'}
 COMPOSERS = {'tiktok': 'https://www.tiktok.com/tiktokstudio/upload', 'rumble': 'https://rumble.com/upload.php'}
@@ -64,8 +66,7 @@ def build(manifest_path, output):
         if output in (Path(row['video']['path']).resolve(), Path(row['cover']['path']).resolve(), Path(row['subtitle']['path']).resolve()):
             raise ValueError('Output cannot overwrite media')
         fields = ''.join(copy_field(label, row.get(key)) for label, key in [('Title','title'), ('Description','description'), ('Hashtags','hashtags'), ('First comment','first_comment'), ('Pinned comment','pinned_comment')])
-        caption = ' '.join(row.get('hashtags', []))
-        combined = (row.get('description', '') + ('\n\n' + caption if caption else '')).strip()
+        combined = append_missing_hashtags(row.get('description', ''), row.get('hashtags', [])).strip()
         fields += copy_field('Description + hashtags', combined)
         fields += copy_field('Video path', row['video']['path'])
         fields += copy_field('Cover path', row['cover']['path'])

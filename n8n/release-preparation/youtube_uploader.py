@@ -9,6 +9,7 @@ import json
 from pathlib import Path
 import re
 import youtube_captions
+from visible_hashtags import append_missing_hashtags, validate_visible_hashtags
 
 CHUNK_SIZE = 8 * 1024 * 1024
 
@@ -38,15 +39,14 @@ def plan(row, now=None, youtube_settings=None):
         raise ValueError('Title and description are required')
     if len(title) > 100 or '\ufffd' in title:
         raise ValueError('Invalid YouTube title')
-    hashtags, tags = row.get('hashtags', []), row.get('youtube_tags', [])
+    hashtags, tags = row.get('hashtags'), row.get('youtube_tags', [])
     for values in (hashtags, tags):
         if not isinstance(values, list) or any(not isinstance(v, str) or not v.strip() for v in values):
             raise ValueError('Hashtags and YouTube tags must be lists of strings')
     if any('\ufffd' in tag for tag in tags) or sum(len(tag) + (2 if ' ' in tag else 0) for tag in tags) + max(0, len(tags) - 1) > 500:
         raise ValueError('Invalid YouTube tags')
-    missing = [tag for tag in hashtags if tag not in description.split()]
-    if missing:
-        description += '\n\n' + ' '.join(missing)
+    description = append_missing_hashtags(description, hashtags)
+    validate_visible_hashtags(description, hashtags, row.get('hashtag_exception'))
     scheduled = datetime.fromisoformat(row['scheduled_at'].replace('Z', '+00:00'))
     if scheduled.utcoffset() is None:
         raise ValueError('Schedule requires an explicit offset')

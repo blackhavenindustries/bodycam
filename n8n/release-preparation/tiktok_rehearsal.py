@@ -5,6 +5,8 @@ import json
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+from visible_hashtags import append_missing_hashtags
+
 CHICAGO = ZoneInfo('America/Chicago')
 
 
@@ -39,7 +41,7 @@ def rehearse(schedule, receipt=None, check_files=False, expected_account='@donut
             raise ValueError(f'Part {part} needs an offset-aware Chicago time')
         if when.second or when.microsecond or when.minute % 5:
             raise ValueError(f'Part {part} must use a five-minute scheduling slot')
-        caption = row.get('caption') or (row.get('description', '') + '\n\n' + ' '.join(row.get('hashtags', [])))
+        caption = row.get('caption') or append_missing_hashtags(row.get('description', ''), row.get('hashtags', []))
         if not caption.strip() or len(caption) > 4000:
             raise ValueError(f'Part {part} needs a caption within TikTok limits')
         for name in ('video', 'cover'):

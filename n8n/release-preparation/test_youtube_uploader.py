@@ -30,6 +30,20 @@ class OfflineTests(unittest.TestCase):
         self.assertEqual(result['metadata']['snippet']['tags'], ['tag'])
         self.assertEqual(json.loads(json.dumps(result)), result)
 
+    def test_standalone_requires_approved_visible_hashtags_or_explicit_exception(self):
+        no_tags = dict(self.row, description='Description', hashtags=[], youtube_tags=['#One'])
+        with self.assertRaisesRegex(ValueError, 'approved hashtag_exception'):
+            uploader.plan(no_tags)
+        no_tags['hashtag_exception'] = 'Approved no hashtags'
+        self.assertEqual(uploader.plan(no_tags)['metadata']['snippet']['description'], 'Description')
+        del no_tags['hashtags']
+        with self.assertRaisesRegex(ValueError, 'must be lists'):
+            uploader.plan(no_tags)
+        with self.assertRaisesRegex(ValueError, 'unapproved visible hashtags'):
+            uploader.plan(dict(self.row, description='Description #Unapproved'))
+        with self.assertRaisesRegex(ValueError, 'duplicate visible hashtags'):
+            uploader.plan(dict(self.row, description='Description #One #ONE'))
+
     def test_unused_short_placeholder_and_incomplete_short(self):
         placeholder = {'destination': 'youtube_shorts', 'issues': ['Missing video']}
         data = {'destinations': [self.row, placeholder]}

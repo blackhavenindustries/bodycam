@@ -14,7 +14,7 @@ class BatchTests(unittest.TestCase):
         for i in (1, 2):
             file = Path(temp.name) / f'{i}.mp4'
             file.write_bytes(bytes([i]))
-            self.rows.append(dict(destination='youtube_shorts', part=i, title=f'Part {i}', description='Test',
+            self.rows.append(dict(destination='youtube_shorts', part=i, title=f'Part {i}', description='Test', hashtags=['#Test'],
                                   video={'path':str(file)}, youtube_video_id=str(i)*11,
                                   scheduled_at=f'2099-12-1{i}T16:00:00-06:00'))
         self.playlist = {'title':'Series'}

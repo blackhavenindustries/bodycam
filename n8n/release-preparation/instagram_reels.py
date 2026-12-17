@@ -13,6 +13,8 @@ from urllib.parse import urlparse
 import urllib.error
 import urllib.request
 
+from visible_hashtags import append_missing_hashtags
+
 REQUIRED_PERMISSIONS = frozenset({'instagram_business_basic', 'instagram_business_content_publish'})
 EXPECTED_ACCOUNT = 'donut_dispatch'
 UNIFIED_PERMISSIONS = frozenset({'instagram_basic', 'instagram_content_publish'})
@@ -96,9 +98,7 @@ def prepare(row):
     if not isinstance(hashtags, list) or any(not isinstance(x, str) or not x.strip() for x in hashtags):
         raise ValueError('hashtags must be a list of nonempty strings')
     caption = title + '\n\n' + description
-    missing = [tag for tag in hashtags if tag not in caption.split()]
-    if missing:
-        caption += '\n\n' + ' '.join(missing)
+    caption = append_missing_hashtags(caption, hashtags)
     if len(caption) > 2200:
         raise ValueError('Caption exceeds 2,200 characters')
     scheduled = datetime.fromisoformat(row['scheduled_at'].replace('Z', '+00:00'))

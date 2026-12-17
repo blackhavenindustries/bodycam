@@ -67,9 +67,16 @@ def build(case, manifest_path, ffprobe, probe_video=probe, probe_cover=probe_ima
     if not filename or Path(filename).name != filename or '/' in filename or '\\' in filename:
         raise ValueError('Expected a lead thumbnail filename and title in upload-copy.md')
     title = title.strip()
-    long_description = (long_folder / 'upload-pack' / 'description.txt').read_text(encoding='utf-8-sig').strip()
+    pack = long_folder / 'upload-pack'
+    long_description = (pack / 'description.txt').read_text(encoding='utf-8-sig').strip()
+    hashtag_file = pack / 'rumble-hashtags.json'
+    if not hashtag_file.is_file():
+        raise ValueError('Missing approved long-form hashtag intent in upload-pack/rumble-hashtags.json')
+    long_intent = json.loads(hashtag_file.read_text(encoding='utf-8-sig'))
+    if not isinstance(long_intent, dict):
+        raise ValueError('Expected a JSON object in upload-pack/rumble-hashtags.json')
     specs = [{'kind': 'full', 'part': 0, 'title': title, 'description': long_description,
-              'hashtags': ['#PoliceBodycam', '#DUI', '#TrafficStop'],
+              'hashtags': long_intent.get('hashtags'), 'hashtag_exception': long_intent.get('hashtag_exception'),
               'video_path': videos[0],
               'cover_path': long_folder / 'upload-pack' / filename}]
     for row in sorted(source, key=lambda r: r['part']):
@@ -77,17 +84,18 @@ def build(case, manifest_path, ffprobe, probe_video=probe, probe_cover=probe_ima
             raise ValueError('Rumble source contains review issues')
         original_video, original_cover = Path(row['video']['path']), Path(row['cover']['path'])
         specs.append({'kind': 'short', 'part': row['part'], 'title': row['title'],
-                      'description': row['description'], 'hashtags': row['hashtags'],
+                      'description': row['description'], 'hashtags': row.get('hashtags'),
+                      'hashtag_exception': row.get('hashtag_exception'),
                       'video_path': short_folder / original_video.name,
                       'cover_path': short_folder / 'covers' / original_cover.name,
                       'video_ref': original_video, 'cover_ref': original_cover})
     results, queue = [], []
     for spec in specs:
-        title, description, tags = spec['title'], spec['description'], spec['hashtags']
-        if not title.strip() or len(title) > 100 or not description.strip() or len(description) > 5000:
-            raise ValueError('Rumble title or description invalid')
-        if len(tags) > 10 or any(not isinstance(tag, str) or not tag.strip() for tag in tags):
-            raise ValueError('Rumble tags invalid')
+        title, tags = spec['title'], spec['hashtags']
+        if not title.strip() or len(title) > 100:
+            raise ValueError('Rumble title invalid')
+        description = rumble_adapter.visible_description(
+            spec['description'], tags, spec.get('hashtag_exception'))
         video = asset(spec['video_path'], spec.get('video_ref'))
         cover = asset(spec['cover_path'], spec.get('cover_ref'))
         cover.update(probe_cover(cover['path'], ffprobe))

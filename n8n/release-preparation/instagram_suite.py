@@ -8,6 +8,8 @@ import subprocess
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
+from visible_hashtags import append_missing_hashtags
+
 
 def digest(path):
     checksum = hashlib.sha256()
@@ -52,9 +54,7 @@ def build(folder, ffprobe, probe_video=probe):
         if preview.get('account') != 'donut_dispatch' or preview.get('enabled') is not False or preview.get('status') != 'local_only':
             raise ValueError(f'Part {part} is not a local Instagram preview')
         caption = source['title'] + '\n\n' + source['description']
-        missing = [tag for tag in source['hashtags'] if tag not in caption.split()]
-        if missing:
-            caption += '\n\n' + ' '.join(missing)
+        caption = append_missing_hashtags(caption, source['hashtags'])
         if preview['caption'] != caption or len(caption) > 2200:
             raise ValueError(f'Part {part} caption differs from source or exceeds Instagram limit')
         assets = {}
