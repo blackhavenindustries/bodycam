@@ -13,6 +13,8 @@ Apply the [81 production standards](production-changes.md) throughout this workf
 
 ## Select received footage
 
+After reading Priority, look up the selected Case ID and release reference in the Video Request Tracker's [Commercial Use tab](https://docs.google.com/spreadsheets/d/1POfkZb9nHPFzg8NrrLFvbxbIyoKM82qmDrEDR38E8Ag/edit#gid=17122620). Show the agency response status, conditions, evidence and outstanding questions in the selection summary and Studio handoff. Mark missing or mismatched records unconfirmed. Preserve restrictions and flag conflicts for review. Neither delivery nor an agency's statement about its own restrictions resolves third-party rights or replaces release approval. Follow the [reply workflow](../discovery/README.md#track-commercial-use-replies) for updates.
+
 Start every inventory selection with the [live Priority tab](https://docs.google.com/spreadsheets/d/13mok6hBnD7Iq-ly__OhFBu27DPc3D-dn2qK-MZLZt64/edit?gid=322025985#gid=322025985). The Executive Producer reads it through Google Sheets in read-only mode. This is separate from [reranking](../.agents/skills/bodycam-incident-ranking/SKILL.md), discovery and records requests.
 
 1. Resolve tab names from metadata. Read the full used ranges of Priority and Footage, including headers and leading blanks. Optionally read Top 5 Editorial and Top 10 Deep Review. Save a private JSON object mapping tab names to their values arrays in a new dated file under `work/incident-ranking/`. Check the workbook modification time across reads and retry if it changes. Record the read time and Observed date. If unavailable, label a dated snapshot stale and identify any missing checks. Never silently substitute an archived ranking.
@@ -163,6 +165,8 @@ Sort each redaction table by start time in the edited video, from earliest to la
 Keep a separate, stable redaction ID. Sort by edit start time or cut point. Put untimed rows last. Explain the specific reason for each treatment and mark undocumented reasons as unknown.
 
 ## Review and approve agency requests
+
+Include both [commercial-use questions](../discovery/README.md#commercial-use-and-release-conditions) in emails and portal requests. On confirmation, register the inquiry and reconcile subsequent responses through [commercial-use tracking](../discovery/README.md#track-commercial-use-replies).
 
 1. Put the direct official request form or records contact in **Where to Request Footage** (Candidates column X) and the complete agency-facing text in **Full Request Draft** (column Y). Use the matching CSV template in `templates/review/records-request.csv` for local handoff. Research the incident date, location, agency and case or report number. Include the verified identifiers needed to locate the records and flag gaps in **Next action** (column W). Keep YouTube links, channel names and upload references in the research fields.
 2. Wait for explicit user approval before sending. Return material changes to the draft or recipient for review. Check the submission tracker, agency receipts and available account history for duplicates. Prefer the official agency portal and use the agency's listed records email as a fallback. Request an itemized estimate before any billable work.

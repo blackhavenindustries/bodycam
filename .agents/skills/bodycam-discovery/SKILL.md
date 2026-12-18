@@ -1,6 +1,6 @@
 ---
 name: bodycam-discovery
-description: Run on-demand discovery of U.S. police bodycam and investigation cases, rank new leads, and prepare verified records requests for approval. Use when asked to "Run bodycam discovery."
+description: Run on-demand bodycam discovery, prepare records requests, check incoming agency mail and track commercial-use replies for downloaded or requested footage.
 ---
 
 # Bodycam discovery
@@ -18,6 +18,8 @@ Run in the Bodycam workspace. Keep artifacts private. This workflow covers disco
 7. Verify each sent request with a portal confirmation and agency reference or email Sent evidence. Record method, date, evidence and acknowledgment status. Keep approval, sending, agency acknowledgment and footage availability distinct. Check existing portal or mail history before retrying any unclear submission. Record the next follow-up date using the agency's stated estimate or deadline when available. Refresh it on a material response. Record whether the request is awaiting acknowledgment, awaiting release, partially released, or blocked, with the reason and next action.
 
 ### Commercial use
+
+On every confirmed request, authorized agency inbox check and release intake, follow [reply tracking](../../../discovery/README.md#track-commercial-use-replies). Apply it to the entire open queue, including older releases and replies in new threads. For a mail-only check, skip scouting and drafting. Use the Video Request Tracker's Commercial Use tab. Resolve columns by header on every read and write. Commercial-use basis is beside Triage decision on Candidates. Preserve the separate Details entries for releases without a confirmed candidate.
 
 Include the [commercial-use questions](../../../discovery/README.md#commercial-use-and-release-conditions) in every new request. Check both paragraphs and the no-fee language during independent review. Record replies in the request log and update the tracker's commercial-use basis with the source. Leave unanswered terms unconfirmed.
 
