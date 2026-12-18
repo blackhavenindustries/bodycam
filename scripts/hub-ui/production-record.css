@@ -1,0 +1,45 @@
+.production-record {
+  margin-block: 1rem;
+}
+.production-record details {
+  border-top: 1px solid #384252;
+  padding: .65rem 0;
+}
+.production-record summary {
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.production-record form {
+  display: grid;
+  justify-items: start;
+  gap: .65rem;
+  margin-top: .65rem;
+}
+.production-record-entries {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
+  gap: .65rem;
+}
+.production-record fieldset {
+  margin: 0;
+  min-inline-size: 0;
+  border: 1px solid #384252;
+  border-radius: .4rem;
+}
+.production-record label {
+  display: grid;
+  gap: .25rem;
+  margin-block: .35rem;
+}
+.production-record input,
+.production-record select {
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: .45rem;
+  font: inherit;
+  color: inherit;
+  background: #10151c;
+  border: 1px solid #465368;
+  border-radius: .35rem;
+}

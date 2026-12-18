@@ -11,6 +11,7 @@ from pathlib import Path
 import re
 import sqlite3
 import tempfile
+from threading import Event
 
 import human_review
 
@@ -135,6 +136,14 @@ def manifest_cut(raw):
     sha, stamp = fingerprint(Path(cut["video"]))
     require(sha == cut["sha256"], "Video SHA-256 differs from the manifest")
     cut["videoStamp"] = stamp
+    for field in ("captions", "narration"):
+        if field == "captions" and cut.get(field):
+            companion = Path(cut[field])
+        elif field == "narration" and raw.get("narrationTranscript"):
+            companion = Path(media_path(raw["narrationTranscript"], TEXT, "narrationTranscript"))
+        else:
+            continue
+        cut[field + "Fingerprint"] = fingerprint(companion)[0]
     return cut
 
 
@@ -174,13 +183,22 @@ def ingest(path, expected=None):
         require(len(matches) <= 1, "Duplicate cut in existing catalog")
         if matches:
             previous = cuts[matches[0]]
-            if cut == previous:
+            if cut == {k: v for k, v in previous.items() if k != "revisionBaseline"}:
                 return "unchanged"
             require(expected and previous["sha256"] == expected,
                     "Cut already exists. Supply --replace-sha256 with its current hash.")
             require(cut["revision"] != previous["revision"] and cut["video"] != previous["video"],
                     "A replacement requires a fresh revision and video path")
             require(cut["project"] == previous["project"], "A replacement must keep the existing project")
+            if cut.get("previous") == previous["video"]:
+                baseline = {k: previous[k] for k in ("revision", "duration", "captionsFingerprint",
+                                                     "narrationFingerprint") if k in previous}
+                baseline["spans"] = [
+                    {**span, **({"source": "/human/media/" + hashlib.sha256(
+                        str(Path(span["source"]).resolve()).encode()).hexdigest()} if span.get("source") else {})}
+                    for span in previous.get("spans", [])
+                ]
+                cut["revisionBaseline"] = baseline
             cuts[matches[0]] = cut
         else:
             require(expected is None, "No existing cut matches --replace-sha256")
@@ -219,6 +237,8 @@ class StudioHandler(BaseHTTPRequestHandler):
     def do_GET(self):
         if not self.allowed():
             return self.send_error(403)
+        if self.path.partition("?")[0] in ("/human/publishing", "/human/production-record"):
+            return human_review.handle(self)
         self.path = self.path.partition("?")[0]
         if self.path == "/":
             self.path = "/human"
@@ -291,16 +311,19 @@ def main():
                 require(SHA256.fullmatch(args.replace_sha256), "--replace-sha256 requires a lowercase SHA-256")
             result = ingest(manifest, args.replace_sha256)
             print(result)
-            from thumbnail_recovery import run
-            raw = json.loads(manifest.read_text(encoding="utf-8-sig"))
-            if not raw.get("withheld") and not raw.get("deferred"):
-                print(run(Path(raw["video"]), expected=raw["sha256"]))
             return
         home = review_directory()
         require((home / "catalog.json").is_file(), "Register a cut with ingest before serving Studio")
         with ThreadingHTTPServer(("127.0.0.1", args.port), StudioHandler) as server:
+            from thumbnail_jobs import start_worker
+
+            stop = Event()
+            start_worker(stop)
             print(f"http://127.0.0.1:{server.server_port}/human", flush=True)
-            server.serve_forever()
+            try:
+                server.serve_forever()
+            finally:
+                stop.set()
     except KeyboardInterrupt:
         return
     except (OSError, ValueError, TypeError, KeyError, OverflowError, sqlite3.Error) as error:

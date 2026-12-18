@@ -9,8 +9,8 @@ import human_review
 from studio_server import ART, MOVIE, fingerprint, media_path, review_directory, write_catalog
 
 
-def register(video: Path, images: list[Path], sha256: str) -> str | None:
-    """Append a complete batch and return the cut ID, or None until Studio ingests it."""
+def register(video: Path, images: list[Path], sha256: str, *, guard=None) -> str | None:
+    """Activate an approved batch, or append imported artwork without starting generation."""
     root = Path.cwd().resolve()
     video = video.resolve(strict=True)
     movie = media_path(video.relative_to(root).as_posix(), MOVIE, "video")
@@ -55,8 +55,22 @@ def register(video: Path, images: list[Path], sha256: str) -> str | None:
                 raise ValueError("Previously registered artwork changed. Use a new filename.")
             if str(Path(relative).stat().st_mtime_ns) != item["stamp"]:
                 raise ValueError("Gemini artwork changed during registration")
-        updated = dict(videoStamp=video_stamp, images={**previous, **batch})
+        if guard is not None:
+            if not matches:
+                raise ValueError("The approved cut is no longer in Studio")
+            guard()
+        active = batch if guard is not None else {**previous, **batch}
+        updated = dict(videoStamp=video_stamp, images=active)
+        history = list(entry.get("history", []))
+        if previous and previous != active:
+            history.append(previous)
+        if history:
+            updated["history"] = history
         if exports.get(sha256) != updated:
+            # A new set with the same number of images also needs a new artwork review.
+            if matches and "playbackBinding" in matches[0]:
+                matches[0].pop("playbackBinding")
+                write_catalog(catalog, cuts)
             exports[sha256] = updated
             write_catalog(gallery, entries)
     return matches[0]["id"] if matches else None

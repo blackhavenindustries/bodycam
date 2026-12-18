@@ -80,6 +80,56 @@ class StudioServerTests(unittest.TestCase):
             self.ingest(dict(cut, video=invalid), ok=False)
         self.assertFalse((self.workspace / "analysis").exists())
 
+    def test_publishing_drafts_and_ai_recommendations_are_revision_bound(self):
+        cut = self.cut()
+        description = self.workspace / "deliverables" / "public-copy.txt"
+        description.write_text("Public title\n\nDraft copy\n\n#Bodycam\n", encoding="utf-8")
+        cut["description"] = "deliverables/public-copy.txt"
+        self.ingest(cut)
+        home = self.workspace / "analysis" / "human-review"
+        self.write_json(home / "publishing-defaults.json", {cut["id"]: {
+            "revision": "v1", "YouTube": {
+                "time": "2026-12-18T16:00", "timezone": "America/Chicago", "confirmed": True,
+            },
+        }})
+        self.write_json(home / "ai-resolutions.json", [dict(
+            cut=cut["id"], revision="v1", sha256=cut["sha256"], issue="cue-1", suggestion="Review the cue",
+        )])
+        port = self.start()
+        path = "/human/publishing"
+        query = f"{path}?cut={cut['id']}"
+        status, _, data = self.request(port, query)
+        self.assertEqual(status, 200, data)
+        result = json.loads(data)
+        self.assertEqual(result["platforms"]["YouTube"]["hashtags"], "#Bodycam")
+        self.assertTrue(result["platforms"]["YouTube"]["confirmed"])
+        self.assertEqual(result["platforms"]["Instagram"]["title"], "Public title")
+
+        body = dict(cut=cut["id"], revision="v1", sha256=cut["sha256"], platform="YouTube",
+                    fields=dict(title="Edited title", time="2026-12-19T16:00"))
+        headers = {"Content-Type": "application/json"}
+        status, _, data = self.request(port, path, "POST", body, headers)
+        self.assertEqual(status, 200, data)
+        result = json.loads(data)
+        youtube = result["platforms"]["YouTube"]
+        self.assertEqual(youtube["title"], "Edited title")
+        self.assertFalse(youtube["confirmed"])
+        self.assertEqual(youtube["confirmedTime"], "2026-12-18T16:00")
+        self.assertEqual(json.loads(self.request(port, query)[2]), result)
+        self.assertEqual(self.request(port, path, "POST", dict(body, revision="stale"), headers)[0], 400)
+        self.assertEqual(self.request(port, path, "POST", dict(body, sha256="0" * 64), headers)[0], 400)
+        self.assertEqual(self.request(port, path, "POST", dict(body, fields={"confirmed": "yes"}), headers)[0], 400)
+        catalog = json.loads(self.request(port, "/human/catalog")[2])
+        self.assertEqual(catalog[0]["aiRecommendations"], {"cue-1": "Review the cue"})
+        self.ingest(dict(self.cut(revision="v2"), description=cut["description"]),
+                    "--replace-sha256", cut["sha256"])
+        current = json.loads(self.request(port, query)[2])
+        self.assertEqual(current["revision"], "v2")
+        self.assertEqual(current["platforms"]["YouTube"]["title"], "Public title")
+        self.assertEqual(current["platforms"]["YouTube"]["confirmedTime"], "")
+        catalog = json.loads(self.request(port, "/human/catalog")[2])
+        self.assertEqual(catalog[0]["aiRecommendations"], {})
+
     def test_catalog_registers_distinct_cuts_and_requires_explicit_revision_update(self):
         cut, other = self.cut(), self.cut("demo-short-01")
         self.assertIn("registered", self.ingest(cut).stdout)
@@ -92,6 +142,27 @@ class StudioServerTests(unittest.TestCase):
         rows = json.loads((self.workspace / "analysis/human-review/catalog.json").read_text(encoding="utf-8"))
         self.assertEqual([(row["id"], row["revision"]) for row in rows],
                          [(cut["id"], "v2"), (other["id"], "v1")])
+
+    def test_baseline_only_for_linked_replacement(self):
+        first = self.cut()
+        for field, ext in (("captions", "vtt"), ("narrationTranscript", "txt")):
+            first[field] = f"deliverables/first.{ext}"
+            (self.workspace / first[field]).write_text("First", encoding="utf-8")
+        self.ingest(first)
+        second = dict(self.cut(revision="v2"), previous=first["video"],
+                      captions=first["captions"], narrationTranscript="deliverables/new.txt")
+        (self.workspace / second["narrationTranscript"]).write_text("New", encoding="utf-8")
+        self.ingest(second, "--replace-sha256", first["sha256"])
+        self.assertIn("unchanged", self.ingest(second).stdout)
+        catalog = self.workspace / "analysis/human-review/catalog.json"
+        row = json.loads(catalog.read_text(encoding="utf-8"))[0]
+        base = row["revisionBaseline"]
+        self.assertEqual(base["revision"], "v1")
+        self.assertEqual(base["captionsFingerprint"], row["captionsFingerprint"])
+        self.assertNotEqual(base["narrationFingerprint"], row["narrationFingerprint"])
+        self.assertTrue(base["spans"][0]["source"].startswith("/human/media/"))
+        self.ingest(self.cut(revision="v3"), "--replace-sha256", second["sha256"])
+        self.assertNotIn("revisionBaseline", json.loads(catalog.read_text(encoding="utf-8"))[0])
 
     def test_loopback_range_and_saved_feedback_with_agent_queue(self):
         cut = self.cut()
@@ -151,6 +222,51 @@ class StudioServerTests(unittest.TestCase):
         queue = json.loads(self.request(port, "/human/catalog")[2])[0]["agentQueue"]
         self.assertEqual(queue["current"], [])
         self.assertEqual(queue["history"][0]["issues"][0]["status"], "Superseded")
+
+    def test_suggestion_actions_keep_prior_feedback_and_map_current_flags(self):
+        cut = self.cut()
+        self.ingest(cut)
+        port = self.start()
+        headers = {"Content-Type": "application/json"}
+        binding = dict(cut=cut["id"], revision=cut["revision"], sha256=cut["sha256"])
+
+        def post(path, body, expected=200):
+            status, _, payload = self.request(port, path, "POST", body, headers)
+            self.assertEqual(status, expected, payload)
+            return json.loads(payload)
+
+        flag = post("/human/notes", dict(binding, time=3, action="flag", text="Original flag"))
+        fix = post("/human/notes", dict(binding, time=10, action="fix", issue="cue-1", text="Original fix"))
+        unmapped = post("/human/notes", dict(binding, time=24, action="flag", text="No source span"))
+        current = post("/human/suggestion", dict(binding, id=flag["id"], action="edit", text="Edited on v1"))
+        self.assertEqual(current["noteId"], flag["id"])
+
+        updated = self.cut(revision="v2")
+        updated["spans"][0].update(start=2, end=22)
+        self.ingest(updated, "--replace-sha256", cut["sha256"])
+        post("/human/suggestion", dict(binding, id=flag["id"], action="resolve"), expected=400)
+        binding["revision"] = updated["revision"]
+        post("/human/suggestion", dict(binding, id=unmapped["id"], action="reopen"), expected=400)
+        self.assertEqual(json.loads(self.request(port, "/human/notes")[2]), [])
+        active = dict(binding, id=flag["id"])
+        first = post("/human/suggestion", dict(active, action="resolve"))
+        self.assertEqual(first, post("/human/suggestion", dict(active, action="resolve")))
+        self.assertEqual(first["status"], "resolved")
+        edited = post("/human/suggestion", dict(active, action="edit", text="Edited on v2"))
+        self.assertEqual((edited["status"], edited["noteId"]), ("resolved", first["noteId"]))
+        self.assertEqual(post("/human/suggestion", dict(active, action="reopen"))["status"], "open")
+        fix_link = post("/human/suggestion", dict(binding, id=fix["id"], action="edit", text="Current fix"))
+
+        history = {row["id"]: row for row in json.loads(self.request(port, "/human/history")[2])}
+        self.assertEqual(history[flag["id"]]["text"], "Edited on v1")
+        self.assertEqual(history[flag["id"]]["suggestion"]["text"], "Edited on v2")
+        self.assertEqual(history[fix["id"]]["text"], "Original fix")
+        self.assertEqual(history[fix_link["noteId"]]["currentTime"], 12)
+        self.assertEqual(history[first["noteId"]]["currentTime"], 5)
+        self.assertEqual(history[first["noteId"]]["suggestionFrom"], flag["id"])
+        self.assertFalse(history[unmapped["id"]]["suggestion"]["canAct"])
+        current_rows = json.loads(self.request(port, "/human/notes")[2])
+        self.assertEqual([row["action"] for row in current_rows], ["flag", "resolve", "reopen", "flag"])
 
 
 if __name__ == "__main__":

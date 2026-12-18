@@ -13,13 +13,13 @@ def main():
     parser.add_argument("media", type=Path, help="Local source or rendered media")
     parser.add_argument("--ffmpeg", help="FFmpeg executable (defaults to PATH or tools/ffmpeg)")
     parser.add_argument("--noise-db", type=float, default=-45, help="Silence threshold in dB (default -45)")
-    parser.add_argument("--duration", type=float, default=1, help="Minimum silence in seconds (default 1)")
+    parser.add_argument("--duration", type=float, default=0.8, help="Minimum silence in seconds (default 0.8)")
     args = parser.parse_args()
     if not args.media.is_file():
         parser.error("media file does not exist")
     if args.duration <= 0 or args.noise_db >= 0:
         parser.error("duration must be positive and noise threshold must be negative")
-    local = next(Path("tools/ffmpeg").rglob("ffmpeg.exe"), None)
+    local = min(Path("tools/ffmpeg").rglob("ffmpeg.exe"), key=lambda path: ("master" in str(path).lower(), str(path)), default=None)
     ffmpeg = args.ffmpeg or shutil.which("ffmpeg") or (str(local) if local else None)
     if not ffmpeg:
         parser.error("FFmpeg not found; pass --ffmpeg")

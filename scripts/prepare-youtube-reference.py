@@ -14,7 +14,7 @@ def tool(name):
     local = ROOT / "tools" / "venv" / "Scripts" / (name + ".exe")
     if local.is_file():
         return str(local)
-    bundled = next((ROOT / "tools" / "ffmpeg").rglob(name + ".exe"), None)
+    bundled = min((ROOT / "tools" / "ffmpeg").rglob(name + ".exe"), key=lambda path: ("master" in str(path).lower(), str(path)), default=None)
     return str(bundled) if bundled else shutil.which(name) or name
 
 

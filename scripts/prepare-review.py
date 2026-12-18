@@ -7,6 +7,7 @@ import subprocess
 import sys
 import uuid
 from pathlib import Path
+from incident_source import REPO_ROOT, source_path
 
 IMAGE_TYPES = {".jpeg", ".jpg", ".png", ".webp", ".bmp", ".tif", ".tiff", ".avif", ".gif"}
 
@@ -49,8 +50,8 @@ def artwork_for_review(videos, inventory, root, parser):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--documentary", type=Path)
-    parser.add_argument("--shorts", type=Path, nargs="+", default=[])
+    parser.add_argument("--documentary", type=Path, required=True)
+    parser.add_argument("--shorts", type=Path, nargs="+", required=True)
     parser.add_argument("--brief", type=Path, required=True)
     parser.add_argument("--claims", type=Path, required=True)
     parser.add_argument("--rights", type=Path, required=True)
@@ -62,6 +63,8 @@ def main():
                         help="Validate independent passes or explicit current Studio overrides before Stage 5")
     parser.add_argument("--privacy-draft", type=Path, help="Original private manifest for this review")
     parser.add_argument("--artwork-inventory", type=Path, help="Per-video cover and gallery for offline cuts")
+    parser.add_argument("--timelines", nargs="+", type=Path,
+                        help="Exact case timelines defining the camera originals")
     parser.add_argument("--cut-id", action="append", default=[],
                         help="Limit Stage 5 assignments to a Studio cut and its bound artwork. Repeat per cut.")
     args = parser.parse_args()
@@ -70,21 +73,36 @@ def main():
     if bool(args.privacy_records) != bool(args.privacy_draft):
         parser.error("Supply --privacy-draft and --privacy-records together.")
 
-    videos = [path for path in (args.documentary, *args.shorts) if path is not None]
-    if not videos or len({p.resolve() for p in videos}) != len(videos):
-        parser.error("Supply at least one distinct export with --documentary or --shorts.")
+    videos = [args.documentary, *args.shorts]
+    if not args.shorts or len({p.resolve() for p in videos}) != len(videos):
+        parser.error("Supply one documentary and at least one distinct Short.")
     if any(video.suffix.lower() != ".mp4" for video in videos):
         parser.error("Each final export must be an MP4.")
 
+    root = Path.cwd().resolve()
+    if root == REPO_ROOT and not args.timelines:
+        parser.error("Supply --timelines to identify the selected case recordings in the shared workspace.")
+    try:
+        if args.timelines:
+            sources = sorted({source_path(shot) for timeline in args.timelines
+                              for shot in json.loads(timeline.read_text(encoding="utf-8-sig"))["shots"]
+                              if "start" in shot})
+        else:
+            sources = [source_path({})]
+    except ValueError as exc:
+        parser.error(str(exc))
+    if not sources:
+        parser.error("No incident sources in supplied timelines")
     groups = {
-        "source": [Path("source/original.webm")],
+        "source": sources,
         "evidence": [args.brief, args.claims, args.rights],
         "private_logs": [args.mutes, args.redactions],
         "exports": videos,
         "final_transcripts": [video.with_suffix(".srt") for video in videos],
         "packaging": args.packaging,
     }
-    root = Path.cwd().resolve()
+    if args.timelines:
+        groups["timelines"] = args.timelines
     bindings = artwork_for_review(videos, args.artwork_inventory, root, parser)
     packaging = dict.fromkeys(p.resolve() for p in args.packaging)
     for binding in bindings.values():

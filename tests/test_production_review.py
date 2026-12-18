@@ -82,6 +82,17 @@ class ProductionReviewTests(unittest.TestCase):
         return json.loads(self.run_cli("audit", self.pack, "--video", self.video,
                                       "--artwork", self.art, "--duration", "5").stdout)
 
+    def test_case_recording_matches_shared_camera_asset_when_supplied(self):
+        asset = "source/agency-case/originals/camera A.mp4"
+        self.cut["timeline"][0]["asset"] = asset
+        self.shared["incident_timeline"][0]["recordings"]["A"]["asset"] = asset
+        self.save()
+        self.assertEqual(self.audit()["issues"], [])
+
+        self.cut["timeline"][0]["asset"] = "source/agency-case/originals/camera B.mp4"
+        self.save()
+        self.assertIn("timeline/s1/source", {issue["id"] for issue in self.audit()["issues"]})
+
     def test_shared_incident_and_exact_export_studio_payload(self):
         clean = self.audit()
         self.assertEqual(clean["issues"], [])

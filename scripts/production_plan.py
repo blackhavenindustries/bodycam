@@ -64,7 +64,7 @@ def plan(case, cuts, performance=False, *, inventory=None, ignore_editorial=Fals
             add("lessons", "curator", findings, scope=prefix,
                 instruction="Propose a classification with confidence limits. Never change policy automatically.")
     else:
-        add("intake", "producer", instruction="Read docs/editing-playbook.md. For inventory work check live Priority, Footage, holds and Studio revisions. Verify rights and source scope.")
+        add("intake", "producer", instruction="Read docs/editing-playbook.md. For inventory work check live Priority, Footage, holds and Studio revisions. Verify rights and source scope. Assign a named case worker. Apply docs/production-changes.md and record commercial use, terms, correspondence and holds.")
         if selection:
             row = selection["cases"][0]
             reasons = []
@@ -102,31 +102,47 @@ def plan(case, cuts, performance=False, *, inventory=None, ignore_editorial=Fals
             step("retention-before", "retention", "storyboard", fresh=True,
                  instruction="Log storyboard ranges, viewer effect, proposed change and context tradeoff.")
             step("treatment", "privacy", "storyboard", instruction="Map all proposed reuses and masks.")
-            step("narration", "narration", "storyboard")
-            step("covers", "thumbnails", "storyboard",
-                 instruction="Plan a verified brief and 6–9 documentary or 3–4 Short photographic scenes, each with a distinct 2–5 word headline, preference tags and 3–5 reviewed interaction frames.")
-            step("creative", "creative", "retention-before", "treatment", "narration", "covers",
+            step("narration", "narration", "storyboard",
+                 instruction="Log each claim and source before recording. Preserve natural delivery." + (
+                     " Measure at least three seconds of spoken opening over moving footage." if name.startswith("short-") else ""))
+            step("creative", "creative", "retention-before", "treatment", "narration",
                  instruction="Record the creative decision before final rendering. Pending dialogue can proceed privately.")
             step("edit", "documentary" if name == "long-form" else "editor", "creative",
-                 instruction="Implement the approved cut, narration and artwork in its own revision folder.")
+                 instruction="Implement the approved cut and narration in its own revision folder.")
             for role in ("sound", "subtitles", "privacy"):
                 step(role, role, "edit", instruction="Inspect selected treatments and log corrections before export.")
             step("render", "producer", "sound", "subtitles", "privacy",
-                 instruction="Render locally. Preserve original media and bind exact private copies and artwork.")
-            step("qa", "technical", "render", fresh=True)
+                 instruction="Render locally. Preserve original media and bind exact private video copies.")
+            step("qa", "technical", "render", fresh=True,
+                 instruction="Run python scripts/audio-audit.py VIDEO --noise-db -50 --duration 0.8. Classify all intervals. Inspect the revision comparison and replay previous fixes.")
             step("retention-after", "retention", "render", fresh=True,
                  instruction="Watch the export first, then compare to the planned beats and record revised times.")
+            step("studio-preview", "producer", "qa", "retention-after", fresh=True,
+                 instruction=(
+                     "Follow docs/editing-playbook.md#coordinator-review. Watch the exact private draft "
+                     "in full with sound before reading other reviewers' notes. Compare opening and "
+                     "interior silence against the verified source audio. Check burned-in captions and "
+                     "verify speaker labels against the source. Check pacing, playback speed, broken "
+                     "continuity, missing narration bridges, excessive masking and unexplained "
+                     "earlier-event labels. Log timed evidence and any playback gaps. Register the "
+                     "exact private draft in Studio, import timed and whole-cut findings and keep "
+                     "untimed holds in the audit. Collect playback decisions independently of release. Require a non-editor. Replay previous fixes, reconcile the claim register and log quality and readiness."
+                 ))
+            step("edit-approval", None, "studio-preview",
+                 instruction="Watch the exact edit with sound and use Approve cut in Studio. Return changes before starting artwork. Each revision requires its own decision.")
+            step("covers", "thumbnails", "edit-approval",
+                 instruction="Plan a verified brief and 6–9 documentary or 3–4 Short photographic scenes, each with a distinct 2–5 word headline, preference tags and 3–5 reviewed interaction frames.")
             step("artwork-refs", "privacy", "qa", "covers",
                  instruction="Inspect participant and interaction stills from the selected edit, holds and the exact brief. Record permitted references with hashes in the thumbnail sidecar.")
             step("gemini", "thumbnails", "artwork-refs",
                  instruction="Run scripts/thumbnails.py on the private video. Check three long-form or two Short finalists for distinct fictional faces. Keep the mobile picker separate. Log pending batches.")
-            step("studio-preview", "producer", "qa", "retention-after", "gemini",
-                 instruction="Register the exact private draft in Studio, verify its Gemini gallery, import timed and whole-cut findings and keep untimed holds in the audit. Collect playback decisions independently of release.")
-            step("privacy-1", "privacy", "studio-preview", fresh=True,
+            step("gallery", "producer", "gemini",
+                 instruction="Verify generated choices, full-size preview, selection and download in Studio. Keep previous source frames separate. Record incomplete batches and rebind the exact artwork for review.")
+            step("privacy-1", "privacy", "studio-preview", "gallery", fresh=True,
                  instruction="Default Stage 4.5 route only. Inspect every frame, audio and bound artwork.")
             step("privacy-2", "privacy", "privacy-1", fresh=True,
                  instruction="Only after a clean first pass. Assign a different reviewer. A failure resets the pair.")
-            step("override", None, "studio-preview",
+            step("override", None, "studio-preview", "gallery",
                  instruction="Optional alternative only. Confirm full playback with sound and explicitly override this eligible cut and bound artwork.")
             gate = step("4.5", "producer", instruction="Verify one eligible route with the exact privacy manifest.")
             tasks[gate]["requires_any"] = [scope + "privacy-2", scope + "override"]
@@ -141,7 +157,7 @@ def plan(case, cuts, performance=False, *, inventory=None, ignore_editorial=Fals
             step("deliver", "producer", "signoff", instruction="Verify required gates. Local delivery only.")
             done.append(step("lessons", "curator", "deliver",
                              instruction="Return proposed lessons to the single coordinator. Also capture lessons during corrections."))
-        add("handoff", "producer", done, instruction="Reconcile submissions once. Preserve case history and update verified guidance locally.")
+        add("handoff", "producer", done, instruction="Reconcile submissions once. Preserve case history and update verified guidance locally. Append lessons, recurrence and remaining owners for each cycle.")
     return {**({"inventory": selection} if selection else {}), "case": case, "mode": "performance" if performance else "production",
             "status": "plan only", "tasks": list(tasks.values())}
 

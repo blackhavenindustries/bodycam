@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Human Review · Bodycam Studio</title>
 <link rel="stylesheet" href="/human.css">
+<link rel="stylesheet" href="/human/production-record.css">
+<script src="/human/production-learning.js" defer></script>
+<script src="/human/production-record.js" defer></script>
 <script src="/human.js" defer></script>
 </head>
 <body>
@@ -13,6 +16,7 @@
 <aside class="sidebar"><h1>Review queue <span id="queue-count"></span></h1><p id="totals"></p><nav id="queue" aria-label="Review queue"></nav></aside>
 <section class="work" aria-label="Review workspace">
 <p id="load-status" role="status">Loading review queue…</p>
+<section id="publishing-workspace" aria-label="Publishing summary" hidden></section>
 <div id="workspace" hidden>
 <header class="cut-heading"><div><p id="case-name" class="case"></p><h2 id="cut-title"></h2><p id="cut-meta"></p></div>
 <div class="header-decision"><details id="decision-menu"><summary id="cut-state" class="badge"></summary><div class="header-decision-actions">
@@ -20,6 +24,16 @@
 <button type="button" data-decision="approve">Approve cut</button>
 <button type="button" data-decision="fix">Return for fixes</button>
 <button type="button" data-decision="skip">Skip cut</button>
+<button type="button" id="arc-cut">Archive</button>
+<label>Local release status
+<select id="release-label" title="Queue label only. Does not schedule or publish.">
+<option value="">Unmarked</option>
+<option>Scheduled</option>
+<option>Published</option>
+</select></label>
+<script type="application/json" id="release-records">
+{"2024-43826-long-form@E28":"Scheduled","2024-43826-short-01@E15":"Scheduled","2024-43826-short-02@E18":"Scheduled","2024-43826-short-03@E20":"Scheduled","2024-43826-short-04@E16":"Scheduled"}
+</script>
 </div></details><button type="button" id="approve-top" data-decision="approve" aria-haspopup="dialog" aria-controls="approve-dialog">Approve cut</button><small id="header-save-status" role="status"></small></div></header>
 <div class="mode-bar" aria-label="Playback mode">
 <button type="button" data-mode="original" aria-pressed="true">Original comparison</button>
@@ -28,7 +42,7 @@
 <button type="button" data-mode="previous" aria-pressed="false">Previous comparison</button>
 </div>
 <div id="players" class="players">
-<div class="monitor"><div class="monitor-label"><span>Current cut</span><span id="edit-speed" role="status" aria-atomic="true"></span><span id="edit-clock"></span></div><video id="edit" controls playsinline preload="metadata"></video></div>
+<div class="monitor"><div class="monitor-label"><span>Current cut</span><button type="button" id="focus-mode" aria-pressed="false" aria-controls="players" title="Keep video visible while you scroll">Focus mode</button><span id="edit-speed" role="status" aria-atomic="true"></span><span id="edit-clock"></span></div><video id="edit" controls playsinline preload="metadata"></video></div>
 <div id="compare-monitor" class="monitor"><div class="monitor-label"><span id="compare-title">Mapped original</span><span id="source-clock"></span></div><div class="video-frame"><video id="compare" muted playsinline preload="metadata" aria-label="Comparison video"></video><p id="source-message" hidden></p></div></div>
 <div class="monitor" id="external" hidden>
 <div class="monitor-label"><select aria-label="Competitor video" id="publisher"></select><a id="watch-link" target="_blank" rel="noopener noreferrer">Open on YouTube ↗</a></div>
@@ -36,7 +50,7 @@
 <div class="external-help">The edits have separate clocks. Match the event, then flag our cut. If playback is restricted, open the YouTube link.</div>
 </div>
 </div>
-<nav id="speed-changes" aria-label="Speed changes" hidden><strong>Speed changes</strong><div id="speed-jumps"></div></nav>
+<details id="speed-changes" hidden><summary>Speed changes</summary><div id="speed-jumps"></div></details>
 <div class="transport">
 <button type="button" id="rewind" title="Left arrow">−5 s</button><button type="button" id="forward" title="Right arrow">+5 s</button>
 <button type="button" id="source-audio" aria-pressed="false">Source audio</button>
@@ -45,27 +59,26 @@
 <label id="caption-toggle"><input type="checkbox" id="captions-on"> Captions</label>
 <button type="button" id="thumbnail-quick" aria-controls="thumbnail-panel" hidden>Thumbnails</button>
 </div>
-<section class="sources" aria-label="Reference material">
-<div><strong>Raw footage</strong><button id="copy-folder">Copy folder</button><code id="folder-path"></code>
-<button id="copy-original">Copy file path</button><span id="current-camera"></span></div>
-<div><strong>Competitor videos</strong><div id="reference-links"></div></div>
-</section>
 <div id="review-content" class="details">
-<section class="panel suggestions-panel" aria-labelledby="suggestions-title"><h3 id="suggestions-title">Previous suggestions</h3><div id="suggestions" tabindex="0" role="region" aria-labelledby="suggestions-title"></div></section>
-<section class="panel" id="manual-panel"><h3><span id="review-heading">Timestamped issues</span> <span id="issue-count"></span></h3><div id="review-tools" hidden><p>Start 2 seconds early · Times refer to the current edit.</p><div class="review-filters"><select id="review-kind" aria-label="Review category"></select><label><input id="review-open" type="checkbox"> Open only</label><button type="button" id="review-next">Next ↓</button></div><small id="review-position"></small></div><div id="row-save-status" role="status"></div><div id="issues"></div><details id="agent-archive" hidden><summary>Superseded agent findings</summary><div id="agent-history"></div></details></section>
+<div class="review-pair">
+<section class="panel suggestions-panel" aria-labelledby="suggestions-title"><h3 id="suggestions-title">Previous suggestions</h3><div class="review-filters"><select id="suggestion-kind" aria-label="Suggestion category"></select><label><input id="suggestion-open" type="checkbox"> Open only</label><button type="button" id="suggestion-next">Next ↓</button></div><p id="suggestion-save-status" role="status"></p><div id="suggestions" tabindex="0" role="region" aria-labelledby="suggestions-title"></div></section>
 <section class="panel feedback-panel"><h3>Feedback</h3><div id="manual-focus" hidden></div><p id="feedback-target"></p>
 <label id="yt-time-label" hidden>YouTube time (optional) <input id="yt-time" placeholder="mm:ss" maxlength="12"></label>
 <label for="feedback">Review note</label><textarea id="feedback" rows="4" placeholder="What should change?"></textarea>
 <div class="actions"><button type="button" data-action="approve">Approve</button><button type="button" data-action="fix">Needs fix</button><button type="button" data-action="escalate">Escalate</button><button type="button" data-action="skip">Skip</button><button type="button" data-action="resolve">Resolve</button><button type="button" data-action="flag">Flag current time</button></div>
 <div id="cut-decisions"><h4>Cut decision</h4><p id="playback-state"></p><small>For private review only. No publishing action.</small><div class="actions"><button type="button" data-decision="approve">Approve cut</button><button type="button" data-decision="fix">Return for fixes</button><button type="button" data-decision="skip">Skip cut</button></div></div>
 <p id="save-status" role="status"></p></section>
+</div>
+<section class="panel" id="manual-panel"><h3><span id="review-heading">Timestamped issues</span> <span id="issue-count"></span></h3><div id="review-tools" hidden><p>Start 2 seconds early · Times refer to the current edit.</p><div class="review-filters"><select id="review-kind" aria-label="Review category"></select><label><input id="review-open" type="checkbox"> Open only</label><button type="button" id="review-next">Next ↓</button></div><small id="review-position"></small></div><div id="row-save-status" role="status"></div><div id="issues"></div><details id="agent-archive" hidden><summary>Superseded agent findings</summary><div id="agent-history"></div></details></section>
 <section class="panel"><h3>Transcript</h3><div id="transcript"></div></section>
 <section class="panel"><h3>Packaging</h3><div id="packaging"></div></section>
 <section class="panel thumbnail-panel" id="thumbnail-panel" aria-labelledby="thumbnail-heading" hidden>
 <div class="thumbnail-heading"><div><h3 id="thumbnail-heading" tabindex="-1">Thumbnail options</h3><p id="thumbnail-context"></p></div><span class="badge" id="thumbnail-withheld" hidden>Withheld</span></div>
 <div class="thumbnail-preference"><strong id="thumbnail-preference"></strong><div id="thumbnail-preference-actions" class="actions"></div></div>
 <p id="thumbnail-status" role="status"></p>
+<div class="thumbnail-workflow"><p id="thumbnail-workflow-status"></p><button type="button" id="thumbnail-refresh">Check for artwork</button></div>
 <div id="thumbnail-grid" class="thumbnail-grid"></div>
+<details id="thumbnail-source-options" hidden><summary id="thumbnail-source-summary">Source frames</summary><div id="thumbnail-source-grid" class="thumbnail-grid"></div></details>
 <dialog id="thumbnail-dialog" aria-labelledby="thumbnail-dialog-title">
 <header><h3 id="thumbnail-dialog-title"></h3><form method="dialog"><button autofocus>Close</button></form></header>
 <div id="thumbnail-preview"></div>
@@ -75,6 +88,11 @@
 </section>
 <section class="panel history-panel"><h3>Review history</h3><div id="history"></div><a href="/human/feedback.csv" download>Download feedback CSV</a></section>
 </div>
+<section class="sources" aria-label="Reference material">
+<div><strong>Raw footage</strong><button id="copy-folder">Copy folder</button><code id="folder-path"></code>
+<button id="copy-original">Copy file path</button><span id="current-camera"></span></div>
+<div><strong>Competitor videos</strong><div id="reference-links"></div></div>
+</section>
 <details class="shortcuts"><summary>Keyboard shortcuts</summary><p><kbd>Space</kbd> Play/pause · <kbd>←</kbd> / <kbd>→</kbd> Seek 5 seconds · <kbd>L</kbd> Loop issue · <kbd>F</kbd> Pause and write a note · <kbd>N</kbd> Next issue · <kbd>A</kbd> Approve issue · <kbd>R</kbd> Needs fix · <kbd>O</kbd> Original comparison · <kbd>C</kbd> Open competitor reference</p></details>
 </div>
 </section>
@@ -84,6 +102,7 @@
 <h3 id="approve-title">Approve this cut</h3>
 <strong id="approve-version"></strong>
 <p>By approving, I confirm I watched this entire version at normal speed with sound.</p>
+<p>Approval starts the thumbnail workflow for this edit. Only reviewed reference stills and a non-identifying brief may be sent to Gemini. You choose the artwork separately.</p>
 <label id="override-choice"><input type="checkbox" id="override-privacy"> Override Stage 4.5 for this cut</label>
 <p id="override-scope"></p>
 <p>Independent privacy checks stay on record. This decision does not publish anything or skip stages 5–7.</p>

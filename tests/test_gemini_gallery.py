@@ -37,6 +37,23 @@ class GeminiGalleryTest(unittest.TestCase):
         cuts, assets = human_review.catalog()
         return cuts[self.entry["id"]], assets
 
+    def test_new_approved_batch_replaces_only_after_guard_and_invalidates_equal_count_binding(self):
+        self.asset(str(self.catalog), json.dumps([self.entry]).encode())
+        gemini_gallery.register(self.video, [self.first], self.sha, guard=lambda: None)
+        self.catalog.write_text(json.dumps([self.entry]), encoding="utf-8")
+        def revoked():
+            raise ValueError("revoked")
+        with self.assertRaisesRegex(ValueError, "revoked"):
+            gemini_gallery.register(self.video, [self.second], self.sha, guard=revoked)
+        self.assertIn("playbackBinding", self.load()[0])
+        gemini_gallery.register(self.video, [self.second], self.sha, guard=lambda: None)
+        cut, assets = self.load()
+        self.assertNotIn("playbackBinding", cut)
+        self.assertEqual([assets[o["url"]] for o in cut["thumbnailOptions"]], [self.second.resolve()])
+        index = json.loads((human_review.HOME / human_review.GEMINI_GALLERY).read_text(encoding="utf-8"))
+        self.assertIn(self.first.as_posix(), index[self.video.as_posix()][self.sha]["history"][0])
+        self.assertTrue(self.first.exists())
+
     def test_pending_batch_merges_with_existing_gallery_and_keeps_catalog_approval(self):
         index = Path("analysis/100 - Case/review/take-e/R1/long-form/gallery/gallery.json")
         legacy = self.asset(str(index.with_name("legacy.jpg")), b"legacy")

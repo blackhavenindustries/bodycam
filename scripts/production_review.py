@@ -9,6 +9,7 @@ import sys
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
+from incident_source import source_asset
 
 CUT_SECTIONS = ("timeline", "claims", "privacy", "retention", "independent_review", "issues")
 INCIDENT_SECTIONS = ("evidence", "incident_timeline", "early_privacy")
@@ -238,8 +239,10 @@ def inspect(data, video_hash, artwork):
             continue
         moment = moments.get(str(row.get("moment")), {})
         recording = moment.get("recordings", {}).get(str(row.get("camera")), {})
+        asset = source_asset(row.get("asset"))
         if (
-            row.get("type") != "footage" or row.get("asset") != "source/original.webm"
+            row.get("type") != "footage" or asset is None
+            or ("asset" in recording and asset != source_asset(recording["asset"]))
             or not moment or not filled(row.get("camera"))
             or not within(row.get("source"), recording.get("source"))
             or not within(row.get("camera_source"), recording.get("camera_source"))

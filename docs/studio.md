@@ -1,8 +1,22 @@
 # Run Studio locally
 
+## Production records and comparison
+
+Open a cut and expand Production records. Save each section before switching cuts. Readiness and the five quality dimensions are reviewer-entered assessments. Record the owner and evidence in notes. A blank is unknown. Existing approvals, recorded schedules and holds remain authoritative. Rights are shared by project. Other records belong to the cut, revision and video hash. Data stays in analysis/human-review/production-records.sqlite.
+
+Use Narration evidence to record a timed claim and jump to its edit time. Only enter a public URL when independently checked for public use. Publishing summary can append verified, named-reviewer links to an editable draft. Check and save the result. Never put a private record link in the public URL field.
+
+For a replacement manifest set `previous` to the exact prior video path and supply separate `captions` and optional `narrationTranscript` (relative .txt or .md under an allowed media root). Previous comparison shows available duration, span changes and registered text fingerprints. A missing baseline stays unavailable. These comparisons cannot establish audiovisual correctness. Replay changes and former repairs. For verified AI fixes include `--suggestion`, `--correction-time` in current seconds and `--verification` with the reason in studio_resolve_ai.py. Check Play correction and reopen failures.
+
+Publishing summary groups named Needs fix topics across cuts. For authorized performance reviews use the [example schema](../templates/review/performance-review.example.json) at analysis/human-review/performance-review.json. Compare seven-day views within the same platform and format. Timing suggestions need two distinct weekday/hour slots with at least two publications each. Check timezone, sample size and cohort before using any suggestion. Approved lessons remain advisory. No control here schedules or publishes.
+
 Studio opens a private human review room for reviewed local export files. The room shows timestamped agent findings beside the cut, and saves human notes and decisions against the selected revision. Technical QA, private playback, privacy review, legal review and release approval remain in the [production playbook](long-form-production-playbook.md).
 
-[Gemini artwork](gemini-production.md) enters the exact-cut gallery automatically when a reviewed batch completes. Refresh Studio to see new options.
+Wait for the user to choose **Approve cut** after full playback with sound in Studio. Apply this separately to each documentary and Short revision. Only then start the Thumbnail Designer and reviewed Gemini workflow. Return its generated options to the matching Studio gallery for selection. A new edit requires new approval. Artwork review and release approval remain separate.
+
+[Gemini artwork](gemini-production.md) enters the exact-cut gallery automatically when a reviewed batch completes. Open **Thumbnails** to compare the generated options, enlarge one, save a local copy or select a preference. Older source frames stay available separately. Selection never publishes or schedules a post.
+
+For a long video, choose a primary thumbnail and up to two alternatives for A/B testing. The primary appears in the packaging preview and counts toward future preference ranking. Alternatives stay with this revision for comparison. You can promote an alternative, remove it or clear the set. Shorts retain a single selection. Studio saves these decisions locally. Starting a platform experiment is a separate action.
 
 ## Register a cut and start Studio
 
@@ -27,7 +41,7 @@ Create one private manifest per rendered cut. This example uses a fictional cut 
   "video": "deliverables/synthetic-v1.mp4",
   "duration": 720,
   "spans": [
-    {"start": 0, "end": 15, "camera": "Agency camera", "source": "source/original.webm", "offset": 28.5}
+    {"start": 0, "end": 15, "camera": "Agency camera", "source": "source/2026-00000/camera-a.mp4", "offset": 28.5}
   ],
   "issues": [
     {"id": "context-1", "topic": "Context", "text": "Review the overlay at the transition.", "time": 14.5}

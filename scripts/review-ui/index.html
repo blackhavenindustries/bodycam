@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Bodycam Studio · Review</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark">B</span><span>BODYCAM <b>STUDIO</b></span
+        ><span class="divider"></span><span class="muted">Review room</span>
+      </div>
+      <div class="connection">
+        <i></i><span id="connection">Connecting</span>
+      </div>
+    </header>
+    <main>
+      <section class="heading">
+        <div>
+          <p class="overline">LOCAL PRODUCTION / EDIT REVIEW</p>
+          <h1 id="case">Review room</h1>
+          <p class="subtitle">
+            Compare edits, mark a frame, and send your notes in one pass.
+          </p>
+        </div>
+        <div class="heading-actions">
+          <button id="refresh" class="quiet">Refresh status</button
+          ><button id="restore" class="quiet">Restore selected version</button>
+        </div>
+      </section>
+      <section class="workspace">
+        <div class="review-area">
+          <div class="section-heading">
+            <div>
+              <h2>Version comparison</h2>
+              <p>
+                Playback follows edited time. Versions may have different cuts.
+              </p>
+            </div>
+            <span class="key"><i></i> LOCAL FILES</span>
+          </div>
+          <div class="players">
+            <article class="player">
+              <div class="player-head">
+                <div>
+                  <span class="player-label">LEFT VIEW</span
+                  ><select id="leftSelect" aria-label="Left version"></select>
+                </div>
+                <span class="view-tag">REFERENCE</span>
+              </div>
+              <div class="video-wrap">
+                <video id="leftVideo" preload="metadata" playsinline></video
+                ><canvas
+                  id="leftCanvas"
+                  aria-label="Draw a circle on the left video"
+                ></canvas>
+                <div class="empty-video">Select a version to review</div>
+              </div>
+              <div class="player-foot">
+                <span id="leftTime">00:00 / 00:00</span
+                ><button class="text-button mark" data-side="left">
+                  Draw circle
+                </button>
+              </div>
+            </article>
+            <article class="player">
+              <div class="player-head">
+                <div>
+                  <span class="player-label">RIGHT VIEW</span
+                  ><select id="rightSelect" aria-label="Right version"></select>
+                </div>
+                <span class="view-tag accent-tag">COMPARISON</span>
+              </div>
+              <div class="video-wrap">
+                <video id="rightVideo" preload="metadata" playsinline></video
+                ><canvas
+                  id="rightCanvas"
+                  aria-label="Draw a circle on the right video"
+                ></canvas>
+                <div class="empty-video">Select a version to review</div>
+              </div>
+              <div class="player-foot">
+                <span id="rightTime">00:00 / 00:00</span
+                ><button class="text-button mark" data-side="right">
+                  Draw circle
+                </button>
+              </div>
+            </article>
+          </div>
+          <div class="transport">
+            <button id="play" class="play" aria-label="Play both videos">
+              ▶</button
+            ><button id="back" class="transport-button" title="Back 5 seconds">
+              −5s</button
+            ><input
+              id="scrub"
+              type="range"
+              min="0"
+              max="1000"
+              value="0"
+              aria-label="Edited timeline"
+            /><button
+              id="forward"
+              class="transport-button"
+              title="Forward 5 seconds"
+            >
+              +5s</button
+            ><span id="masterTime" class="time">00:00</span
+            ><label class="sync"
+              ><input id="sync" type="checkbox" checked /> Sync</label
+            >
+          </div>
+          <p class="transport-help">
+            Select a view, pause, then draw or write a note. Times refer to the
+            edited video.
+          </p>
+          <div class="lower-grid">
+            <section class="panel changes">
+              <div class="panel-title">
+                <div>
+                  <h2>Changes in this version</h2>
+                  <p>Jump to an edit in the selected view.</p>
+                </div>
+                <span id="changeCount" class="count">0</span>
+              </div>
+              <div id="changes" class="list"></div>
+              <div class="proof-heading">
+                <h2>Comparison evidence</h2>
+                <p>
+                  Sampled differences against the preceding version. Review in
+                  context before resolving.
+                </p>
+              </div>
+              <div id="proof" class="proof-list"></div>
+            </section>
+            <section class="panel composer">
+              <div class="panel-title">
+                <div>
+                  <h2>Add a note</h2>
+                  <p id="noteContext">Choose a version to begin.</p>
+                </div>
+                <span class="count" id="draftCount">0 DRAFTS</span>
+              </div>
+              <label for="noteText">What should change?</label
+              ><textarea
+                id="noteText"
+                placeholder="Describe the change at this moment…"
+              ></textarea>
+              <div class="compose-actions">
+                <span id="drawingStatus">No frame markup</span
+                ><button id="addNote" class="secondary">Add to batch</button>
+              </div>
+              <div id="drafts"></div>
+              <button id="submitNotes" class="primary">
+                Submit notes <span id="submitCount"></span>
+              </button>
+            </section>
+          </div>
+        </div>
+        <aside class="sidebar">
+          <section class="side-section">
+            <div class="side-title">
+              <div>
+                <h2>Review notes</h2>
+                <p>Track feedback through each revision.</p>
+              </div>
+              <span id="noteCount" class="count">0</span>
+            </div>
+            <div id="notes" class="notes"></div>
+          </section>
+          <section class="side-section">
+            <div class="side-title">
+              <div>
+                <h2>Scene review</h2>
+                <p>Assigned reviews for the latest version</p>
+              </div>
+            </div>
+            <div id="assignments"></div>
+          </section>
+          <section class="side-section production">
+            <div class="side-title">
+              <div>
+                <h2>Production</h2>
+                <p>Live local status</p>
+              </div>
+              <span class="live"><i></i> LIVE</span>
+            </div>
+            <div id="jobs"></div>
+          </section>
+        </aside>
+      </section>
+    </main>
+    <div id="toast" role="status" aria-live="polite"></div>
+    <script src="app.js"></script>
+  </body>
+</html>

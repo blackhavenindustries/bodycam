@@ -41,7 +41,8 @@ def choices():
         key = note["cut"]
         prefix = f"[thumbnail-choice:v3] {key} {cuts[key]['revision']} "
         if note["action"] == "flag" and not note.get("issue") and note["text"].startswith(prefix):
-            latest[key] = note["text"][len(prefix):]
+            # Only the primary is an editorial preference. Alternatives are experiments.
+            latest[key] = note["text"][len(prefix):].partition("|")[0]
     votes = []
     with closing(sqlite3.connect(_path())) as db:
         for key, ident in latest.items():

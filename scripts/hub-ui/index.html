@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bodycam Studio · Productions</title><link href="/hub.css" rel="stylesheet"></head>
+<body><header><div class="wrap"><b><i>▮▮</i> BODYCAM <span>STUDIO</span></b><nav><a href="http://127.0.0.1:8771/human">Human review ↗</a><a href="/motion/">Motion studio ↗</a><span id="live" role="status">Connecting</span></nav></div></header>
+<main class="wrap"><div class="headline"><div><p class="kicker">LOCAL WORKSPACE</p><h1>Productions</h1></div><button id="refresh">↻ &nbsp; Refresh</button></div>
+<div id="stats"></div><details id="references"><summary>Reference analysis</summary><div id="reports"></div></details>
+<section><div class="filters"><input id="query" type="search" placeholder="Search cases, videos or revisions" aria-label="Search cases, videos or revisions">
+<select id="case" aria-label="Case or folder"><option value="">All cases and folders</option></select>
+<select id="filter" aria-label="Workflow status"><option value="">All videos</option><option>Review rooms</option><option>Open notes</option><option>On hold</option><option>Running</option><option>In review</option><option>File only</option><option>Needs attention</option></select></div>
+<div id="count" aria-live="polite"></div><div id="list"></div></section></main>
+<dialog><div class="bar"><strong id="filename"></strong><button id="close">Close</button></div><video controls playsinline preload="metadata"></video><p id="path"></p></dialog>
+<script src="/hub.js"></script></body></html>

@@ -4,17 +4,19 @@
 
 The curator records the evidence, scope, confidence, conflicts, decision owner and next test in private notes. Use **Established rule** for approved policy, **Validated learning** for reproducible evidence, **Experiment** for an idea with a metric and comparison window, **Rejected approach** for a failed test with its reason, and **Case-specific** for a local exception. Separate preferences from measured outcomes. The coordinator merges reusable lessons once after review. Community advice and [performance observations](performance-review.md) start as hypotheses. Preserve privacy and evidence standards across experiments.
 
-Updated December 16, 2026 · Reusable guidance for documentaries and Shorts
+Updated December 17, 2026 · Reusable guidance for documentaries and Shorts
 
 ## Start here
+
+Use the [numbered production standards](production-changes.md) for the full case and each revision. Preserve the source, timing and approval rules in this playbook.
 
 Consult this playbook before starting each new case and before revising any documentary or Short. Use it again when checking a private export. The [production workflow](production-workflow.md) gives the steps and the [long-form production playbook](long-form-production-playbook.md) covers editorial choices. Keep case evidence and approvals in the case folder.
 
 | When | What to do | What to keep |
 | --- | --- | --- |
 | Before editing | Verify authorized originals, agency records and restrictions. Map unique footage and camera overlap. | Camera index, timeline, source references and privacy concerns |
-| First pass | Build a complete documentary and each viable standalone Short. Work in parallel when changing several cuts. | Separate revision folders, captions, covers and source maps |
-| Before Studio | Watch the exported picture with sound. Inspect the changes, joins, masks, captions and artwork. Document any coverage gaps. | Technical checks and timestamped findings per file |
+| First pass | Build a complete documentary and each viable standalone Short. Work in parallel when changing several cuts. | Separate revision folders, captions and source maps |
+| Before Studio | Watch the exported picture with sound. Inspect the changes, joins, masks and captions. Document any coverage gaps. | Technical checks and timestamped findings per file |
 | During review | Show decisions that need human attention first. Keep the full history accessible. | Feedback mapped to the current cut, with original notes intact |
 | After changes | Repeat affected checks and bind the new files to Studio. | Exact revisions, file hashes, decisions and remaining holds |
 
@@ -29,7 +31,10 @@ Consult this playbook before starting each new case and before revising any docu
 
 **Documentary.** Aim for at least 12 substantive minutes where the material supports it. Count simultaneous views only once when assessing story length. Explain shorter runtimes and set aside source-poor cases without padding. Use moving footage with concise overlays. Reserve the sole standalone slide for the existing 12-second closing disclaimer.
 
-**Shorts.** Open on an immediately understandable moment and preserve enough lead-up to interpret it fairly. Frame for vertical viewing. Give each part a clear payoff and enough context to stand alone. Keep the approved logo and series number together where applicable. Use a short attributed close when it adds information. Omit the documentary disclaimer slide. Preserve decisions to skip or withhold individual cuts.
+**Shorts.**
+
+Start with at least three seconds of spoken narration over real moving incident footage. Time actual speech, excluding silence and titles. The publishing hook field alone cannot satisfy this check. Aim for a 3–5 second opening, then the essential setup, complete exchange and an earned payoff. The Retention Critic records the promised question, answer time, handoff and any context lost. Avoid repeating the next dialogue. Check the opening two seconds and important actions at phone size. Use a contextual CTA over moving footage only if it fits.
+Open on an immediately understandable moment and preserve enough lead-up to interpret it fairly. Frame for vertical viewing. Give each part a clear payoff and enough context to stand alone. Keep the approved logo and series number together where applicable. Use a short attributed close when it adds information. Omit the documentary disclaimer slide. Preserve decisions to skip or withhold individual cuts.
 
 ## Choose the camera and pace
 
@@ -38,10 +43,16 @@ Consult this playbook before starting each new case and before revising any docu
 | A long single-camera stretch | Inspect synchronized alternatives for a useful reaction, gesture or clearer view. Stay with the original when it tells the story best. | Review the longest uninterrupted shots and document why alternatives were excluded. |
 | An important moment appears on several cameras | Lead with the clearest view. Cut briefly to useful perspectives and return to the sequence. | Check sync at both ends against shared actions or sounds. Keep one continuous audio source where possible. |
 | An angle repeats an earlier moment | Label it **Replay · Alternate POV** and clearly resume the timeline. | A viewer should understand that the event happened once. |
-| Repetitive footage obscures the story | Speed up low-information portions. Keep consequential actions, requests for help, warnings and meaningful dialogue at normal speed. | Show the actual speed only during acceleration. Inspect first and last frames, badge animation and return to normal sound. |
+| Repetitive footage obscures the story | Speed up low-information portions. Keep consequential actions, requests for help, warnings and meaningful dialogue at normal speed. | Show the rounded speed badge only during eligible fast-forward footage. Inspect first and last frames, badge animation and return to normal sound. |
 | Footage is missing or time is omitted | Signal the gap and preserve relevant context on both sides. | Never imply uninterrupted time across a gap. |
 
 Choose the rate by watching the result. A rate that worked in one scene can hide crucial details in another. Protect sensitive audio before speeding it up, preserve pitch and listen through every join. Keep accelerated sound audible outside narration and necessary redactions. Omit redundant audio-status labels.
+
+### Fast-forward badges
+
+For documentaries and Shorts, round the on-screen speed to the nearest 0.5×, rounding halfway values upward. Hide the entire badge when the result is 1×. For example, hide 1.15×, show 1.35× and 1.6× as 1.5×, and show 1.75× as 2×. Keep exact timing and rates in the source map and Studio. The badge never changes picture speed, source audio or narration.
+
+Keep every animated arrow inside the blue box with padding at maximum travel. Check a full cycle at each displayed rate in the final export, including the first and last frames. Check that the label clears when acceleration ends and stays clear of captions, faces and the agency clock.
 
 ## Narration, sound and subtitles
 
@@ -54,7 +65,29 @@ Choose the rate by watching the result. A rate that worked in one scene can hide
 
 - Review faces, plates, identifiers, reflections, audio and sensitive situations in context. Distinguish original agency masking from editorial masking. Track the smallest reliable region through movement, obstruction, reappearance and frame edges. Keep necessary protection when uncertain.
 - Recheck each occurrence in alternate views, previews, replays, vertical crops, thumbnails and variants. Inspect motion through the whole shot. A clean still cannot establish continuous coverage.
-- Follow the [thumbnail skill](../.agents/skills/bodycam-thumbnail/SKILL.md). Use real incident frames and preserve actual expressions. For generated artwork, start a fresh regular saved Gemini web chat per new case and resume it using the privately saved link. Pair verified, non-identifying case details with a few privacy-reviewed frames from the selected edit showing participants and their actual interaction when case restrictions permit. Scout adjacent frames and alternate views, verify quoted words and compare at phone size. Prepare 6–9 photographic concepts per documentary and 3–4 per Short. Assign 3–5 reviewed interaction stills to each concept. Record camera and source time even when a cover frame is absent from the edit.
+- After the user approves the exact edit in Studio, follow the [thumbnail skill](../.agents/skills/bodycam-thumbnail/SKILL.md). Use real incident frames and preserve actual expressions. For generated artwork, start a fresh regular saved Gemini web chat per new case and resume it using the privately saved link. Pair verified, non-identifying case details with a few privacy-reviewed frames from the selected edit showing participants and their actual interaction when case restrictions permit. Scout adjacent frames and alternate views, verify quoted words and compare at phone size. Prepare 6–9 photographic concepts per documentary and 3–4 per Short. Assign 3–5 reviewed interaction stills to each concept. Record camera and source time even when a cover frame is absent from the edit.
+
+## Coordinator review
+
+### Revision acceptance
+
+- Record case, cut, revision, file hash, reviewer, listening device, watch coverage and interruptions. Watch unprompted at 1× on headphones before consulting notes. Log missing access honestly. An editor cannot certify their own repair.
+- Keep a timed ledger of claim, evidence type, source and locator, attribution, reviewer and status. Separate the sighting, later account and response. Trace each person’s disposition independently. A private locator stays private. Recheck narration and final captions against the exported times.
+- On each export run the sound command below. Classify every interval of 0.8 seconds or more. Keep a purposeful pause, preserve protected audio, repair a broken track, trim repetition or cover useful action with verified narration. Check alternate tracks and decoding before declaring sound missing. Measure the natural voice take before retiming picture, then inspect both dialogue joins.
+- Compare the prior revision and current map. Replay each prior correction and adjacent cuts, plus changed captions, overlays, masks and the ending. Watch the complete export for unrelated regressions. Use separate feedback records for new scope. Reopen a failure and retain its history.
+- Record story, retention, audio, accuracy and privacy evidence individually. For each failure supply time, defect category, production stage, owner and test for acceptance. Mark a specific AI fix only after verifying the exact revision. Give the reviewer a correction time, explanation, evidence and suggested replay. Retain unresolved items and human holds.
+- Check final gallery and mobile crops only after the approved edit and artwork handoff. Compare objects, clothing, setting, hands, lighting and actions. Preserve all existing review gates.
+
+### Full playback checklist
+
+Before human handoff, the production coordinator owns a first-viewer check of each exact documentary and Short. Use a fresh reviewer who did not edit the cut. Watch at normal speed with sound and player captions off before reading prior comments. Record what was confusing and when. Then compare the sources and review notes, and look for the same problem across the entire cut and sibling edits.
+
+- **Sound.** Run `python scripts/audio-audit.py VIDEO --ffmpeg PATH_TO_WORKING_FFMPEG --noise-db -50 --duration 0.8` on each export. Inspect the opening, every low interval, joins, narration exits and the end. Compare mapped original sound and intended mutes. Separate source silence, protected speech, natural pauses and mix errors. Check synchronized alternatives before proposing a bridge. Never invent sound or restore protected speech.
+- **Captions.** Check actual burned-in speech from the first word, including emergency calls and off-camera voices. Compare dialogue to cue gaps. Label verified speaker changes when attribution matters. Use neutral labels for unknown speakers and [unclear] for uncertain words. A sidecar alone cannot prove captions are visible.
+- **Pacing and continuity.** At every jump, ask what happened, who is speaking and why the picture changed. Flag repeated action, dead time and missing context. Test any requested speed against intelligibility, pitch, caption timing and evidence. Keep speed preferences case-specific. Suggest a short sourced narration bridge over relevant moving footage when needed.
+- **Picture and wording.** Compare each blackout with the original in motion, including entry and exit. Document what is readable and what the mask hides. Narrow only when safe. For each “earlier”, “later” or report reference, identify the event, its timing and attribution. Flag wording that implies the picture proves an unseen event.
+
+Log each finding privately with cut, revision, edit range, source and range, observation, proposed action, owner and recheck. Import timed findings to Studio and keep whole-cut gaps visible. If sound or motion cannot be reviewed, record missing coverage and assign a listening or viewing check. Continue private previews. Scans and transcripts cannot certify playback. Preserve independent reviews and human sign-off.
 
 ## Review and handoff
 
