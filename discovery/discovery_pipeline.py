@@ -30,6 +30,12 @@ REQUEST_FIELDS = ("Case ID", "Agency", "Records portal or recipient", "Request d
                   "Request status", "Owner or next action", "Destination verification",
                   "Duplicate check", "Official case number", "Exact scope", "Filing priority", "Queue")
 CRUISER_PRIORITY = {"door/window": 0, "divider/interior": 1, "seat": 1}
+REUSE_LANGUAGE = (
+    "Could you please confirm whether your agency imposes any restrictions on the "
+    "editing, redistribution, publication or commercial monetization of these released records?\n\n"
+    "If any restrictions apply, please identify the applicable statutory provision, "
+    "licensing requirement or release condition."
+)
 FEE_LANGUAGE = (
     "Please provide the records electronically. If any fee may apply, please send an "
     "itemized estimate and pause before any billable work. This request does not "
@@ -185,7 +191,8 @@ def request_draft(case, review):
         f"Subject: Public records request — {case['Incident date']} incident\n\n"
         f"Hello,\n\nUnder applicable public records law, I request records for this incident.\n\n"
         f"{case['Lookup identifiers']}\n\n"
-        f"Requested records\n{review['request_scope'].strip()}\n\n{FEE_LANGUAGE}\n\nThank you."
+        f"Requested records\n{review['request_scope'].strip()}\n\n"
+        f"{REUSE_LANGUAGE}\n\n{FEE_LANGUAGE}\n\nThank you."
     )
     draft = {
         "Case ID": case["Case ID"], "Agency": case["Agency"],

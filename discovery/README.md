@@ -4,6 +4,16 @@ Open Codex in the Bodycam workspace and say **Run bodycam discovery**. The [body
 
 Search for escalation during arrests and transport. Rank verified incidents with the 100-point score below and report the underlying YouTube counts. Verify availability of agency originals separately. For a reference-only search, stop after saving ranking and matched uploads.
 
+## Commercial use and release conditions
+
+Include both paragraphs in every new agency request before the no-fee language, including manually prepared emails and portal forms.
+
+> Could you please confirm whether your agency imposes any restrictions on the editing, redistribution, publication or commercial monetization of these released records?
+>
+> If any restrictions apply, please identify the applicable statutory provision, licensing requirement or release condition.
+
+Record the agency's response and supporting references in `Reuse terms or restrictions`. Keep unanswered questions marked unconfirmed, even after delivery.
+
 ## Execution audit
 
 For every discovery run, copy the [audit template](routing-audit-template.csv) to the private run folder as `routing-audit.csv`. Resume the same file after approval. Use the [stage assignments](../.agents/skills/bodycam-discovery/SKILL.md#model-routing-by-stage) and [exact model settings](../.agents/skills/bodycam-discovery/routing.csv) before launch.

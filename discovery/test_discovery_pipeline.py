@@ -98,6 +98,9 @@ class DiscoveryTest(unittest.TestCase):
         draft, reason = pipeline.request_draft(case(), review())
         self.assertFalse(reason)
         self.assertIn(pipeline.FEE_LANGUAGE, draft["Request draft"])
+        self.assertEqual(draft["Request draft"].count(pipeline.REUSE_LANGUAGE), 1)
+        self.assertIn("editing, redistribution, publication or commercial monetization", draft["Request draft"])
+        self.assertIn("statutory provision, licensing requirement or release condition", draft["Request draft"])
         self.assertEqual(draft["Request status"], "Generated draft")
         for field in ("duplicate_check", "incident_verified", "request_scope", "destination_evidence"):
             draft, reason = pipeline.request_draft(case(), review() | {field: ""})

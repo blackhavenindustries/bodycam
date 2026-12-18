@@ -17,6 +17,10 @@ Run in the Bodycam workspace. Keep artifacts private. This workflow covers disco
 6. Present the exact drafts and recipients together for a single explicit batch approval. Upon approval, recheck duplicates and submit every approved request that clears the account, eligibility and fee checks, in priority order. Follow the official workflow for the dedicated media records identity, account signup, and portal or official email submission. Request an itemized estimate and require the agency to pause before any billable work. Stop at payment, deposit or terms authorizing fees. Return material draft or recipient changes for approval.
 7. Verify each sent request with a portal confirmation and agency reference or email Sent evidence. Record method, date, evidence and acknowledgment status. Keep approval, sending, agency acknowledgment and footage availability distinct. Check existing portal or mail history before retrying any unclear submission. Record the next follow-up date using the agency's stated estimate or deadline when available. Refresh it on a material response. Record whether the request is awaiting acknowledgment, awaiting release, partially released, or blocked, with the reason and next action.
 
+### Commercial use
+
+Include the [commercial-use questions](../../../discovery/README.md#commercial-use-and-release-conditions) in every new request. Check both paragraphs and the no-fee language during independent review. Record replies in the request log and update the tracker's commercial-use basis with the source. Leave unanswered terms unconfirmed.
+
 ### Manage filing tabs
 
 Track the tabs opened for each case and each separate video or report form. As soon as a submission is confirmed, save its reference or Sent evidence, update and read back the tracker, then close its confirmation and any finished setup or duplicate tabs. Keep shared account pages until all dependent checks are complete. Preserve unsent work, uncertain submissions and unrelated tabs.
