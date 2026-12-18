@@ -135,7 +135,7 @@ class Hub(Review):
         return True
 
     def do_POST(self):
-        if self.allowed() and self.path in ("/human/notes", "/human/comment", "/human/suggestion", "/human/production-record", "/human/publishing"):
+        if self.allowed() and self.path in ("/human/notes", "/human/comment", "/human/suggestion", "/human/production-record", "/human/workflow", "/human/publishing"):
             return human_review.handle(self, post=True)
         if not self.allowed() or not self.route_cut():
             return self.send_error(403)
@@ -144,7 +144,7 @@ class Hub(Review):
     def do_GET(self):
         if not self.allowed():
             return self.send_error(403)
-        if self.path.partition("?")[0] in ("/human/publishing", "/human/production-record"):
+        if self.path.partition("?")[0] in ("/human/publishing", "/human/production-record", "/human/workflow"):
             return human_review.handle(self)
         self.path = self.path.split("?")[0]
         if self.path.startswith("/human"):

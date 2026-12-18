@@ -2,6 +2,8 @@
 
 ## Case ownership and revision handoff
 
+Use the [Workflow Improvement Tracker](workflow-tracker.md) to recover the case assignment, run the registered-cut audits and log evidence. Rerun changed inputs after edits. Check all affected cuts independently.
+
 Apply the [81 production standards](production-changes.md) throughout this workflow. Use the existing routing profiles, formats, source restrictions, approvals and privacy sequence below. For each case the master records a named worker, private case path, active revisions and open blockers. Route fixes back to that worker, with separate fresh reviewers. Never claim an assignment ran just because the planner emitted it.
 
 1. At intake, record intended use and dated jurisdiction evidence in Studio Rights. Check the agency’s actual terms, correspondence, restrictions and response status. Keep a private jurisdiction note with authority URL, checked date, scope, uncertainty and review date. Reconcile any authorized tracker entries after sends, bounces, retries or replies. A missing response is unresolved. Escalate material uncertainty before release.

@@ -530,11 +530,14 @@ def export(cuts):
 
 def handle(h, post=False):
     try:
+        if h.path.partition("?")[0] == "/human/workflow":
+            import workflow_tracker
+            return workflow_tracker.handle(h, post)
         if h.path.partition("?")[0] == "/human/production-record":
             import studio_production_record
             return studio_production_record.handle(h, post)
         if not post and h.path in ("/human/production-record.css", "/human/production-record.js",
-                                    "/human/production-learning.js"):
+                                    "/human/production-learning.js", "/human/workflow.js", "/human/workflow.css"):
             file = UI / h.path.rsplit("/", 1)[1]
             mime = "text/css" if file.suffix == ".css" else "text/javascript"
             return h.send_data(file.read_bytes(), mime + "; charset=utf-8")

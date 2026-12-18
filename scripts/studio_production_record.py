@@ -1,9 +1,11 @@
 """Persistent, local-only production records for Bodycam Studio."""
 import json
+import ipaddress
+import re
 import sqlite3
 from contextlib import closing
 from datetime import datetime, timezone
-from urllib.parse import parse_qs
+from urllib.parse import parse_qs, urlsplit
 
 STAGES = ("intake", "sources", "story", "edit", "technical", "coordinator", "facts",
           "retention", "privacy", "legal", "editorial", "artwork", "publishing", "release")
@@ -13,6 +15,35 @@ EVIDENCE = ("time", "claim", "type", "source", "reviewer", "publicUrl", "status"
 STATUSES = ("", "pending", "verified", "blocked", "not applicable")
 RIGHTS_STATUSES = ("", "under investigation", "permission requested", "permission granted",
                   "permission declined", "another documented basis")
+
+
+def validate_public_url(value):
+    if not value:
+        return
+    error = ValueError("Public citations must be HTTP or HTTPS URLs without credentials or private hosts")
+    if re.search(r"[\s\x00-\x1f\x7f\\]", value):
+        raise error
+    try:
+        url = urlsplit(value)
+        host = (url.hostname or "").rstrip(".").encode("idna").decode("ascii").lower()
+        port = url.port
+    except (ValueError, UnicodeError) as exc:
+        raise error from exc
+    if url.scheme not in ("http", "https") or not host or url.username is not None or url.password is not None:
+        raise error
+    if port == 0 or url.netloc.endswith(":"):
+        raise error
+    try:
+        address = ipaddress.ip_address(host)
+    except ValueError:
+        labels = host.split(".")
+        if (len(labels) < 2 or len(host) > 253 or not labels[-1][0:1].isalpha()
+                or labels[-1] in {"localhost", "local", "internal", "lan", "home", "corp", "onion"}
+                or any(not re.fullmatch(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?", label) for label in labels)):
+            raise error
+    else:
+        if not address.is_global or address.is_multicast or "%" in host:
+            raise error
 
 
 def normalize(kind, value):
@@ -31,8 +62,7 @@ def normalize(kind, value):
         for row in rows:
             if row["status"] not in STATUSES:
                 raise ValueError("Invalid evidence status")
-            if row["publicUrl"] and not row["publicUrl"].startswith(("https://", "http://")):
-                raise ValueError("Public citations must be HTTP or HTTPS URLs")
+            validate_public_url(row["publicUrl"])
         return rows
     if kind == "rights":
         data = clean(value, ("status", *RIGHTS))

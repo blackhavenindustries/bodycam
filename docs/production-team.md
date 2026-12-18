@@ -54,6 +54,8 @@ The planner reads this table directly. Each assignment has one lead and one conc
 
 ## Operating rules
 
+The coordinator checks the [tracker](workflow-tracker.md) before dispatch. Each assigned specialist supplies timed evidence, blockers and a test for the next reviewer. A case assignment records ownership without launching a chat.
+
 - Investigate the original evidence before showing the fact reviewer any other interpretation. The journalist and independent investigator are different assignments. Keep the investigator unaware of earlier conclusions until the primary assessment is recorded.
 - Have the retention critic mark both proposed storyboard times and actual exported times. Include the observation, viewer effect, alternative, supporting evidence, and what would be lost. Preserve important exchanges. Revisit the longest uninterrupted camera run. When no change is warranted, explain why.
 - The privacy investigator maps risks before editing, checks selected treatments in motion and returns for exact-file review. Assign a different inspector for the second pass. The [privacy guide](frame-privacy-review.md) defines the sole explicit per-cut substitution. A human decision in Studio never grants publishing authority.

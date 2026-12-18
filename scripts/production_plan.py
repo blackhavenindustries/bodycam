@@ -64,7 +64,7 @@ def plan(case, cuts, performance=False, *, inventory=None, ignore_editorial=Fals
             add("lessons", "curator", findings, scope=prefix,
                 instruction="Propose a classification with confidence limits. Never change policy automatically.")
     else:
-        add("intake", "producer", instruction="Read docs/editing-playbook.md. For inventory work check live Priority, Footage, holds and Studio revisions. Verify rights and source scope. Assign a named case worker. Apply docs/production-changes.md and record commercial use, terms, correspondence and holds.")
+        add("intake", "producer", instruction="Read docs/editing-playbook.md. For inventory work check live Priority, Footage, holds and Studio revisions. Verify rights and source scope. Read Workflow Improvement Tracker #1, route back to the named worker or record a new assignment with its reason. Apply docs/production-changes.md and record commercial use, terms, correspondence and holds.")
         if selection:
             row = selection["cases"][0]
             reasons = []
@@ -126,7 +126,7 @@ def plan(case, cuts, performance=False, *, inventory=None, ignore_editorial=Fals
                      "continuity, missing narration bridges, excessive masking and unexplained "
                      "earlier-event labels. Log timed evidence and any playback gaps. Register the "
                      "exact private draft in Studio, import timed and whole-cut findings and keep "
-                     "untimed holds in the audit. Collect playback decisions independently of release. Require a non-editor. Replay previous fixes, reconcile the claim register and log quality and readiness."
+                     "untimed holds in the audit. Collect playback decisions independently of release. Require a non-editor. Replay previous fixes, reconcile the claim register and log quality and readiness. Record first-watch findings in tracker #3 before notes, listening in #21 and handoff in #2 and #4. After registration run the local audits in docs/workflow-tracker.md once per case."
                  ))
             step("edit-approval", None, "studio-preview",
                  instruction="Watch the exact edit with sound and use Approve cut in Studio. Return changes before starting artwork. Each revision requires its own decision.")
@@ -137,7 +137,7 @@ def plan(case, cuts, performance=False, *, inventory=None, ignore_editorial=Fals
             step("gemini", "thumbnails", "artwork-refs",
                  instruction="Run scripts/thumbnails.py on the private video. Check three long-form or two Short finalists for distinct fictional faces. Keep the mobile picker separate. Log pending batches.")
             step("gallery", "producer", "gemini",
-                 instruction="Verify generated choices, full-size preview, selection and download in Studio. Keep previous source frames separate. Record incomplete batches and rebind the exact artwork for review.")
+                 instruction="Verify generated choices, full-size preview, selection and download in Studio. Keep previous source frames separate. Record incomplete batches and rebind the exact artwork for review. Refresh the audience report after gallery changes and review #58, #59 and #62.")
             step("privacy-1", "privacy", "studio-preview", "gallery", fresh=True,
                  instruction="Default Stage 4.5 route only. Inspect every frame, audio and bound artwork.")
             step("privacy-2", "privacy", "privacy-1", fresh=True,

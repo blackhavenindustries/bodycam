@@ -71,6 +71,8 @@ Keep every animated arrow inside the blue box with padding at maximum travel. Ch
 
 ### Revision acceptance
 
+Record each decision in the [tracker](workflow-tracker.md). Use transition and exchange candidates as replay points, never as evidence that a conversation is complete. Keep sampled frames separate from continuous watch coverage.
+
 - Record case, cut, revision, file hash, reviewer, listening device, watch coverage and interruptions. Watch unprompted at 1× on headphones before consulting notes. Log missing access honestly. An editor cannot certify their own repair.
 - Keep a timed ledger of claim, evidence type, source and locator, attribution, reviewer and status. Separate the sighting, later account and response. Trace each person’s disposition independently. A private locator stays private. Recheck narration and final captions against the exported times.
 - On each export run the sound command below. Classify every interval of 0.8 seconds or more. Keep a purposeful pause, preserve protected audio, repair a broken track, trim repetition or cover useful action with verified narration. Check alternate tracks and decoding before declaring sound missing. Measure the natural voice take before retiming picture, then inspect both dialogue joins.

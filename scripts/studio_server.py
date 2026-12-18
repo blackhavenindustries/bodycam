@@ -237,7 +237,7 @@ class StudioHandler(BaseHTTPRequestHandler):
     def do_GET(self):
         if not self.allowed():
             return self.send_error(403)
-        if self.path.partition("?")[0] in ("/human/publishing", "/human/production-record"):
+        if self.path.partition("?")[0] in ("/human/publishing", "/human/production-record", "/human/workflow"):
             return human_review.handle(self)
         self.path = self.path.partition("?")[0]
         if self.path == "/":

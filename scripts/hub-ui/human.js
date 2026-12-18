@@ -2142,6 +2142,10 @@ function followHash() {
   const issueId = route.get('issue');
   if ($('approve-dialog').open) $('approve-dialog').close();
   selectCut(item);
+  if (route.get('workflow') === '1') {
+    window.setTimeout(()=>document.dispatchEvent(new Event('studio-workflow')),0);
+    return;
+  }
   if (route.get('approval') === '1' && route.get('cut') === item.id && !item.withheld) {
     updateHash();
     $('approve-top').click();
@@ -2304,7 +2308,7 @@ function step(delta) {
 $('rewind').onclick = () => step(-5);
 $('forward').onclick = () => step(5);
 document.addEventListener('keydown', event => {
-  if (publishingProject || $('approve-dialog').open) return;
+  if (publishingProject || $('approve-dialog').open || $('workflow-dialog')?.open) return;
   if (!cut || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey ||
       event.target.closest('input, textarea, select, video, #thumbnail-panel, #suggestions, #decision-menu, [contenteditable=true]')) return;
   if (event.key === ' ' && event.target.closest('button, a, summary')) return;

@@ -2,6 +2,8 @@
 
 ## Production records and comparison
 
+The [Workflow Improvement Tracker](workflow-tracker.md) opens above the review queue. For new AI resolutions also provide --editor and --verifier with distinct names. The suggestion, correction time and verification evidence are required.
+
 Open a cut and expand Production records. Save each section before switching cuts. Readiness and the five quality dimensions are reviewer-entered assessments. Record the owner and evidence in notes. A blank is unknown. Existing approvals, recorded schedules and holds remain authoritative. Rights are shared by project. Other records belong to the cut, revision and video hash. Data stays in analysis/human-review/production-records.sqlite.
 
 Use Narration evidence to record a timed claim and jump to its edit time. Only enter a public URL when independently checked for public use. Publishing summary can append verified, named-reviewer links to an editable draft. Check and save the result. Never put a private record link in the public URL field.

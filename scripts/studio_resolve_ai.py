@@ -38,6 +38,13 @@ def record(cut_id, revision, sha256, reasons, suggestions=None, corrections=None
             correction = (corrections or {}).get(issue, {})
             time = correction.get("correctionTime")
             verification = correction.get("verification")
+            editor = correction.get("editor")
+            verifier = correction.get("verifier")
+            if not all(isinstance(x, str) and x.strip() for x in (suggestion, verification, editor, verifier)) or time is None:
+                raise ValueError("Supply one issue, suggestion, correction time, verification, editor and independent verifier")
+            if editor.strip().casefold() == verifier.strip().casefold():
+                raise ValueError("The editor cannot verify their own correction")
+            row.update(editor=editor.strip(), verifier=verifier.strip())
             if time is not None:
                 if type(time) not in (float, int) or not math.isfinite(time) or not 0 <= time < cut["duration"]:
                     raise ValueError("Correction time must be inside the current export")
@@ -58,6 +65,8 @@ if __name__ == "__main__":
     parser.add_argument("--suggestion", help="Specific follow-up for the reviewer")
     parser.add_argument("--correction-time", type=float, help="Verified time in seconds on the current export")
     parser.add_argument("--verification", help="Source, playback, or QA evidence for this correction")
+    parser.add_argument("--editor", required=True)
+    parser.add_argument("--verifier", required=True)
     args = parser.parse_args()
     record(args.cut, args.revision, args.sha256, {args.issue: args.reason}, {args.issue: args.suggestion},
-           {args.issue: {"correctionTime": args.correction_time, "verification": args.verification}})
+           {args.issue: {"correctionTime": args.correction_time, "verification": args.verification, "editor": args.editor, "verifier": args.verifier}})

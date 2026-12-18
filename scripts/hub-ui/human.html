@@ -9,11 +9,13 @@
 <script src="/human/production-learning.js" defer></script>
 <script src="/human/production-record.js" defer></script>
 <script src="/human.js" defer></script>
+<link rel="stylesheet" href="/human/workflow.css">
+<script src="/human/workflow.js" defer></script>
 </head>
 <body>
 <header class="masthead"><div><a href="/" class="back">← Hub</a><span class="brand">BODYCAM STUDIO</span></div><span class="private">● Private review · Originals may show sensitive details</span></header>
 <main>
-<aside class="sidebar"><h1>Review queue <span id="queue-count"></span></h1><p id="totals"></p><nav id="queue" aria-label="Review queue"></nav></aside>
+<aside class="sidebar"><h1>Review queue <span id="queue-count"></span></h1><p id="totals"></p><button id="workflow-open" type="button" hidden>Workflow Improvement Tracker</button><nav id="queue" aria-label="Review queue"></nav></aside>
 <section class="work" aria-label="Review workspace">
 <p id="load-status" role="status">Loading review queue…</p>
 <section id="publishing-workspace" aria-label="Publishing summary" hidden></section>
