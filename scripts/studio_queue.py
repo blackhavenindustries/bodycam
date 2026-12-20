@@ -12,9 +12,9 @@ import re
 import sqlite3
 
 STATUSES = {s.lower(): s for s in (
-    "Verified", "Processing", "Needs human attention", "Blocked", "Human override", "Superseded",
+    "Verified", "Processing", "Needs human attention", "Blocked", "Human override", "Superseded", "Deferred",
 )}
-ACTIONABLE = {"Needs human attention", "Blocked"}
+ACTIONABLE = {"Needs human attention", "Blocked", "Human override", "Deferred"}
 ISSUE_PREFIX = "agent:"
 
 
@@ -121,9 +121,11 @@ def read_queue(path, cut):
             (identity[0],),
         ).fetchall()
     current, history = [], []
-    for index, (number, revision, sha, created, body) in enumerate(rows):
+    restored = False
+    for number, revision, sha, created, body in rows:
         issues = json.loads(body)
-        if index == 0 and (revision, sha) == identity[1:]:
+        if not restored and (revision, sha) == identity[1:]:
+            restored = True
             current = [dict(issue, actionable=issue["status"] in ACTIONABLE) for issue in issues]
             continue
         archived = [dict(issue, previous_status=issue["status"], status="Superseded") for issue in issues]

@@ -10,13 +10,14 @@
       <button type="button" id="wf-close">Close</button></header>
     <div class="wf-controls"><select id="wf-cut" aria-label="Video and revision"></select>
       <select id="wf-filter" aria-label="Workflow status">
-        <option value="open">Still pending</option><option value="blocked">Blocked</option>
+        <option value="open">Still pending</option><option value="decision">Requires your decision</option><option value="worker">Production team work</option><option value="blocked">Blocked</option>
         <option value="verified">Reviewer verified</option><option value="implemented">Already implemented</option>
         <option value="excluded">Does not apply</option><option value="remaining">Original 46</option>
         <option value="all">All 81</option></select>
       <input id="wf-search" type="search" placeholder="Search by number, task or owner" aria-label="Find a standard">
     </div>
     <div id="wf-counts"></div>
+    <div id="wf-evidence"></div>
     <div id="wf-status" role="status"></div>
     <div id="wf-list"></div>`;
   document.body.append(dialog);
@@ -45,6 +46,7 @@
     actor.required=true;
     if(row.id===1) field('Assigned case worker','worker','input',prior?.worker);
     for(const label of row.fields)field(label,label,'input');
+    if (row.recommendations) field('Decision needed from you (optional)', 'decision', 'input', prior?.decision || '');
     const note=field('Evidence, time range or reason','note','textarea');
     note.required=true; note.maxLength=4000;
     for(const input of form.elements)if(input.tagName==='INPUT')input.maxLength=150;
@@ -72,9 +74,26 @@
     const all=record.rows;
     const count=s=>all.filter(r=>r.state===s).length;
     const open=r=>['pending','blocked'].includes(r.state);
-    const rows=all.filter(r=>(state==='all'||(state==='remaining'?r.baseline:state==='open'?open(r):r.state===state)) &&
-      (!q || (/^#?\d+$/.test(q)?r.id===Number(q.replace('#','')):[r.title,r.owner,r.group,r.before,r.action,r.finding.summary].join(' ').toLowerCase().includes(q))));
+    const rows=all.filter(r=>(state==='all'||(state==='remaining'?r.baseline:state==='open'?open(r):state==='decision'?open(r)&&r.decision:state==='worker'?open(r)&&!r.decision:r.state===state)) &&
+      (!q || (/^#?\d+$/.test(q)?r.id===Number(q.replace('#','')):[r.title,r.owner,r.group,r.before,r.action,r.finding.summary,r.decision,...(r.recommendations || []).flatMap(x=>[x.ref,x.rule,x.evidence])].join(' ').toLowerCase().includes(q))));
     $('wf-counts').replaceChildren(...Object.entries(stateNames).map(([k,v])=>node('span',count(k)+' '+v,'wf-'+k)));
+    const c=record.caseBlockers;
+    const evidence=$('wf-evidence');
+    if (!c) evidence.replaceChildren(node('p','Restart Studio for updated workflow evidence.'));
+    else evidence.replaceChildren(node('p',c.standards+' distinct blocked standards across '+c.cutsWithBlockers+
+      ' cuts · '+c.instances+' blocked checks in total.'));
+    if(record.staleEvidence?.length) evidence.append(node('p','Evidence needs refreshing for this revision · '+record.staleEvidence.join(', ')));
+    if(record.publication){
+      const platforms=Object.entries(record.publication.platforms);
+      evidence.append(node('p',platforms.filter(([,ok])=>ok).length+'/'+platforms.length+' Scheduled · '+
+        platforms.map(([name,ok])=>name+' '+(ok?'confirmed':'unconfirmed')).join(' · ')));
+    }
+    if(record.overrides?.length){
+      const history=node('details');
+      history.append(node('summary','Privacy override history for this revision'));
+      for(const item of record.overrides) history.append(node('p',item.stamp+' · Recorded approval #'+item.id));
+      evidence.append(history);
+    }
     const worker=all[0].log[0];
     status(rows.length+' shown · '+all.filter(open).length+' outstanding. '+(worker?.worker?'Worker: '+worker.worker+'. ':'')+
       'Findings are advisory. Verification requires a recorded review.');
@@ -90,6 +109,11 @@
         const box=node('div',null,'wf-details');
         const line=(label,value)=>{const p=node('p');p.append(node('strong',label+'  '),document.createTextNode(value));box.append(p);};
         line('Before',r.before);line('Action',r.action);
+        if(r.decision) line('Requires your decision', r.decision);
+        for(const control of r.recommendations || []){
+          line(control.ref+' · '+control.kind,control.rule);
+          line('Acceptance evidence',control.evidence);
+        }
         if(r.finding.summary) line('Local finding',r.finding.summary);
         if(r.finding.evidence) line('Evidence',r.finding.evidence);
         if(r.finding.details){
@@ -139,7 +163,7 @@
     if(!rows.length)list.append(node('p','No matching items. Change the filter or search.'));
   }
   async function load(){
-    const id=++token; dirty=false; record=null;list.replaceChildren();$('wf-counts').replaceChildren();status('Loading review records…');
+    const id=++token; dirty=false; record=null;list.replaceChildren();$('wf-counts').replaceChildren();$('wf-evidence').replaceChildren();status('Loading review records…');
     try {
       const result=await request('/human/workflow?cut='+encodeURIComponent(select.value));
       if(id!==token)return;

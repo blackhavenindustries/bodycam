@@ -23,40 +23,73 @@ TYPES = {".mp4", ".webm", ".mov", ".m4v", ".srt", ".vtt", ".png", ".jpg", ".jpeg
 
 
 def gallery_options(cut, media):
-    """Bind the latest matching gallery to this exact export, never a previous edit."""
+    """Prefer exact source frames and retain older images for private reference."""
     match = re.fullmatch(r"([\w-]+)-(long-form|short-\d+)", cut["id"])
     if not match:
         return []
     case, key = match.groups()
     subdir = "long-form/gallery" if key == "long-form" else "shorts-gallery"
     paths = Path("analysis").glob(f"{case} - */review/take-e/*/{subdir}/gallery.json")
+    current_revision = re.fullmatch(r"(.*?)(\d+(?:\.\d+)*)", cut["revision"])
+    fallback = []
+    fallback_order = ()
     for path in sorted(paths, key=lambda p: p.stat().st_mtime_ns, reverse=True):
         if not path.resolve().is_relative_to(Path("analysis").resolve()):
             continue
         try:
             data = json.loads(path.read_text(encoding="utf-8-sig"))
             movie = data["movies"][key]
-            if movie["sha256"] != cut["sha256"] or movie["movie"] != Path(cut["video"]).name:
-                continue
+            matches_movie = movie["sha256"] == cut["sha256"] and movie["movie"] == Path(cut["video"]).name
             options = []
-            for row in data["options"]:
-                if row["cut_id"] != key or row["revision"] != cut["revision"]:
+            rows = [row for row in data["options"] if row["cut_id"] == key]
+            consistent_revision = len({row["revision"] for row in rows}) == 1
+            previous = {}
+            previous_revisions = {}
+            seen = set()
+            for row in rows:
+                if row.get("boundHash", movie["sha256"]) != movie["sha256"]:
                     continue
+                revision = row["revision"]
+                exact = matches_movie and revision == cut["revision"]
+                if not exact:
+                    old = re.fullmatch(r"(.*?)(\d+(?:\.\d+)*)", revision)
+                    if not consistent_revision or not old or not current_revision or old[1] != current_revision[1]:
+                        continue
+                    order = tuple(map(int, old[2].split(".")))
+                    if order >= tuple(map(int, current_revision[2].split("."))) or order <= fallback_order:
+                        continue
                 image = (path.parent / row["preview_path"]).resolve()
                 if (not image.is_relative_to(path.parent.resolve()) or not image.is_file()
                         or image.suffix.lower() not in {".jpg", ".jpeg", ".png", ".webp"}):
                     continue
                 ident = row["option_id"]
+                if not exact:
+                    old_id = "prior-" + revision.replace(".", "-") + "-" + ident
+                    group = previous.setdefault(order, {})
+                    group.setdefault(old_id, (image, row))
+                    previous_revisions[order] = revision
+                    continue
+                if ident in seen:
+                    continue
+                seen.add(ident)
                 candidate = ""
                 if cut["id"] == "2024-43826-long-form" and cut["revision"] == "E11":
                     candidate = {"long-form-01":"A", "long-form-08":"B", "long-form-12":"C"}.get(ident, "")
                 options.append(dict(id=ident, url=media(image), headline=row.get("headline", ""),
                                     camera=row.get("camera", ""), sourceTime=row.get("source_elapsed_time", ""),
                                     editTime=row.get("edit_elapsed_time", ""), candidate=candidate))
-            return options
+            if options:
+                return options
+            if previous:
+                fallback_order = max(previous)
+                fallback = [
+                    (ident, image, row.get("headline", ""), previous_revisions[fallback_order])
+                    for ident, (image, row) in previous[fallback_order].items()
+                ]
         except (OSError, KeyError, ValueError, TypeError, AttributeError):
             continue
-    return []
+    return [dict(id=ident, url=media(image), headline=headline, priorRevision=revision)
+            for ident, image, headline, revision in fallback]
 
 
 @lru_cache(maxsize=2)
@@ -88,15 +121,21 @@ def load_catalog(path, stamp):
     return by_id, assets
 
 
+def index_stamp(path):
+    # Atomic replacements can share a timestamp on Windows.
+    info = path.stat()
+    return info.st_ino, info.st_size, info.st_mtime_ns
+
+
 def catalog():
     path = (HOME / "catalog.json").resolve()
-    cuts, assets = load_catalog(path, path.stat().st_mtime_ns)
+    cuts, assets = load_catalog(path, index_stamp(path))
     gallery_path = path.parent / GEMINI_GALLERY
     if not gallery_path.is_file():
         return cuts, assets
     if gallery_path.resolve() != gallery_path:
         raise ValueError("Gemini gallery index redirects outside its expected path")
-    galleries = load_gemini_index(gallery_path, gallery_path.stat().st_mtime_ns)
+    galleries = load_gemini_index(gallery_path, index_stamp(gallery_path))
     cuts, assets = cuts.copy(), assets.copy()
     for cut_id, cut in cuts.items():
         video = assets[cut["video"]]
@@ -143,12 +182,26 @@ def load_gemini_index(path, stamp):
 
 def with_agent_queues(cuts):
     queue_path = HOME / "agent-queue.sqlite"
-    if not queue_path.exists():
-        return cuts
-    return {
-        key: dict(cut, agentQueue=studio_queue(queue_path, cut))
-        for key, cut in cuts.items()
-    }
+    approvals = ({row["cut"]: row for row in records(cuts) if row.get("issue") == "__cut__"}
+                 if (HOME / "feedback.sqlite").exists() else {})
+    result = {}
+    for key, cut in cuts.items():
+        queue = studio_queue(queue_path, cut)
+        note = approvals.get(key, {})
+        binding = cut.get("playbackBinding") or {}
+        token = binding.get("token")
+        if (token and note.get("action") == "approve" and
+                re.match(r"^\[studio-playback-v1 override " + re.escape(token) + r"\](?: |$)", note.get("text", "")) and
+                not cut.get("withheld") and binding.get("revision") == cut["revision"] and
+                binding.get("sha256") == cut["sha256"] and binding.get("gallery") ==
+                sum(not option.get("priorRevision") for option in cut.get("thumbnailOptions", []))):
+            queue["current"].append({"id": f"privacy-override:{note['id']}", "actionable": True,
+                                     "findingId": "privacy-override", "time": 0, "end": cut["duration"],
+                                     "status": "Needs human attention", "topic": "Privacy review under override",
+                                     "text": "Review the full export and its bound artwork after the privacy override.",
+                                     "persona": "Privacy reviewer", "evidence": [], "correction": ""})
+        result[key] = dict(cut, agentQueue=queue)
+    return result
 
 
 def connect():
@@ -455,7 +508,7 @@ def save(cuts, body):
         selection = text[len(prefix):]
         if selection != "-":
             ids = selection.split("|")
-            valid = {option["id"] for option in cut["thumbnailOptions"]}
+            valid = {option["id"] for option in cut["thumbnailOptions"] if not option.get("priorRevision")}
             limit = 3 if cut["id"].endswith("-long-form") else 1
             if len(ids) > limit or len(set(ids)) != len(ids) or not set(ids) <= valid:
                 raise ValueError("Choose distinct thumbnails from this cut's current gallery.")
@@ -537,7 +590,8 @@ def handle(h, post=False):
             import studio_production_record
             return studio_production_record.handle(h, post)
         if not post and h.path in ("/human/production-record.css", "/human/production-record.js",
-                                    "/human/production-learning.js", "/human/workflow.js", "/human/workflow.css"):
+                                    "/human/production-learning.js", "/human/workflow.js", "/human/workflow.css",
+                                    "/human/publishing-review.js", "/human/publishing-review.css"):
             file = UI / h.path.rsplit("/", 1)[1]
             mime = "text/css" if file.suffix == ".css" else "text/javascript"
             return h.send_data(file.read_bytes(), mime + "; charset=utf-8")

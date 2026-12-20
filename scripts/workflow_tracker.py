@@ -54,6 +54,21 @@ def standards():
     return rows
 
 
+def crosswalk():
+    """Map retrospective recommendations onto existing standards."""
+    path = Path(__file__).resolve().parents[1] / "docs/standards-crosswalk.md"
+    mapped = {}
+    if path.is_file():
+        for line in path.read_text(encoding="utf-8-sig").splitlines():
+            if not re.match(r"^\| R\d+ \|", line):
+                continue
+            ref, numbers, kind, rule, evidence = (x.strip() for x in line.strip("|").split("|", 4))
+            for number in re.findall(r"\d+", numbers):
+                mapped.setdefault(int(number), []).append(dict(ref=ref, kind=kind, rule=rule,
+                                                                evidence=evidence))
+    return mapped
+
+
 def identity(cut):
     return [cut["id"], cut["revision"], cut["sha256"]]
 
@@ -67,7 +82,7 @@ def scope(cut, n):
     return json.dumps(key)
 
 
-def reports(home, cut):
+def reports(home, cut, stale=None):
     result = {}
     if not re.fullmatch(r"[a-zA-Z0-9_-]+", cut["id"]):
         return result
@@ -78,9 +93,13 @@ def reports(home, cut):
         try:
             data = json.loads(path.read_text(encoding="utf-8-sig"))
             if [data.get(k) for k in ("cut","revision","sha256")] != identity(cut):
+                if stale is not None:
+                    stale.add(source)
                 continue
             for k, v in data["findings"].items():
                 if int(k) in (34,58,59,62) and data.get("artworkSignature") != json.loads(scope(cut,58))[-1]:
+                    if stale is not None:
+                        stale.add(source + " artwork")
                     continue
                 if int(k) in OPEN and isinstance(v,dict):
                     result[int(k)] = dict(summary=str(v.get("summary",""))[:2500],
@@ -127,13 +146,14 @@ def connect(home):
         id INTEGER PRIMARY KEY, scope TEXT, item INTEGER, state TEXT, actor TEXT,
         note TEXT, stamp TEXT, worker TEXT, verifier TEXT)""")
     db.execute("CREATE INDEX IF NOT EXISTS by_scope ON events(scope,item,id)")
+    db.execute("CREATE TABLE IF NOT EXISTS requested_decisions (event INTEGER PRIMARY KEY, decision TEXT NOT NULL)")
     return db
 
 
 def events(db, cut):
     keys = [scope(cut,n) for n in (1,2,58)]
     out = {}
-    for row in db.execute("SELECT * FROM events WHERE scope IN (?,?,?) ORDER BY id DESC", keys):
+    for row in db.execute("SELECT events.*, d.decision FROM events LEFT JOIN requested_decisions d ON d.event=events.id WHERE scope IN (?,?,?) ORDER BY id DESC", keys):
         if row["scope"] == scope(cut, row["item"]):
             out.setdefault(row["item"], []).append(dict(row))
     return out
@@ -184,13 +204,22 @@ def save(db, cut, body):
         if n in (2,4) and history.get(21,[{}])[0].get("state") != "verified":
             raise ValueError("Record the complete listening review in #21 first")
         verifier = actor
-    db.execute("INSERT INTO events(scope,item,state,actor,note,stamp,worker,verifier) VALUES(?,?,?,?,?,?,?,?)",
+    decision = field("decision")
+    if decision and state not in ("pending", "blocked"):
+        raise ValueError("Request a decision only on an open review")
+    event = db.execute("INSERT INTO events(scope,item,state,actor,note,stamp,worker,verifier) VALUES(?,?,?,?,?,?,?,?)",
                (scope(cut,n),n,state,actor,note,datetime.now(timezone.utc).isoformat(),worker,verifier))
 
 
-def snapshot(db, home, cut):
+    if decision:
+        db.execute("INSERT INTO requested_decisions VALUES (?,?)", (event.lastrowid, decision))
+
+
+def snapshot(db, home, cut, related=()):
     history = events(db,cut)
-    audit = reports(home,cut)
+    stale = set()
+    audit = reports(home,cut,stale)
+    mapped = crosswalk()
     rows = standards()
     for r in rows:
         n = r["id"]
@@ -209,8 +238,15 @@ def snapshot(db, home, cut):
                     status = "pending"
         if finding.get("status") == "blocked":
             status = "blocked"
-        r.update(state=status,log=log, finding=finding, baseline=n in OPEN)
-    return dict(cut=cut["id"],artworkSignature=json.loads(scope(cut,58))[-1],revision=cut["revision"],sha256=cut["sha256"],rows=rows)
+        decision = (log[0].get("decision") if log else None) if status in ("pending", "blocked") else None
+        r.update(state=status, log=log, finding=finding, baseline=n in OPEN,
+                 decision=decision, recommendations=mapped.get(n, []))
+    case_rows = [rows] + [snapshot(db, home, other)["rows"] for other in related]
+    blockers = [row["id"] for cut_rows in case_rows for row in cut_rows if row["state"] == "blocked"]
+    return dict(cut=cut["id"], artworkSignature=json.loads(scope(cut,58))[-1], revision=cut["revision"],
+                sha256=cut["sha256"], rows=rows, staleEvidence=sorted(stale),
+                caseBlockers=dict(standards=len(set(blockers)), instances=len(blockers),
+                                  cutsWithBlockers=sum(any(r["state"] == "blocked" for r in cr) for cr in case_rows)))
 
 
 def handle(h, post=False):
@@ -251,7 +287,19 @@ def handle(h, post=False):
                 if identity(cut) != [body.get(k) for k in ("cut","revision","sha256")]:
                     return h.send_data({"error":"Revision changed. Reload Studio."}, status=409)
                 save(db,cut,body)
-            result = snapshot(db,review.HOME,cut)
+            related = [other for other in cuts.values()
+                       if other["project"] == cut["project"] and other["id"] != key]
+            result = snapshot(db, review.HOME, cut, related)
+            publication = review.publishing(review.HOME, cut, assets)
+            result["publication"] = dict(approved=publication["approved"], platforms={
+                name: bool(record["confirmed"]) for name, record in publication["platforms"].items()
+            })
+            result["overrides"] = [
+                dict(id=row["id"], stamp=row.get("created", ""))
+                for row in review.records({key: cut})
+                if row["cut"] == key and row.get("issue") == "__cut__" and row.get("action") == "approve"
+                and row.get("text", "").startswith("[studio-playback-v1 override ")
+            ]
         return h.send_data(result)
     except (ValueError,KeyError,TypeError,sqlite3.Error) as exc:
         return h.send_data({"error":str(exc)},status=400)

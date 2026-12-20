@@ -3,6 +3,7 @@ import json
 import re
 import sqlite3
 from contextlib import closing
+from datetime import datetime
 
 PLATFORMS = ("YouTube", "Rumble", "TikTok", "Instagram")
 FIELDS = ("title", "description", "pinned", "references", "hashtags", "time", "timezone")
@@ -69,6 +70,42 @@ def platform_copy(cut, original, platform):
         else:
             copy["pinned"] = source
     return copy
+
+
+def receipt_versions(record):
+    """Yield the active record first, then earlier receipt sets, newest first."""
+    pending = [record]
+    while pending:
+        version = pending.pop()
+        if isinstance(version, dict):
+            yield version
+            prior = version.get("priorRevisions")
+            if isinstance(prior, list):
+                pending.extend(reversed(prior))
+
+
+def release_evidence(home, cut):
+    """Read optional destination evidence bound to the reviewed video."""
+    path = home / "publishing-release-evidence.json"
+    try:
+        records = json.loads(path.read_text(encoding="utf-8-sig"))
+    except (FileNotFoundError, json.JSONDecodeError):
+        return {}
+    if not isinstance(records, dict):
+        return {}
+    record = next((v for v in receipt_versions(records.get(cut["id"]))
+                   if (v.get("revision"), v.get("sha256")) == (cut["revision"], cut["sha256"])), {})
+    platforms = record.get("platforms")
+    if not isinstance(platforms, dict):
+        return {}
+    allowed = ("eligibility", "capability", "account", "checkedAt", "postId",
+               "actualTime", "actualTimezone", "state", "evidence", "exception")
+    return {
+        name: {key: value for key, value in evidence.items()
+               if key in allowed and isinstance(value, str)}
+        for name, evidence in platforms.items()
+        if name in PLATFORMS and isinstance(evidence, dict)
+    }
 
 
 def publishing(home, cut, assets, update=None):
@@ -152,4 +189,21 @@ def publishing(home, cut, assets, update=None):
                     info["proposed"] = False
                     info["confirmed"] = False
                 info[key] = value
-    return dict(revision=cut["revision"], platforms=platforms, approved=approved)
+    result = dict(revision=cut["revision"], platforms=platforms, approved=approved)
+    if evidence := release_evidence(home, cut):
+        result["releaseEvidence"] = evidence
+        for name, observed in evidence.items():
+            info = platforms[name]
+            if observed.get("state") not in {"Scheduled", "Published"}:
+                continue
+            try:
+                recorded = datetime.fromisoformat(observed["actualTime"])
+            except (KeyError, ValueError):
+                continue
+            info.update(confirmed=False, confirmedTime="", confirmedTimezone="")
+            if (approved and recorded.utcoffset() is not None
+                    and recorded.isoformat(timespec="minutes")[:16] == info["time"]
+                    and observed.get("actualTimezone") == info["timezone"]):
+                info.update(confirmed=True, proposed=False, confirmedTime=info["time"],
+                            confirmedTimezone=info["timezone"])
+    return result

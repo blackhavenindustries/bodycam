@@ -24,3 +24,6 @@
 #workflow-dialog textarea{min-height:62px}
 #workflow-dialog form button{background:var(--accent-dark);color:var(--accent)}
 @media(max-width:650px){#workflow-dialog{padding:10px}#wf-list summary{grid-template-columns:32px 1fr auto}#wf-list summary small{grid-row:2;grid-column:2}#workflow-dialog h2{font-size:16px}#wf-counts{gap:4px}}
+#wf-evidence{font-size:13px;color:var(--muted)}
+#wf-evidence p{margin:0 0 4px}
+#wf-evidence details p{margin:4px 0 0}

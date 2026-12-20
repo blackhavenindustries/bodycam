@@ -77,3 +77,9 @@ python -m unittest discover -s tests -p test_studio_server.py -v
 ```
 
 The tests create temporary media stand-ins and exercise registration, local playback ranges, queue import, revision-bound feedback and history through the loopback server.
+
+## Checking a revision and its release
+
+Use Manual review to revisit deferred concerns and override coverage. Previous artwork shown for reference is read-only. Select eligible artwork on the current revision. Check title, assembled description, public links, hashtags, cover and proposed time for every destination in Publishing summary. Compare the observed post with the proposal using the [receipt procedure](../n8n/release-preparation/README.md). A local draft cannot establish a live schedule. Reopen the summary after importing an observation.
+
+After a Studio change, test the gallery, publishing fields, saved approvals, timestamp jumps, focus mode and rollback history together. Check both a documentary and a Short. A missing panel or script error fails the check even if another panel still works.

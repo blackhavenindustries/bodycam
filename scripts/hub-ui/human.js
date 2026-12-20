@@ -119,22 +119,36 @@ function playbackInfo(note) {
 function bindingFor(item) {
   const b = item.playbackBinding;
   return !item.withheld && b && b.sha256 === item.sha256 && b.revision === item.revision &&
-    b.gallery === item.thumbnailOptions?.length ? b : null;
+    b.gallery === item.thumbnailOptions?.filter(option => !option.priorRevision).length ? b : null;
 }
 function playbackStatus(item) {
   const match = playbackInfo(latest(item,'__cut__'));
   if (item.withheld) return 'Withheld from approval';
   if (!match) return 'Playback unconfirmed';
   const binding = bindingFor(item);
+  if (match[1] === 'override' && match[2] !== binding?.token)
+    return 'Privacy override expired · Review approval';
   if (!binding && item.thumbnailOptions?.some(option => option.origin === 'gemini'))
     return 'Edit playback confirmed · Artwork review pending';
   if (match[2] !== (binding?.token || 'none')) return 'Review package changed · confirm again';
   return 'Playback confirmed · ' + (match[1] === 'override' ? '4.5 override recorded' : 'No override');
 }
 const decision = item => actionNames[latest(item, '__cut__')?.action] || 'Pending';
+function privacyFollowup(item) {
+  const note = latest(item, '__cut__');
+  const match = playbackInfo(note);
+  if (match?.[1] !== 'override' || match[2] !== bindingFor(item)?.token) return [];
+  return [{
+    id: 'privacy-override:' + note.id, findingId: 'privacy-override', time: 0,
+    end: item.duration, status: 'Needs human attention', topic: 'Privacy review under override',
+    text: 'Both independent passes were replaced by an override for this export and its bound artwork. Review the entire cut with sound and inspect the companion cover and gallery. Use the timestamped findings for specific concerns.',
+    persona: 'Privacy reviewer', evidence: [], correction: ''
+  }];
+}
 const items = item => [
+  ...privacyFollowup(item),
   ...(item.issues || []),
-  ...(item.agentQueue?.current || []),
+  ...(item.agentQueue?.current || []).filter(entry => entry.findingId !== 'privacy-override'),
   ...cutNotes(item).filter(note => note.action === 'flag' && !note.issue && !isThumbnailNote(note)).map(note => ({
     id: 'note:' + note.id, time: note.time, topic: 'Reviewer flag', text: note.text,
     contextTime: note.context ? note.sourceTime : null
@@ -198,9 +212,11 @@ function priorResolutionFlags(item, entries) {
       priorRevision:record.revision || 'Earlier revision', originalTime:record.time}];
   });
 }
-const hasAgentQueue = item => Boolean(item.agentQueue?.current.length || item.agentQueue?.history.length);
-const agentStatuses = ['Verified','Processing','Needs human attention','Blocked','Human override','Superseded'];
+const hasAgentQueue = item => Boolean(privacyFollowup(item).length || item.agentQueue?.current.length || item.agentQueue?.history.length);
+const agentStatuses = ['Verified','Processing','Needs human attention','Blocked','Approved by AI','Human override','Superseded','Deferred'];
+const approvalLabel = record => /^AI review of .* only\./.test(record?.text || '') ? 'Approved by AI' : 'Approved';
 function agentStatus(entry, state) {
+  if (state?.action === 'approve' && approvalLabel(state) === 'Approved by AI') return 'Approved by AI';
   if (state?.action === 'escalate') return 'Blocked';
   if (['fix','reopen'].includes(state?.action)) return 'Needs human attention';
   if (!isOpen(state)) return 'Human override';
@@ -208,7 +224,7 @@ function agentStatus(entry, state) {
 }
 function reviewGroup(item, entry, state) {
   if (aiResolution(item, state, entry.id)) return 'Closed';
-  if (entry.findingId) return ['Needs human attention','Blocked'].includes(agentStatus(entry,state)) ? 'Attention' : 'Reference';
+  if (entry.findingId) return isOpen(state) && ['Needs human attention','Blocked','Human override','Deferred'].includes(agentStatus(entry,state)) ? 'Attention' : 'Reference';
   if (!isOpen(state)) return 'Closed';
   const plan = reviewPlan(item);
   if (!plan || ['escalate','fix','reopen'].includes(state?.action) ||
@@ -423,6 +439,15 @@ function publishingEditor(item, performanceReport) {
   const panel = node('div', null, 'publishing-editor');
   const status = node('p', 'Loading drafts…', 'publishing-status');
   status.setAttribute('role', 'status');
+  const releaseReview = typeof publishingReview === 'undefined'
+    ? {panel: node('p', 'Restart Studio to load publishing preflight.'), render() {}}
+    : publishingReview.create((name, description) => {
+    const draft = readFields();
+    draft[name].description = description;
+    showDraft(draft);
+    status.textContent = 'Unsaved changes';
+    reset.hidden = false;
+  });
   const form = node('form', null, 'publishing-platform');
   form.setAttribute('aria-label', cutLabel(item) + ' publishing draft');
   form.hidden = true;
@@ -447,7 +472,7 @@ function publishingEditor(item, performanceReport) {
     showDraft(readFields());
   };
   form.append(overview, mode, controls);
-  panel.append(form, actions);
+  panel.append(form, releaseReview.panel, actions);
   save.setAttribute('form', 'publishing-' + item.id);
   form.id = 'publishing-' + item.id;
   save.hidden = recall.hidden = true;
@@ -476,12 +501,15 @@ function publishingEditor(item, performanceReport) {
     if (readFields) showTiming();
   });
   api('/human/production-record?cut=' + encodeURIComponent(item.id)).then(record => {
+    if (typeof productionLearning === 'undefined') return;
     citations = productionLearning.publicCitations(record, item);
     importCitations.hidden = !citations.length || !data || data.approved;
+    if (data && readFields) showTiming();
   }).catch(() => {});
 
   function showTiming() {
     const values = readFields();
+    releaseReview.render(data, values, citations);
     const performanceHints = [];
     overview.replaceChildren(...Object.entries(data.platforms).map(([name, entry]) => {
       const timing = node('dd');
@@ -498,7 +526,7 @@ function publishingEditor(item, performanceReport) {
       }
       if (!timing.childNodes.length) timing.append(node('span', 'Unscheduled'));
       if (entry.planNote) timing.append(node('span', entry.planNote, 'publishing-plan-note'));
-      if (timezone) {
+      if (timezone && typeof productionLearning !== 'undefined') {
         try {
           const options = productionLearning.timingOptions(report, name,
             cutOrder(item) < 0 ? 'long-form' : 'short-form', timezone);
@@ -516,7 +544,7 @@ function publishingEditor(item, performanceReport) {
       return summary;
     }));
     scheduleEvidence.replaceChildren(...(performanceHints.length ? performanceHints : [node('p',
-      performanceUnavailable ? 'Historical performance report unavailable.' :
+      performanceUnavailable || typeof productionLearning === 'undefined' ? 'Historical performance report unavailable.' :
         'No comparable historical performance for a timing suggestion.')]));
   }
 
@@ -1145,7 +1173,7 @@ function appendSuggestionControls(card, item, record) {
     renderSuggestions();
     $(card.id)?.querySelector('textarea')?.focus({preventScroll:true});
   };
-  const reopen = record.suggestion.status === 'resolved' || !!record.aiReason;
+  const reopen = record.suggestion.status === 'resolved' || !!record.aiReason || record.approved;
   const stateButton = node('button', reopen ? 'Reopen' : 'Resolve');
   stateButton.type = 'button';
   stateButton.onclick = () => saveSuggestion(item, record, reopen ? 'reopen' : 'resolve');
@@ -1208,19 +1236,21 @@ function renderSuggestions() {
     const currentRevision = current && (!record.sha256 || record.sha256 === cut.sha256);
     const key = currentRevision ? 'current' : JSON.stringify([label, record.sha256]);
     if (!groups.has(key)) groups.set(key, {label, currentRevision, records:[]});
-    groups.get(key).records.push({...record, displayText:text, aiReason});
+    const approved = record.action === 'approve' && !reopened && linkedId == null &&
+      (!current || state?.action === 'approve');
+    groups.get(key).records.push({...record, displayText:text, aiReason, approved});
 
   }
-  const closed = record => record.suggestion?.status === 'resolved' || !!record.aiReason;
+  const closed = record => record.approved || record.suggestion?.status === 'resolved' || !!record.aiReason;
   const rows = [...groups.values()].flatMap(group => group.records);
   const filter = $('suggestion-kind');
   const category = filter.value || 'All';
   const openOnly = $('suggestion-open').checked;
-  const inCategory = (record, key) => key === 'All' || record.action === key ||
+  const inCategory = (record, key) => key === 'All' || (key === 'approve' ? record.approved : record.action === key) ||
     (key === 'open' && !closed(record)) || (key === 'closed' && record.suggestion?.status === 'resolved' && !record.aiReason) ||
     (key === 'ai' && !!record.aiReason);
-  const matches = (record, key) => inCategory(record, key) && (!openOnly || ['closed','ai'].includes(key) || !closed(record));
-  $('suggestion-open').parentElement.hidden = ['closed','ai'].includes(category);
+  const matches = (record, key) => inCategory(record, key) && (!openOnly || ['closed','ai','approve'].includes(key) || !closed(record));
+  $('suggestion-open').parentElement.hidden = ['closed','ai','approve'].includes(category);
   filter.replaceChildren(...Object.entries(suggestionCategories).filter(([key]) =>
     ['All','open','closed','ai'].includes(key) || key === category || rows.some(record => inCategory(record, key))).map(([key, name]) =>
     new Option(name + ' (' + rows.filter(record => matches(record, key)).length + ')', key)));
@@ -1265,7 +1295,8 @@ function renderSuggestions() {
       }
       if (record.aiReason) heading.append(resolutionPill(record.aiReason));
       if (record.suggestionFrom) heading.append(node('small', 'Carried forward from #' + (record.suggestionSource || record.suggestionFrom)));
-      if (record.suggestion?.status === 'resolved' && !record.aiReason) heading.append(node('strong','Resolved','row-state resolve'));
+      if (record.approved && !record.aiReason) heading.append(node('strong',approvalLabel(record),'row-state resolve'));
+      else if (record.suggestion?.status === 'resolved' && !record.aiReason) heading.append(node('strong','Resolved','row-state resolve'));
       else if (!record.aiReason && record.suggestion) heading.append(node('small','Open'));
       const linked = record.suggestion?.noteId != null && record.suggestion.noteId !== record.id;
       const original = currentRevision && !linked ? record.displayText : record.originalText ?? record.text;
@@ -1467,7 +1498,7 @@ function thumbnailSelection(item) {
   const saved = cutNotes(item).findLast(note => isThumbnailNote(note) && note.sha256 === item.sha256 &&
     note.revision === item.revision && note.text.startsWith(prefix))?.text.slice(prefix.length);
   if (!saved || saved === '-') return [];
-  const available = new Set(thumbnailOptions(item).map(option => option.id));
+  const available = new Set(thumbnailOptions(item).filter(option => !option.priorRevision).map(option => option.id));
   const ids = saved.split('|');
   if (!available.has(ids[0])) return [];
   return [...new Set(ids.filter(id => available.has(id)))].slice(0, supportsThumbnailTests(item) ? 3 : 1);
@@ -1654,6 +1685,7 @@ function thumbnailActions(item, option, title, includeClear = false) {
 }
 
 function thumbnailSelectionActions(item, option, title) {
+  if (option.priorRevision) return [];
   const select = node('button');
   select.type = 'button';
   select.dataset.thumbnailChoice = option.id;
@@ -1773,7 +1805,8 @@ function renderThumbnails(item, {preserveSources = false} = {}) {
   for (const {option, title} of labeledThumbnailOptions(item)) {
     const isArtwork = option.origin === 'gemini';
     const label = [title, option.headline === 'Gemini artwork' ? 'Generated illustration' : option.headline].filter(Boolean).join(' · ');
-    const details = [option.camera && [option.camera, option.sourceTime].filter(Boolean).join(' '),
+    const details = [option.priorRevision && 'Prior revision ' + option.priorRevision,
+      option.camera && [option.camera, option.sourceTime].filter(Boolean).join(' '),
       option.editTime && 'Edit ' + option.editTime].filter(Boolean).join(' · ');
     const card = node('article', null, 'thumbnail-option');
     const open = node('button', null, 'thumbnail-open');

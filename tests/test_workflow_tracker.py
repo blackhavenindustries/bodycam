@@ -54,7 +54,22 @@ class WorkflowTrackerTests(unittest.TestCase):
         row=w.snapshot(self.db,self.home,self.cut)["rows"][14]
         self.assertEqual(row["state"],"pending")
         self.assertEqual(row["finding"]["summary"],"No gaps")
-        self.assertFalse(w.reports(self.home,dict(self.cut,sha256="b"*64)))
+        changed = dict(self.cut, sha256="b"*64)
+        self.assertFalse(w.reports(self.home, changed))
+        self.assertEqual(w.snapshot(self.db, self.home, changed)["staleEvidence"], ["media"])
+
+    def test_decisions_and_case_blocker_counts(self):
+        self.post(77, state="blocked", decision="Choose the comparison cut")
+        sibling = dict(self.cut, id="test-short-02")
+        with self.db:
+            w.save(self.db, sibling, dict(item=77, actor="Reviewer", note="No comparison available",
+                                         state="blocked", last=0))
+        snap = w.snapshot(self.db, self.home, self.cut, [sibling])
+        self.assertEqual(snap["caseBlockers"], dict(standards=1, instances=2, cutsWithBlockers=2))
+        self.assertEqual(snap["rows"][76]["decision"], "Choose the comparison cut")
+        self.assertIsNone(w.snapshot(self.db, self.home, sibling)["rows"][76]["decision"])
+        self.post(77, last=snap["rows"][76]["log"][0]["id"])
+        self.assertIsNone(w.snapshot(self.db, self.home, self.cut)["rows"][76]["decision"])
 
     def test_artwork_invalidates_review(self):
         sig=json.loads(w.scope(self.cut,59))[-1]

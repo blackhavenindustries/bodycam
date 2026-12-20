@@ -2,6 +2,10 @@
 
 December 17, 2026 · Use with the [workflow](production-workflow.md), [playbook](editing-playbook.md), [team](production-team.md) and [Studio](studio.md). Each row corresponds to the original retrospective number. The middle column describes the starting point, including features already present. The last column is the operating instruction. A reviewer performs the checks unless a Studio control or script is named. A saved note never grants approval.
 
+## How to apply the retrospective
+
+The [recommendation crosswalk](standards-crosswalk.md) extends these same 81 records. Keep existing identifiers when a recommendation spans several checks. Search for R01–R81 to find the new decision, operating rule and evidence. Stable standard numbers and retrospective numbers are separate. Treat completed historical checks as historical, never as proof about changed work.
+
 ## Coordination
 
 | ID | Before | Current instruction |
@@ -19,7 +23,7 @@ December 17, 2026 · Use with the [workflow](production-workflow.md), [playbook]
 |---|---|---|
 | 7 | Playback problems could look like scarce material. | Inventory every authorized track and angle, verify playback and calculate usable unique coverage before setting a case aside. |
 | 8 | Overlaps were recognized. | Map each event to clock, camera, source in/out, audio, overlap, unique detail and edit in/out. Count simultaneous time once. |
-| 9 | Twelve minutes was the target. | Keep the substantive target. Document a shorter cut with the coverage calculation and reasons for exclusions. |
+| 9 | Twelve minutes was the target. | Prefer about 12 substantive minutes. Cut low-value time even if the result is shorter. Document a shorter cut with the coverage calculation and reasons for exclusions. |
 | 10 | A jump could hide why events changed. | At each transition identify the trigger, action and consequence. Bridge only with supported context. |
 | 11 | An officer’s later explanation could be mistaken for a filmed event. | Trace the earliest observation, later account and response separately. Attribute what was reported. |
 | 12 | Aftermath was sometimes missed. | Inspect available transport, booking, investigation and dispositions for relevance and privacy before choosing the close. |

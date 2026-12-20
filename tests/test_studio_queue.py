@@ -29,7 +29,7 @@ class StudioQueueTest(unittest.TestCase):
         self.assertFalse(queue.import_cues(self.db, self.cut, self.payload))
         before = queue.studio_queue(self.db, self.cut)
         self.assertEqual([e["status"] for e in before["current"] if e["actionable"]],
-                         ["Needs human attention", "Blocked"])
+                         ["Needs human attention", "Blocked", "Human override", "Deferred"])
         report = self.root / "report.html"
         queue.render_report(self.cut, before, report)
         html = report.read_text(encoding="utf-8")
@@ -44,6 +44,15 @@ class StudioQueueTest(unittest.TestCase):
         self.assertNotEqual(updated["current"][1]["id"], before["current"][1]["id"])
         self.assertEqual({i["status"] for i in updated["history"][0]["issues"]}, {"Superseded"})
         self.assertEqual(queue.read_queue(self.db, dict(self.cut, revision="B"))["current"], [])
+
+    def test_rollback_restores_matching_findings_with_original_ids(self):
+        queue.import_cues(self.db, self.cut, self.payload)
+        original = queue.studio_queue(self.db, self.cut)["current"]
+        later = dict(self.cut, revision="B")
+        queue.import_cues(self.db, later, dict(self.payload, revision="B"))
+        restored = queue.studio_queue(self.db, self.cut)
+        self.assertEqual(restored["current"], original)
+        self.assertEqual([batch["revision"] for batch in restored["history"]], ["B"])
 
     def test_rejects_stale_hash_and_invalid_timing(self):
         self.payload["issues"][0]["time"] = 31

@@ -56,6 +56,47 @@ class HumanReviewTest(unittest.TestCase):
                              {"Content-Type": "application/json"})) as response:
             return json.load(response)
 
+    def test_empty_gallery_keeps_same_cut_prior_images_for_reference(self):
+        self.cut.update(id="123-short-04", revision="R3")
+        self.write_catalog()
+
+        def gallery(case, revision, key, options=True):
+            folder = Path(f"analysis/{case} - Test/review/take-e/{revision}/shorts-gallery")
+            folder.mkdir(parents=True, exist_ok=True)
+            digest = "a" * 64 if revision == "R3" else "b" * 64
+            (folder / "preview.jpg").write_bytes(revision.encode())
+            row = dict(cut_id=key, revision=revision, option_id=key + "-01",
+                       preview_path="preview.jpg", edit_elapsed_time="15.0", boundHash=digest)
+            data = dict(movies={key: dict(movie="edit.mp4", sha256=digest)},
+                        options=[row] if options else [])
+            (folder / "gallery.json").write_text(json.dumps(data))
+
+        gallery("123", "R1", "short-04")
+        gallery("123", "R2", "short-04")
+        gallery("123", "R3", "short-04", options=False)
+        gallery("123", "R4", "short-04")
+        gallery("123", "R2-other", "short-03")
+        gallery("456", "R2", "short-04")
+        cuts, assets = review.catalog()
+        option, = cuts[self.cut["id"]]["thumbnailOptions"]
+        self.assertEqual(option["priorRevision"], "R2")
+        self.assertEqual(option["id"], "prior-R2-short-04-01")
+        self.assertNotIn("editTime", option)
+        self.assertEqual(assets[option["url"]].read_bytes(), b"R2")
+        with self.assertRaises(HTTPError) as rejected:
+            self.post(cut=self.cut["id"], revision="R3", issue=None, action="flag",
+                      text="[thumbnail-choice:v3] 123-short-04 R3 " + option["id"])
+        self.assertEqual(rejected.exception.code, 400)
+        self.assertEqual(review.records(cuts), [])
+
+        gallery("123", "R3", "short-04")
+        self.write_catalog()
+        cuts, assets = review.catalog()
+        option, = cuts[self.cut["id"]]["thumbnailOptions"]
+        self.assertNotIn("priorRevision", option)
+        self.assertEqual(option["editTime"], "15.0")
+        self.assertEqual(assets[option["url"]].read_bytes(), b"R3")
+
     def test_comment_edits_preserve_decisions_and_flag_history(self):
         flag = self.post(issue=None, action="flag")
         flag_id = f"note:{flag['id']}"

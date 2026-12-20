@@ -46,7 +46,11 @@ class GeminiGalleryTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "revoked"):
             gemini_gallery.register(self.video, [self.second], self.sha, guard=revoked)
         self.assertIn("playbackBinding", self.load()[0])
+        paths = [self.catalog, human_review.HOME / human_review.GEMINI_GALLERY]
+        stamps = {path: path.stat().st_mtime_ns for path in paths}
         gemini_gallery.register(self.video, [self.second], self.sha, guard=lambda: None)
+        for path, stamp in stamps.items():
+            os.utime(path, ns=(stamp, stamp))
         cut, assets = self.load()
         self.assertNotIn("playbackBinding", cut)
         self.assertEqual([assets[o["url"]] for o in cut["thumbnailOptions"]], [self.second.resolve()])

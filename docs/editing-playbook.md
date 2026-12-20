@@ -8,6 +8,12 @@ Updated December 17, 2026 · Reusable guidance for documentaries and Shorts
 
 ## Start here
 
+**Donut Dispatch branding** — Check the channel watermark throughout the documentary and every Short, including the end notice where present. Use the verified Donut Dispatch logo. Check its position separately for landscape and portrait footage against camera timestamps, captions, attribution, speed badges and end prompts. Verify the final rendered frames and unchanged audio after a branding-only pass.
+
+**Established rule** — Prefer about 12 minutes for a documentary. Trim or accelerate low-value waiting even when the resulting story runs shorter. Preserve substantive dialogue, show the actual speed and keep narration at its natural pace.
+
+**Validated learning** — After changing the timeline, check graphics applied after the speed change against the new edit clock. Inspect both the intended appearance and the old timestamp for misplaced or duplicate graphics. Verify chapter times, captions and review links against the same export.
+
 Use the [numbered production standards](production-changes.md) for the full case and each revision. Preserve the source, timing and approval rules in this playbook.
 
 Consult this playbook before starting each new case and before revising any documentary or Short. Use it again when checking a private export. The [production workflow](production-workflow.md) gives the steps and the [long-form production playbook](long-form-production-playbook.md) covers editorial choices. Keep case evidence and approvals in the case folder.
@@ -29,7 +35,7 @@ Consult this playbook before starting each new case and before revising any docu
 
 ## Choose the format
 
-**Documentary.** Aim for at least 12 substantive minutes where the material supports it. Count simultaneous views only once when assessing story length. Explain shorter runtimes and set aside source-poor cases without padding. Use moving footage with concise overlays. Reserve the sole standalone slide for the existing 12-second closing disclaimer.
+**Documentary.** Prefer about 12 minutes when useful material supports it. Never stretch a scene to meet the preference. Count simultaneous views only once when assessing story length. Explain shorter runtimes and set aside source-poor cases without padding. Use moving footage with concise overlays. Reserve the sole standalone slide for the existing 12-second closing disclaimer.
 
 **Shorts.**
 
@@ -105,3 +111,23 @@ Use the following entry in the private case notes after verified feedback or rev
 | Observation | Change tested | Evidence and limits | Reusable decision |
 | --- | --- | --- | --- |
 | What did a viewer or reviewer notice? | What changed between revisions? | What did we measure or inspect? What remains uncertain? | When should a future editor apply it, and when should they avoid it? |
+
+## Acceptance tests from the retrospective
+
+Use the [crosswalk](standards-crosswalk.md) as evidence instructions for the existing checks. Classify findings as missing evidence, actual defects or intentional exceptions. An exception still needs an owner and a reviewable location.
+
+### First watch and repair
+
+1. Before accepting an assignment, test actual source access, normal-speed sound, frame stepping and native resolution. Record the method available. A successful decode proves readability. A sample supports only its inspected ranges. Neither proves a full visual or listening pass.
+2. A fresh coordinator watches each documentary and each Short without prior suggestions, then reads the ledger. Record the first confusing moment, missing trigger, repetition, privacy concern and unsupported inference. Inspect the opening and finish, even when the prior complaint concerns the middle.
+3. For each quiet interval of 0.8 seconds or longer, check both sides with sound. Separately mark traffic, walking and waiting that remain loud but add no information. Keep an intentional pause after a payoff. Preserve protected silence and log the reason. Check alternate tracks and synchronized sources before calling material unusable.
+4. Fit picture to the natural take. If two related bridges meet over an accelerated sequence, record them as one coherent explanation when useful, remove the repeated line and replay both joins. Check pitch, source mutes, speed labels and the final caption. Check the logo and other graphics on both the old and new clocks.
+5. Have a different reviewer replay changes and neighboring exchanges. For each correction record the original comment, confirmed time, what changed, reason, remaining suggestion and supporting replay. Mark only verified fixes resolved. A rollback restores matching records and reopens any concern that the restored export actually contains.
+
+### Standalone and packaging tests
+
+Time the spoken hook from first to last audible word over relevant moving footage. Require at least three seconds, excluding gaps, and test the promise against the ending. A viewer who has never seen the long edit should identify what happened, why it matters and what remains uncertain. Use an invitation only after the payoff. Inspect the first two seconds, every transition, hands, evidence and final caption at phone size with the destination controls in view.
+
+For every artwork candidate compare the depicted action, object position, people and implied result with verified evidence. A package illustrated on pavement can invent a recovery location. Label reconstructions appropriately and record platform disclosures separately. Keep supplied originals immutable. Preserve ordered choices as historical references when a revision changes, then bind and review the newly selected files. Compare source artwork, composer preview and saved thumbnail. Record what a crop concealed, even when the transfer succeeded.
+
+Before accepting a Studio change, open a fixture with a documentary, multiple Shorts, an archived cut, a restored revision and a partial schedule. Exercise original and previous comparison, source audio, focus mode and exit, captions, raw paths, chronological navigation, editing without seeking, carry-forward, reopening, archive counters, selected artwork and every publishing field. Reload at desktop and narrow widths. Check that the playhead, history and unaffected decisions survive. Stop the release of a regression until its affected behavior is restored.

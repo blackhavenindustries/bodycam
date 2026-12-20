@@ -29,7 +29,7 @@ def artwork_for_review(videos, inventory, root, parser):
         cut = next((c for c in cuts.values() if media[c["video"]] == video.resolve()), None)
         if cut:
             cover = media.get(cut.get("cover"))
-            gallery = [media[o["url"]] for o in cut["thumbnailOptions"]]
+            gallery = [media[o["url"]] for o in cut["thumbnailOptions"] if not o.get('priorRevision')]
         else:
             entry = offline.get(key, {})
             if not isinstance(entry, dict) or not isinstance(entry.get("gallery", []), list):

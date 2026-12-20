@@ -11,6 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import thumbnails as t
 import human_review
 import studio_server
+from thumbnail_jobs import ApprovalError, work_once
 
 
 class Pipeline(unittest.TestCase):
@@ -28,6 +29,16 @@ class Pipeline(unittest.TestCase):
         t.prepare(v)
         p = v.with_suffix(".thumbnails.json")
         spec = t.read(p)
+        with self.assertRaises(ApprovalError):
+            t.create(v, generate=self.fake, review=self.review)
+        manifest = Path("cut.json").resolve()
+        cut_id = "123-long-form" if kind == "Long-form" else "123-short"
+        t.write(manifest, dict(id=cut_id, title="Test", project="Example", revision="E1",
+                              duration=10, video=v.as_posix(), sha256=t.sha(v)))
+        studio_server.ingest(manifest)
+        cuts, _ = human_review.catalog()
+        human_review.save(cuts, dict(cut=cut_id, revision="E1", sha256=t.sha(v), issue="__cut__",
+                                     action="approve", text="[studio-playback-v1 confirm none]", time=0))
         self.assertIn("Pending", t.create(v, generate=self.fake,review=self.review))
         self.assertFalse(self.calls)
         spec.update(approved_for_gemini=True, brief="An officer speaks to a worker.",
@@ -60,6 +71,8 @@ class Pipeline(unittest.TestCase):
         with patch.object(sys,"argv",["studio_server.py","ingest",str(manifest)]), patch("gemini_web.generate",self.fake), patch("gemini_web.review",self.review):
             studio_server.main()
             studio_server.main()
+            work_once()
+            work_once()
         self.assertEqual(len(self.calls),6)
         cuts,media=human_review.catalog()
         options=cuts["123-long-form"]["thumbnailOptions"]
@@ -80,9 +93,15 @@ class Pipeline(unittest.TestCase):
         with (patch.object(sys, "argv", ["studio_server.py", "ingest", str(manifest)]),
               patch("gemini_web.generate", self.fake),
               patch("gemini_web.review", side_effect=reviews) as review,
-              patch("thumbnail_recovery.time.sleep") as sleep):
+              patch("thumbnail_jobs.time.time") as now):
+            now.return_value = reset.timestamp() - 600
             studio_server.main()
-        sleep.assert_called_once()
+            work_once()
+            self.assertEqual(review.call_count, 1)
+            work_once()
+            self.assertEqual(review.call_count, 1)
+            now.return_value = reset.timestamp() + 16
+            work_once()
         self.assertEqual(review.call_count, 4)
         self.assertEqual(len(self.calls), 3)
         cuts, _ = human_review.catalog()
@@ -95,7 +114,7 @@ class Pipeline(unittest.TestCase):
             return self.fake(*args)
         with self.assertRaisesRegex(RuntimeError,"limit"):t.create(v,generate=limited,review=self.review)
         self.assertFalse((human_review.HOME/human_review.GEMINI_GALLERY).exists())
-        self.assertIn("pending Studio",t.create(v,generate=self.fake,review=self.review))
+        self.assertIn("2 Gemini options for 123-short",t.create(v,generate=self.fake,review=self.review))
         self.assertEqual(len(self.calls),3)
         with Image.open(next(v.parent.rglob("A-1.jpg"))) as im:
             self.assertEqual(im.size,(1080,1920))
@@ -172,8 +191,10 @@ class Pipeline(unittest.TestCase):
 
     def test_held_cut(self):
         v=self.setup_cut()
-        human_review.HOME.mkdir(parents=True)
-        t.write(human_review.HOME/"catalog.json",[dict(video=str(v),sha256=t.sha(v),withheld=True)])
+        catalog = human_review.HOME / "catalog.json"
+        rows = t.read(catalog)
+        rows[0]["withheld"] = True
+        t.write(catalog, rows)
         with self.assertRaisesRegex(ValueError,"held"):t.create(v,generate=self.fake)
         self.assertFalse(self.calls)
 

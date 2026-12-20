@@ -1,0 +1,28 @@
+.publishing-release-review {
+  margin-block: 1rem;
+  padding: .75rem;
+  border: 1px solid var(--border, #495260);
+  border-radius: .5rem;
+}
+.publishing-release-review summary {
+  cursor: pointer;
+}
+.publishing-release-review section + section {
+  border-top: 1px solid var(--border, #495260);
+  margin-top: .75rem;
+}
+.publishing-release-review h4 {
+  margin: .75rem 0 .35rem;
+}
+.publishing-release-review p {
+  margin: .3rem 0;
+}
+.publishing-release-review pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: inherit;
+}
+.publishing-release-review fieldset label {
+  display: block;
+  overflow-wrap: anywhere;
+}

@@ -39,7 +39,7 @@ def bindings(path, manifest):
         if not binding or not binding.get('gallery') or not cut.get('cover'):
             continue
         cover = media[cut['cover']]
-        gallery = [media[o['url']] for o in cut['thumbnailOptions']]
+        gallery = [media[o['url']] for o in cut['thumbnailOptions'] if not o.get('priorRevision')]
         if (cover != Path(binding['cover']).resolve() or
                 sorted(gallery) != sorted(Path(p).resolve() for p in binding['gallery'])):
             continue
