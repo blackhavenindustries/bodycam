@@ -126,9 +126,18 @@ def plan(case, cuts, performance=False, *, inventory=None, ignore_editorial=Fals
                      "continuity, missing narration bridges, excessive masking and unexplained "
                      "earlier-event labels. Log timed evidence and any playback gaps. Register the "
                      "exact private draft in Studio, import timed and whole-cut findings and keep "
-                     "untimed holds in the audit. Collect playback decisions independently of release. Require a non-editor. Replay previous fixes, reconcile the claim register and log quality and readiness. Record first-watch findings in tracker #3 before notes, listening in #21 and handoff in #2 and #4. After registration run the local audits in docs/workflow-tracker.md once per case."
+                     "untimed holds in the audit. Collect playback decisions independently of release. Require a non-editor. Replay previous fixes, reconcile the claim register and log quality and readiness. Record first-watch findings in tracker #3 before notes, listening in #21 and defer #2 and #4 until style validation. After registration run the local audits in docs/workflow-tracker.md once per case."
                  ))
-            step("edit-approval", None, "studio-preview",
+            step("style-validation", "producer", "studio-preview", fresh=True,
+                 instruction=(
+                     "Production Coordinator: use the same named non-editor who recorded #3 and #21. If reassigned, repeat both cold playback checks before consulting notes. Follow "
+                     "docs/reviewer-validation.md. Run python scripts/build_review_book.py CASE_ID "
+                     "and complete the coordinator worksheet against the exact registered revision. "
+                     "Run python scripts/validate_style.py CUT_ID REPORT.csv. Errors block human "
+                     "handoff. Return defects for rework, register the revised cut, repeat affected "
+                     "checks and validate the new revision. Complete tracker #2 and #4 after validation. Preserve previous findings and decisions."
+                 ))
+            step("edit-approval", None, "style-validation",
                  instruction="Watch the exact edit with sound and use Approve cut in Studio. Return changes before starting artwork. Each revision requires its own decision.")
             step("covers", "thumbnails", "edit-approval",
                  instruction="Plan a verified brief and 6–9 documentary or 3–4 Short photographic scenes, each with a distinct 2–5 word headline, preference tags and 3–5 reviewed interaction frames.")

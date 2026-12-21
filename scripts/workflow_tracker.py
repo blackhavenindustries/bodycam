@@ -147,7 +147,17 @@ def connect(home):
         note TEXT, stamp TEXT, worker TEXT, verifier TEXT)""")
     db.execute("CREATE INDEX IF NOT EXISTS by_scope ON events(scope,item,id)")
     db.execute("CREATE TABLE IF NOT EXISTS requested_decisions (event INTEGER PRIMARY KEY, decision TEXT NOT NULL)")
+    db.execute("""CREATE TABLE IF NOT EXISTS style_reviews (
+        scope TEXT, assignment INTEGER, watch INTEGER, listening INTEGER,
+        reviewer TEXT, evidence TEXT, created TEXT DEFAULT CURRENT_TIMESTAMP)""")
     return db
+
+
+def style_ready(db, cut, history, actor):
+    ids = [history.get(i,[{}])[0].get("id") for i in (1,3,21)]
+    return db.execute("""SELECT 1 FROM style_reviews WHERE scope=? AND assignment=?
+        AND watch=? AND listening=? AND reviewer=?""",
+        (scope(cut,2), *ids, actor.casefold())).fetchone() is not None
 
 
 def events(db, cut):
@@ -203,6 +213,8 @@ def save(db, cut, body):
             raise ValueError("Record the first watch in #3 before handoff")
         if n in (2,4) and history.get(21,[{}])[0].get("state") != "verified":
             raise ValueError("Record the complete listening review in #21 first")
+        if n in (2,4) and not style_ready(db,cut,history,actor):
+            raise ValueError("Complete the independent style worksheet and run scripts/validate_style.py before handoff")
         verifier = actor
     decision = field("decision")
     if decision and state not in ("pending", "blocked"):

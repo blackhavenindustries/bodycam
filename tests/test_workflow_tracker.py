@@ -6,6 +6,9 @@ import unittest
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"scripts"))
 import workflow_tracker as w
+import csv
+import validate_style
+import style_cards
 
 
 class WorkflowTrackerTests(unittest.TestCase):
@@ -38,12 +41,42 @@ class WorkflowTrackerTests(unittest.TestCase):
         with self.assertRaises(ValueError): self.post(2)
         self.post(3)
         self.post(21)
+        self.cut.update(duration=31, issues=[])
+        with self.assertRaisesRegex(ValueError, "style worksheet"):
+            self.post(2)
+        path = self.home / "completed.csv"
+        cards = style_cards.requirements(self.cut)
+        def submit(status="Verified", actor="Verifier", skip=0):
+            with path.open("w", newline="", encoding="utf8") as f:
+                out = csv.writer(f)
+                out.writerow(style_cards.fields)
+                for card in cards[skip:]:
+                    out.writerow(style_cards.identity(self.cut,card)+[status,"audible speech",
+                        "original 1s","retain","edges checked",actor+" | 2026-01-01"])
+            validate_style.validate(self.db,self.cut,path)
+        for args in (("Fix",),("Unverified",),("Verified","Editor"),("Verified","Verifier",1)):
+            with self.assertRaises(ValueError):
+                submit(*args)
+        submit()
         self.post(2)
         with self.assertRaises(ValueError): self.post(2)
         self.assertEqual(set(w.events(self.db,dict(self.cut,revision="v2"))),{1})
         self.assertEqual(w.events(self.db,dict(self.cut,id="other",project="other")),{})
         self.post(3,state="pending",last=w.events(self.db,self.cut)[3][0]["id"])
         self.assertEqual(w.snapshot(self.db,self.home,self.cut)["rows"][1]["state"],"pending")
+
+    def test_style_cards_cover_full_documentary_and_short(self):
+        for suffix in ("long-form","short-01"):
+            cut = dict(self.cut,id="demo-"+suffix,duration=127.5,
+                       issues=[dict(id="cue",time=4,end=9,topic="Title")])
+            cards = style_cards.requirements(cut)
+            intervals = [(r["start"],r["end"]) for r in cards if r["origin"]=="Continuous review"]
+            self.assertEqual(intervals[0][0],0)
+            self.assertEqual(intervals[-1][1],127.5)
+            self.assertTrue(all(a[1]==b[0] for a,b in zip(intervals,intervals[1:])))
+            self.assertIn("Catalog issue cue",[r["origin"] for r in cards])
+            style_cards.queue_review(self.home,cut)
+            self.assertTrue((self.home/"style-review"/cut["sha256"]/(cut["id"]+".csv")).exists())
 
     def test_advisory_findings_and_stale_media(self):
         folder=self.home/"workflow-media"

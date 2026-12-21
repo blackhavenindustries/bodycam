@@ -203,6 +203,8 @@ def ingest(path, expected=None):
         else:
             require(expected is None, "No existing cut matches --replace-sha256")
             cuts.append(cut)
+        from style_cards import queue_review
+        queue_review(home, cut)
         write_catalog(catalog, cuts)
     return "registered"
 

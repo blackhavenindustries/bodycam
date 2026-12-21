@@ -97,6 +97,8 @@ Before human handoff, the production coordinator owns a first-viewer check of ea
 
 Log each finding privately with cut, revision, edit range, source and range, observation, proposed action, owner and recheck. Import timed findings to Studio and keep whole-cut gaps visible. If sound or motion cannot be reviewed, record missing coverage and assign a listening or viewing check. Continue private previews. Scans and transcripts cannot certify playback. Preserve independent reviews and human sign-off.
 
+After registering each private documentary and Short, the independent Production Coordinator completes the [style validation worksheet](reviewer-validation.md) for the exact cut. Run `python scripts/build_review_book.py CASE_ID` to build the review book and `python scripts/validate_style.py CUT_ID REPORT.csv` to check the completed report. Errors block handoff for human cut approval. Return defects to the responsible editor, register the revised cut, repeat affected reviews and validate it before handoff. Preserve prior findings and human decisions in the revision history.
+
 ## Review and handoff
 
 1. Read comments again after rendering. Map each note to its original revision, edit time, camera, source time, revised location and result. Interpret end markers in context. Group suggestions newest version first and start review jumps two seconds early, clamped to zero.
