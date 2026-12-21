@@ -119,7 +119,10 @@ class DiscoveryTest(unittest.TestCase):
             for filename in ("proposed-ranking.csv", "draft-queue.csv", "draft-holds.csv"):
                 self.assertEqual((root / "serial" / filename).read_bytes(), (root / "parallel" / filename).read_bytes())
             queue = read_output(root / "parallel" / "draft-queue.csv")
-            self.assertEqual([row["Case ID"] for row in queue], ["top", "reserve", "other"])
+            self.assertEqual([row["Case ID"] for row in queue], ["other"])
+            holds = {row["Case ID"]: row["Draft blocker"] for row in read_output(root / "parallel" / "draft-holds.csv")}
+            self.assertIn("below", holds["top"])
+            self.assertIn("Unranked", holds["reserve"])
             ranking = read_output(root / "parallel" / "proposed-ranking.csv")
             self.assertEqual([row["Case ID"] for row in ranking], ["other", "top", "reserve"])
             with contextlib.closing(sqlite3.connect(db)) as connection:

@@ -26,6 +26,7 @@ CASE_FIELDS = (
 )
 UPLOAD_FIELDS = ("Case ID", "YouTube URL", "Channel", "Upload date", "Views",
                  "Format", "Observation UTC", "Focal match evidence")
+MIN_REQUEST_SCORE = 50
 REQUEST_FIELDS = ("Case ID", "Agency", "Records portal or recipient", "Request draft",
                   "Request status", "Owner or next action", "Destination verification",
                   "Duplicate check", "Official case number", "Exact scope", "Filing priority", "Queue")
@@ -269,9 +270,13 @@ def run_pipeline(cases, uploads, reviews, output, memory, workers):
         }
         if disposition and disposition != "eligible":
             block = block or review.get("hold_reason") or disposition
+        if not block:
+            points = ranked["Viral score"]
+            if points == "":
+                block = f"Unranked. A score of at least {MIN_REQUEST_SCORE}/100 is required."
+            elif points < MIN_REQUEST_SCORE:
+                block = f"Score {points}/100 is below the request minimum of {MIN_REQUEST_SCORE}/100."
         draft, reason = request_draft(case, review) if not block else (None, block)
-        if draft and ranked["Viral score"] == "" and case["Cruiser priority"].casefold() not in CRUISER_PRIORITY:
-            return ranked, None, "No verified view observation or verified cruiser-kicking priority."
         return ranked, draft, reason
 
     with ThreadPoolExecutor(max_workers=workers) as executor:

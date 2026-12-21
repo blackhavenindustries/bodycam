@@ -46,7 +46,7 @@ Record `subject_status` as `private`, `celebrity`, `public-figure` or `uncertain
 
 1. Check the tracker, receipts, agency releases, local files and [prior run history](runs/) before investing in a lead. Use an official case number and canonical agency name when available. Record uncertain identities and known duplicates as holds.
 2. Research audience, observable footage and official incident/custodian details in independent assignments while the coordinator scouts and reconciles cases. Save dated sources as they arrive. Reuse public agency destinations from prior evidence and verify that they still handle the requested scope. Refresh view counts for the current run.
-3. Recompute the shortlist whenever new evidence changes a case. Start request drafting as soon as a case clears the verification checks. Keep the top ten and five reserves, along with any verified unranked kicking requests and their justification.
+3. Recompute the shortlist whenever new evidence changes a case. Keep the top ten and five reserves for research. Draft only verified cases scoring at least 50/100.
 4. Review the exact drafts and destinations independently before batch approval. Put door and window kicking first, followed by divider and seat kicking. Recheck duplicate requests and coverage before approved submission. Ask for an itemized estimate and a pause before any billable work.
 
 The offline helper uses Python's standard library. Run it on snapshots at any point, using a new output directory for each pass. It processes independent cases concurrently and writes the ranking, ranked draft queue and draft blockers. Track external checks and submit approved requests through the existing workflow.
@@ -82,6 +82,8 @@ For current runs, supply `--review case-review.json` with a map keyed by Case ID
 Use a disposition such as `existing-request`, `complete-originals`, or `hold` with a `hold_reason` when a case should stay out of the filing queue. Use `duplicate` or `identity-hold` to exclude a case from both ranking and filing. Draft generation requires a documented current check and eligible disposition. The historical replay example without a review file holds every case for subject screening. Supply a reviewed file with `--review` to generate rankings. Generated drafts need exact draft approval. A rerun preserves the original inputs and creates a new snapshot.
 
 ### Score out of 100
+
+**Minimum for new requests: 50/100.** Use the reported Viral score, including only points supported by evidence. Recheck before filing, including resumed drafts. Keep lower scores and unranked cases in research until they qualify. Cruiser kicking affects priority only among eligible cases. Continue tracking existing filings regardless of score.
 
 | Factor | Points | Calculation or evidence |
 | --- | ---: | --- |
