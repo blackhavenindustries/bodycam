@@ -4,13 +4,35 @@ Open Codex in the Bodycam workspace and say **Run bodycam discovery**. The [body
 
 Search for escalation during arrests and transport. Rank verified incidents with the 100-point score below and report the underlying YouTube counts. Verify availability of agency originals separately. For a reference-only search, stop after saving ranking and matched uploads.
 
+## Full incident request template
+
+Use this wording for new emails and portal requests. Include verified location and case details when available. Use the dedicated requester signature and any identification the agency requires. If the portal has no subject field, include the date and location in the body.
+
+> Subject: Public records request — [date] — [location] — [case number if known]
+>
+> Hello,
+>
+> I’m requesting public records for [incident and lookup identifiers].
+>
+> If any requested records are already available, please send the existing links first and avoid processing those records again.
+>
+> Please provide the complete incident recordings, including body-worn camera video with original audio from all relevant responding officers, dashcam and in-car recordings, and any applicable incident and arrest reports.
+>
+> Please apply required redactions and omit unrelated personal information.
+>
+> Please confirm whether any restrictions apply to editing, redistribution, publication or commercial monetization, and identify any applicable statutory provisions, licensing requirements or release conditions.
+>
+> Electronic delivery only, with a $0 limit. I do not authorize fees, deposits or billable work. If costs may apply, please send a free itemized estimate only and wait for my written approval.
+>
+> Thank you.
+
+Request full coverage from initial contact through the end of the response, including transport and intake when applicable. A public edit or timestamps used for scoring do not narrow a request. No proof of a missing camera interval is required. Ask for links to existing releases before requesting new processing.
+
+Leave `request_scope` absent or blank for the default. Use a specific override only for a user-directed limit, agency requirement, privacy restriction, or to avoid duplicating records already held or requested. For partial holdings, seek all outstanding coverage. Route complete accessible releases to intake. Preserve prior filings and review any material change to a pending draft before seeking fresh approval.
+
 ## Commercial use and release conditions
 
-Include both paragraphs in every new agency request before the no-fee language, including manually prepared emails and portal forms.
-
-> Could you please confirm whether your agency imposes any restrictions on the editing, redistribution, publication or commercial monetization of these released records?
->
-> If any restrictions apply, please identify the applicable statutory provision, licensing requirement or release condition.
+Keep the restriction question and the request for its legal or licensing basis together in every draft. Request a free estimate only. If preparing it could cost money, stop before any work. Never accept fees or deposits without separate written approval.
 
 Record the agency's response and supporting references in `Reuse terms or restrictions`. Keep unanswered questions marked unconfirmed, even after delivery.
 
@@ -47,7 +69,7 @@ Record `subject_status` as `private`, `celebrity`, `public-figure` or `uncertain
 1. Check the tracker, receipts, agency releases, local files and [prior run history](runs/) before investing in a lead. Use an official case number and canonical agency name when available. Record uncertain identities and known duplicates as holds.
 2. Research audience, observable footage and official incident/custodian details in independent assignments while the coordinator scouts and reconciles cases. Save dated sources as they arrive. Reuse public agency destinations from prior evidence and verify that they still handle the requested scope. Refresh view counts for the current run.
 3. Recompute the shortlist whenever new evidence changes a case. Keep the top ten and five reserves for research. Draft only verified cases scoring at least 50/100.
-4. Review the exact drafts and destinations independently before batch approval. Put door and window kicking first, followed by divider and seat kicking. Recheck duplicate requests and coverage before approved submission. Ask for an itemized estimate and a pause before any billable work.
+4. Review the exact drafts and destinations independently before batch approval. Put door and window kicking first, followed by divider and seat kicking. Recheck duplicate requests and coverage before approved submission. Use the [full incident request template](#full-incident-request-template) with its $0 limit.
 
 The offline helper uses Python's standard library. Run it on snapshots at any point, using a new output directory for each pass. It processes independent cases concurrently and writes the ranking, ranked draft queue and draft blockers. Track external checks and submit approved requests through the existing workflow.
 
@@ -71,7 +93,6 @@ For current runs, supply `--review case-review.json` with a map keyed by Case ID
     "destination_evidence": "Agency records page checked on 2026-12-16",
     "duplicate_check": "Tracker, receipts, sent history, releases and local inventory checked on 2026-12-16",
     "disposition": "eligible",
-    "request_scope": "Rear cruiser camera during transport for the identified incident.",
     "editorial": {
       "kicking": {"level": 2, "evidence": "Repeated door kicking at 1:14"}
     }

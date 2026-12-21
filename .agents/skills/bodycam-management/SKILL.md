@@ -21,7 +21,7 @@ Update MASTER_CHECKLIST.md only when the result has actually been verified; desc
 
 Follow the candidate triage and records-request steps in `docs/production-workflow.md`. Include agencies across states and verify their release and reuse terms. Use public comparables uploaded at least seven days ago and within the past 90 days as the working default, keeping incident dates separate. Group duplicate coverage by Case ID and record views and views per day with their observation dates. Record exact public monetization status only with evidence, otherwise **Unknown**; assess our proposed edit's channel eligibility, advertiser suitability and rights separately.
 
-Verify leads and prefer existing released agency copies; fees are **Unknown** until quoted. If needed, draft a narrow request under the applicable public-records law and ask for an itemized estimate. Never send a request without explicit authorization. Track each request beside its candidate by Case ID, including status, dates, next action and outcome. Put only public and operational information in the sheets; keep private records and sensitive case details local.
+Verify leads and prefer existing released agency copies; fees are **Unknown** until quoted. If needed, use the [full incident request template](../../../discovery/README.md#full-incident-request-template) under the applicable public-records law and request only a free estimate before any billable work. Never send a request without explicit authorization. Track each request beside its candidate by Case ID, including status, dates, next action and outcome. Put only public and operational information in the sheets; keep private records and sensitive case details local.
 
 ## Review and release gates
 

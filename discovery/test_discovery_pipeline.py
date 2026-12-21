@@ -11,7 +11,7 @@ from discovery import discovery_pipeline as pipeline
 
 def case(case_id="test-1", priority="door/window"):
     return dict.fromkeys(pipeline.CASE_FIELDS, "") | {
-        "Case ID": case_id, "Agency": "Example Police", "State": "MI",
+        "Case ID": case_id, "Agency": "Example Police", "City": "Example City", "State": "MI",
         "Incident date": "2026-12-01", "Lookup identifiers": "Report 2026-100",
         "Custody evidence": "Door kicking", "Case evidence": "Agency release 2026-100",
         "Cruiser priority": priority, "Request destination": "https://records.example.gov/",
@@ -94,18 +94,57 @@ class DiscoveryTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             pipeline.score(case(), uploads, scoring)
 
-    def test_draft_requires_verified_scope_destination_and_duplicate_check(self):
+    def test_draft_requires_verified_incident_destination_and_duplicate_check(self):
         draft, reason = pipeline.request_draft(case(), review())
         self.assertFalse(reason)
         self.assertIn(pipeline.FEE_LANGUAGE, draft["Request draft"])
         self.assertEqual(draft["Request draft"].count(pipeline.REUSE_LANGUAGE), 1)
         self.assertIn("editing, redistribution, publication or commercial monetization", draft["Request draft"])
-        self.assertIn("statutory provision, licensing requirement or release condition", draft["Request draft"])
+        self.assertIn("statutory provisions, licensing requirements or release conditions", draft["Request draft"])
         self.assertEqual(draft["Request status"], "Generated draft")
-        for field in ("duplicate_check", "incident_verified", "request_scope", "destination_evidence"):
+        for field in ("duplicate_check", "incident_verified", "destination_evidence"):
             draft, reason = pipeline.request_draft(case(), review() | {field: ""})
             self.assertIsNone(draft)
             self.assertTrue(reason)
+
+    def test_default_request_scope_and_short_template(self):
+        missing_scope = review()
+        del missing_scope["request_scope"]
+        for item in (missing_scope, missing_scope | {"request_scope": " \t"}):
+            with self.subTest(review=item):
+                draft, reason = pipeline.request_draft(case(), item)
+                self.assertFalse(reason)
+                self.assertEqual(draft["Exact scope"], pipeline.DEFAULT_REQUEST_SCOPE)
+                body = draft["Request draft"]
+                self.assertTrue(body.startswith(
+                    "Subject: Public records request — 2026-12-01 — Example City, MI — Case 2026-100\n\nHello,"
+                ))
+                self.assertTrue(body.endswith("\n\nThank you."))
+                self.assertLess(body.index(pipeline.EXISTING_RELEASE_LANGUAGE),
+                                body.index(pipeline.DEFAULT_REQUEST_SCOPE))
+                self.assertIn("all relevant responding officers, dashcam and in-car recordings", body)
+                self.assertIn("applicable incident and arrest reports", body)
+                self.assertIn(pipeline.REDACTION_LANGUAGE, body)
+                self.assertIn("Electronic delivery only, with a $0 limit", body)
+                self.assertIn("free itemized estimate only and wait for my written approval", body)
+
+    def test_request_subject_without_optional_fields(self):
+        incident = case()
+        for field in ("City", "County", "State"):
+            incident.pop(field, None)
+        item = review()
+        item.pop("official_case_number", None)
+        draft, reason = pipeline.request_draft(incident, item)
+        self.assertFalse(reason)
+        self.assertEqual(draft["Request draft"].splitlines()[0],
+                         f"Subject: Public records request — 2026-12-01 — {incident['Agency']}")
+
+    def test_draft_preserves_explicit_gap_scope(self):
+        draft, reason = pipeline.request_draft(case(), review() | {"request_scope": "  Rear camera during transport. "})
+        self.assertFalse(reason)
+        self.assertEqual(draft["Exact scope"], "Rear camera during transport.")
+        self.assertIn(draft["Exact scope"], draft["Request draft"])
+        self.assertNotIn(pipeline.DEFAULT_REQUEST_SCOPE, draft["Request draft"])
 
     def test_parallel_batch_and_memory(self):
         cases = [case("top"), case("other", ""), case("reserve")]

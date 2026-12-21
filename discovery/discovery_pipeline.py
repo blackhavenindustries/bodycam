@@ -31,16 +31,25 @@ REQUEST_FIELDS = ("Case ID", "Agency", "Records portal or recipient", "Request d
                   "Request status", "Owner or next action", "Destination verification",
                   "Duplicate check", "Official case number", "Exact scope", "Filing priority", "Queue")
 CRUISER_PRIORITY = {"door/window": 0, "divider/interior": 1, "seat": 1}
+DEFAULT_REQUEST_SCOPE = (
+    "Please provide the complete incident recordings, including body-worn camera video with "
+    "original audio from all relevant responding officers, dashcam and in-car recordings, "
+    "and any applicable incident and arrest reports."
+)
+EXISTING_RELEASE_LANGUAGE = (
+    "If any requested records are already available, please send the existing links first "
+    "and avoid processing those records again."
+)
+REDACTION_LANGUAGE = "Please apply required redactions and omit unrelated personal information."
 REUSE_LANGUAGE = (
-    "Could you please confirm whether your agency imposes any restrictions on the "
-    "editing, redistribution, publication or commercial monetization of these released records?\n\n"
-    "If any restrictions apply, please identify the applicable statutory provision, "
-    "licensing requirement or release condition."
+    "Please confirm whether any restrictions apply to editing, redistribution, publication or "
+    "commercial monetization, and identify any applicable statutory provisions, licensing "
+    "requirements or release conditions."
 )
 FEE_LANGUAGE = (
-    "Please provide the records electronically. If any fee may apply, please send an "
-    "itemized estimate and pause before any billable work. This request does not "
-    "authorize any fees."
+    "Electronic delivery only, with a $0 limit. I do not authorize fees, deposits or "
+    "billable work. If costs may apply, please send a free itemized estimate only and "
+    "wait for my written approval."
 )
 
 
@@ -182,17 +191,21 @@ def request_draft(case, review):
         and bool(review.get("destination_evidence", "").strip()),
         "current duplicate and coverage check": review.get("disposition") == "eligible"
         and bool(review.get("duplicate_check", "").strip()),
-        "exact requested scope": bool(review.get("request_scope", "").strip()),
     }
     missing = [check for check, passed in checks.items() if not passed]
     if missing:
         return None, ", ".join(missing)
 
+    scope = (review.get("request_scope") or "").strip() or DEFAULT_REQUEST_SCOPE
+    case_number = review.get("official_case_number", "")
+    location = ", ".join(filter(None, (case.get("City") or case.get("County"), case.get("State"))))
+    subject = f"Public records request — {case['Incident date']} — {location or case['Agency']}"
+    if case_number:
+        subject += f" — Case {case_number}"
     body = (
-        f"Subject: Public records request — {case['Incident date']} incident\n\n"
-        f"Hello,\n\nUnder applicable public records law, I request records for this incident.\n\n"
-        f"{case['Lookup identifiers']}\n\n"
-        f"Requested records\n{review['request_scope'].strip()}\n\n"
+        f"Subject: {subject}\n\n"
+        f"Hello,\n\nI’m requesting public records for {case['Lookup identifiers'].strip().rstrip('.')}.\n\n"
+        f"{EXISTING_RELEASE_LANGUAGE}\n\n{scope}\n\n{REDACTION_LANGUAGE}\n\n"
         f"{REUSE_LANGUAGE}\n\n{FEE_LANGUAGE}\n\nThank you."
     )
     draft = {
@@ -200,7 +213,7 @@ def request_draft(case, review):
         "Records portal or recipient": case["Request destination"], "Request draft": body,
         "Request status": "Generated draft", "Owner or next action": "Independent QA and exact draft approval",
         "Destination verification": review["destination_evidence"], "Duplicate check": review["duplicate_check"],
-        "Official case number": review.get("official_case_number", ""), "Exact scope": review["request_scope"],
+        "Official case number": case_number, "Exact scope": scope,
     }
     return draft, ""
 
